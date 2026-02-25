@@ -1,0 +1,622 @@
+[
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Maria Santos Dela Cruz",
+    "mobileNumber": "+639171234567",
+    "businessRegisteredName": "Maria's Lutong Bahay Catering Services",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "maria.delacruz@lutongbahay.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Food",
+    "industrySubcategory": "Caterers",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "National Capital Region (NCR)",
+    "businessAddressProvince": "Metro Manila",
+    "businessAddressCity": "Quezon City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/maria-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Maria's Lutong Bahay Catering Services\nRegistrant: Maria Santos Dela Cruz\nRegistration No.: 02345678\nDate Issued: March 15, 2024\nValid Until: March 15, 2029\nScope: National Capital Region"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/maria-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Maria Santos Dela Cruz\nTIN: 123-456-789-000\nRegistered Address: 45 Maginhawa St., Brgy. Teachers Village, Quezon City\nLine of Business: Catering Services\nDate of Registration: April 2, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/maria-valid-id.pdf",
+      "parsedContent": "Philippine National ID\nName: Maria Santos Dela Cruz\nPhilSys No.: 1234-5678-9012-3456\nDate of Birth: June 10, 1985\nAddress: 45 Maginhawa St., Brgy. Teachers Village, Quezon City\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/maria-bank-statement.pdf",
+      "parsedContent": "BDO Bank Statement\nAccount Name: Maria Santos Dela Cruz\nAccount Number: 001234567890\nAccount Type: Savings\nBranch: BDO Quezon Avenue Branch\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Jose Reyes Jr.",
+    "mobileNumber": "+639289876543",
+    "businessRegisteredName": "JR Quick Mart Corporation",
+    "monthlyIncomeRange": "Small: P250,000 - P1,250,000",
+    "businessEmailAddress": "admin@jrquickmart.com.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Convenience Store",
+    "industrySubcategory": "Eating Places, Kiosk",
+    "numberOfEmployees": "10 to 49",
+    "businessAddressRegion": "Region VII (Central Visayas)",
+    "businessAddressProvince": "Cebu",
+    "businessAddressCity": "Cebu City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/jrquickmart-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: JR Quick Mart Corporation\nSEC Registration No.: CS202401234\nDate of Incorporation: January 20, 2024\nPrincipal Office: Unit 5, Colon Bldg., Osmeña Blvd., Cebu City\nAuthorized Capital Stock: PHP 1,000,000.00\nIncorporators: Jose Reyes Jr., Ana Reyes, Pedro Reyes"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/jrquickmart-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: JR Quick Mart Corporation\nTIN: 987-654-321-000\nRegistered Address: Unit 5, Colon Bldg., Osmeña Blvd., Cebu City\nLine of Business: Convenience Store / Retail\nDate of Registration: February 10, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/jose-reyes-valid-id.pdf",
+      "parsedContent": "Philippine Passport\nName: Jose Reyes Jr.\nPassport No.: P12345678A\nDate of Birth: November 22, 1990\nPlace of Birth: Cebu City\nDate of Issue: May 5, 2023\nDate of Expiry: May 5, 2033\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/jrquickmart-bank-cert.pdf",
+      "parsedContent": "Metrobank Certificate of Deposit\nAccount Name: JR Quick Mart Corporation\nAccount Number: 3219876543210\nAccount Type: Current/Checking\nBranch: Metrobank Cebu - Osmeña Branch\nCertification Date: December 15, 2024"
+    }
+  },
+  {
+    "product": "Bills Pay",
+    "name": "Ana Marie Villanueva",
+    "mobileNumber": "+639051237890",
+    "businessRegisteredName": "Ana's Sari-Sari Store",
+    "monthlyIncomeRange": "Nano: less than P12,500",
+    "businessEmailAddress": "ana.villanueva@gmail.com",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Retail",
+    "industrySubcategory": "Candy, Nut, Confectionary Stores",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region III (Central Luzon)",
+    "businessAddressProvince": "Pampanga",
+    "businessAddressCity": "Angeles City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/ana-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Ana's Sari-Sari Store\nRegistrant: Ana Marie Villanueva\nRegistration No.: 03456789\nDate Issued: June 10, 2023\nValid Until: June 10, 2028\nScope: Region III"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/ana-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Ana Marie Villanueva\nTIN: 234-567-890-000\nRegistered Address: 12 Sto. Rosario St., Brgy. Balibago, Angeles City, Pampanga\nLine of Business: Retail / Sari-Sari Store\nDate of Registration: July 5, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/ana-valid-id.pdf",
+      "parsedContent": "Philippine National ID\nName: Ana Marie Villanueva\nPhilSys No.: 2345-6789-0123-4567\nDate of Birth: March 18, 1992\nAddress: 12 Sto. Rosario St., Brgy. Balibago, Angeles City, Pampanga\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/ana-bank-statement.pdf",
+      "parsedContent": "Landbank Savings Account Statement\nAccount Name: Ana Marie Villanueva\nAccount Number: 0012345678\nAccount Type: Savings\nBranch: Landbank Angeles City Branch\nStatement Date: November 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Ricardo Tan Chua",
+    "mobileNumber": "+639183456789",
+    "businessRegisteredName": "RTC Logistics Corporation",
+    "monthlyIncomeRange": "Medium: P1,250,000 - P8,000,000",
+    "businessEmailAddress": "ricardo@rtclogistics.com.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Transportation",
+    "industrySubcategory": "Fast Food Restaurants",
+    "numberOfEmployees": "100 to 499",
+    "businessAddressRegion": "Region IV-A (CALABARZON)",
+    "businessAddressProvince": "Cavite",
+    "businessAddressCity": "Dasmariñas",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/rtc-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: RTC Logistics Corporation\nSEC Registration No.: CS202312345\nDate of Incorporation: August 5, 2023\nPrincipal Office: Lot 8, Governor's Drive, Dasmariñas, Cavite\nAuthorized Capital Stock: PHP 5,000,000.00\nIncorporators: Ricardo Tan Chua, Elena Chua, Mark Tan"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/rtc-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: RTC Logistics Corporation\nTIN: 345-678-901-000\nRegistered Address: Lot 8, Governor's Drive, Dasmariñas, Cavite\nLine of Business: Freight and Logistics\nDate of Registration: September 1, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/ricardo-valid-id.pdf",
+      "parsedContent": "Philippine Passport\nName: Ricardo Tan Chua\nPassport No.: P23456789B\nDate of Birth: January 5, 1978\nPlace of Birth: Manila\nDate of Issue: February 20, 2022\nDate of Expiry: February 20, 2032\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/rtc-bank-cert.pdf",
+      "parsedContent": "BPI Corporate Checking Account\nAccount Name: RTC Logistics Corporation\nAccount Number: 9876543210\nAccount Type: Current/Checking\nBranch: BPI Dasmariñas Branch\nCertification Date: October 20, 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Fatima Bautista Gomez",
+    "mobileNumber": "+639221234568",
+    "businessRegisteredName": "Fatima's Beauty Lounge",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "fatima@beautyloungeph.com",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Lifestyle",
+    "industrySubcategory": "Casual Dining Restaurants",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region VI (Western Visayas)",
+    "businessAddressProvince": "Iloilo",
+    "businessAddressCity": "Iloilo City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/fatima-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Fatima's Beauty Lounge\nRegistrant: Fatima Bautista Gomez\nRegistration No.: 04567890\nDate Issued: May 22, 2024\nValid Until: May 22, 2029\nScope: Region VI"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/fatima-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Fatima Bautista Gomez\nTIN: 456-789-012-000\nRegistered Address: 88 J.M. Basa St., Iloilo City\nLine of Business: Beauty Salon and Spa Services\nDate of Registration: June 15, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/fatima-valid-id.pdf",
+      "parsedContent": "SSS UMID Card\nName: Fatima Bautista Gomez\nSSS No.: 34-5678901-2\nDate of Birth: September 3, 1988\nAddress: 88 J.M. Basa St., Iloilo City\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/fatima-bank-statement.pdf",
+      "parsedContent": "UnionBank Savings Account\nAccount Name: Fatima Bautista Gomez\nAccount Number: 1098765432\nAccount Type: Savings\nBranch: UnionBank Iloilo - Plazuela Branch\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "Bills Pay",
+    "name": "Eduardo Garcia Mendoza",
+    "mobileNumber": "+639351239876",
+    "businessRegisteredName": "Ed's Pharmacy Plus",
+    "monthlyIncomeRange": "Small: P250,000 - P1,250,000",
+    "businessEmailAddress": "edgarcia@edspharmacy.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Pharmacy",
+    "industrySubcategory": "Dairy",
+    "numberOfEmployees": "10 to 49",
+    "businessAddressRegion": "Region X (Northern Mindanao)",
+    "businessAddressProvince": "Misamis Oriental",
+    "businessAddressCity": "Cagayan de Oro",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/ed-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Ed's Pharmacy Plus\nRegistrant: Eduardo Garcia Mendoza\nRegistration No.: 05678901\nDate Issued: February 14, 2024\nValid Until: February 14, 2029\nScope: Region X"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/ed-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Eduardo Garcia Mendoza\nTIN: 567-890-123-000\nRegistered Address: 15 Corrales Ave., Brgy. 24, Cagayan de Oro\nLine of Business: Pharmacy / Drugstore\nDate of Registration: March 20, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/ed-valid-id.pdf",
+      "parsedContent": "Driver's License\nName: Eduardo Garcia Mendoza\nLicense No.: D10-12-345678\nDate of Birth: July 30, 1975\nAddress: 15 Corrales Ave., Brgy. 24, Cagayan de Oro\nExpiry: July 30, 2027\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/ed-bank-statement.pdf",
+      "parsedContent": "PNB Savings Account Statement\nAccount Name: Eduardo Garcia Mendoza\nAccount Number: 2345678901\nAccount Type: Savings\nBranch: PNB Cagayan de Oro Main Branch\nStatement Date: December 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Cherry Mae Lim Uy",
+    "mobileNumber": "+639161237654",
+    "businessRegisteredName": "CML Supermart Corporation",
+    "monthlyIncomeRange": "Large: P8,000,000",
+    "businessEmailAddress": "cherry@cmlsupermart.com.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Supermarkets",
+    "industrySubcategory": "Eating Places, Kiosk",
+    "numberOfEmployees": "500+",
+    "businessAddressRegion": "Region XI (Davao Region)",
+    "businessAddressProvince": "Davao del Sur",
+    "businessAddressCity": "Davao City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/cml-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: CML Supermart Corporation\nSEC Registration No.: CS202209876\nDate of Incorporation: March 12, 2022\nPrincipal Office: J.P. Laurel Ave., Bajada, Davao City\nAuthorized Capital Stock: PHP 20,000,000.00\nIncorporators: Cherry Mae Lim Uy, Robert Uy, Grace Lim"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/cml-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: CML Supermart Corporation\nTIN: 678-901-234-000\nRegistered Address: J.P. Laurel Ave., Bajada, Davao City\nLine of Business: Supermarket / Grocery Retail\nDate of Registration: April 1, 2022"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/cherry-valid-id.pdf",
+      "parsedContent": "Philippine National ID\nName: Cherry Mae Lim Uy\nPhilSys No.: 3456-7890-1234-5678\nDate of Birth: December 25, 1980\nAddress: J.P. Laurel Ave., Bajada, Davao City\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/cml-bank-cert.pdf",
+      "parsedContent": "Security Bank Corporate Account\nAccount Name: CML Supermart Corporation\nAccount Number: 5678901234\nAccount Type: Current/Checking\nBranch: Security Bank Davao - Abreeza Branch\nCertification Date: November 10, 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Ramon Enrique Torres",
+    "mobileNumber": "+639271234590",
+    "businessRegisteredName": "Torres Gaming Hub",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "ramon@torresgaming.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Gaming/Streaming",
+    "industrySubcategory": "Bars, Cocktail Lounges, Discotheques, Nightclubs, and Taverns",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region I (Ilocos Region)",
+    "businessAddressProvince": "Pangasinan",
+    "businessAddressCity": "Dagupan",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/ramon-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Torres Gaming Hub\nRegistrant: Ramon Enrique Torres\nRegistration No.: 06789012\nDate Issued: October 8, 2023\nValid Until: October 8, 2028\nScope: Region I"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/ramon-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Ramon Enrique Torres\nTIN: 789-012-345-000\nRegistered Address: 99 A.B. Fernandez Ave., Dagupan, Pangasinan\nLine of Business: Internet Cafe / Gaming Services\nDate of Registration: November 1, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/ramon-valid-id.pdf",
+      "parsedContent": "Voter's ID\nName: Ramon Enrique Torres\nVIN: 4567-8901-2345-R\nDate of Birth: April 15, 1995\nAddress: 99 A.B. Fernandez Ave., Dagupan, Pangasinan\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/ramon-bank-statement.pdf",
+      "parsedContent": "RCBC Savings Account\nAccount Name: Ramon Enrique Torres\nAccount Number: 3456789012\nAccount Type: Savings\nBranch: RCBC Dagupan Branch\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Lourdes Aquino Reyes",
+    "mobileNumber": "+639091234576",
+    "businessRegisteredName": "Lourdes Catering and Events",
+    "monthlyIncomeRange": "Small: P250,000 - P1,250,000",
+    "businessEmailAddress": "lourdes@lcevents.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Food",
+    "industrySubcategory": "Fine Dining Restaurants",
+    "numberOfEmployees": "10 to 49",
+    "businessAddressRegion": "National Capital Region (NCR)",
+    "businessAddressProvince": "Metro Manila",
+    "businessAddressCity": "Makati",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/lourdes-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Lourdes Catering and Events\nRegistrant: Lourdes Aquino Reyes\nRegistration No.: 07890123\nDate Issued: January 20, 2024\nValid Until: January 20, 2029\nScope: National Capital Region"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/lourdes-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Lourdes Aquino Reyes\nTIN: 890-123-456-000\nRegistered Address: 2F, Palanca Bldg., Legazpi Village, Makati\nLine of Business: Catering and Events Management\nDate of Registration: February 10, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/lourdes-valid-id.pdf",
+      "parsedContent": "PRC ID\nName: Lourdes Aquino Reyes\nPRC No.: 0123456\nProfession: Nutritionist-Dietitian\nDate of Birth: August 12, 1983\nAddress: 2F, Palanca Bldg., Legazpi Village, Makati\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/lourdes-bank-statement.pdf",
+      "parsedContent": "BDO Current Account Statement\nAccount Name: Lourdes Aquino Reyes\nAccount Number: 4567890123\nAccount Type: Current/Checking\nBranch: BDO Makati - Legazpi Village Branch\nStatement Date: December 2024"
+    }
+  },
+  {
+    "product": "Bills Pay",
+    "name": "Dennis Patrick Lim",
+    "mobileNumber": "+639331234512",
+    "businessRegisteredName": "DPL E-Loading Center",
+    "monthlyIncomeRange": "Nano: less than P12,500",
+    "businessEmailAddress": "dennis.lim@eloading.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "e-loading",
+    "industrySubcategory": "Candy, Nut, Confectionary Stores",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region V (Bicol Region)",
+    "businessAddressProvince": "Albay",
+    "businessAddressCity": "Legazpi City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/dennis-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: DPL E-Loading Center\nRegistrant: Dennis Patrick Lim\nRegistration No.: 08901234\nDate Issued: September 5, 2023\nValid Until: September 5, 2028\nScope: Region V"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/dennis-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Dennis Patrick Lim\nTIN: 901-234-567-000\nRegistered Address: Rizal St., Brgy. Kapuntalan, Legazpi City, Albay\nLine of Business: E-Loading / Telecommunications\nDate of Registration: October 1, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/dennis-valid-id.pdf",
+      "parsedContent": "Postal ID\nName: Dennis Patrick Lim\nPostal ID No.: PHL-567890\nDate of Birth: February 28, 1998\nAddress: Rizal St., Brgy. Kapuntalan, Legazpi City, Albay\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/dennis-bank-statement.pdf",
+      "parsedContent": "GCash Linked Bank - CIMB Savings\nAccount Name: Dennis Patrick Lim\nAccount Number: 5678901234\nAccount Type: Digital Savings\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Patricia Anne Go Santos",
+    "mobileNumber": "+639451234521",
+    "businessRegisteredName": "PAGS Services Corporation",
+    "monthlyIncomeRange": "Medium: P1,250,000 - P8,000,000",
+    "businessEmailAddress": "patricia@pagsservices.com.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Services/Billspay",
+    "industrySubcategory": "Caterers",
+    "numberOfEmployees": "50 to 99",
+    "businessAddressRegion": "Region VII (Central Visayas)",
+    "businessAddressProvince": "Cebu",
+    "businessAddressCity": "Mandaue City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/pags-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: PAGS Services Corporation\nSEC Registration No.: CS202405678\nDate of Incorporation: April 18, 2024\nPrincipal Office: National Highway, Brgy. Subangdaku, Mandaue City, Cebu\nAuthorized Capital Stock: PHP 3,000,000.00\nIncorporators: Patricia Anne Go Santos, Daniel Santos, Helen Go"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/pags-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: PAGS Services Corporation\nTIN: 012-345-678-000\nRegistered Address: National Highway, Brgy. Subangdaku, Mandaue City, Cebu\nLine of Business: Bill Payment and Financial Services\nDate of Registration: May 5, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/patricia-valid-id.pdf",
+      "parsedContent": "Philippine Passport\nName: Patricia Anne Go Santos\nPassport No.: P34567890C\nDate of Birth: October 10, 1986\nPlace of Birth: Cebu City\nDate of Issue: March 1, 2023\nDate of Expiry: March 1, 2033\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/pags-bank-cert.pdf",
+      "parsedContent": "Chinabank Corporate Account\nAccount Name: PAGS Services Corporation\nAccount Number: 6789012345\nAccount Type: Current/Checking\nBranch: Chinabank Mandaue Branch\nCertification Date: December 5, 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Miguel Angelo Cruz",
+    "mobileNumber": "+639191234599",
+    "businessRegisteredName": "Miguel's Gasoline Station",
+    "monthlyIncomeRange": "Small: P250,000 - P1,250,000",
+    "businessEmailAddress": "miguel@miguelgas.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Petroleum",
+    "industrySubcategory": "Fast Food Restaurants",
+    "numberOfEmployees": "10 to 49",
+    "businessAddressRegion": "Region II (Cagayan Valley)",
+    "businessAddressProvince": "Isabela",
+    "businessAddressCity": "Santiago City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/miguel-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: Miguel's Gasoline Station\nRegistrant: Miguel Angelo Cruz\nRegistration No.: 09012345\nDate Issued: July 15, 2023\nValid Until: July 15, 2028\nScope: Region II"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/miguel-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Miguel Angelo Cruz\nTIN: 123-456-780-000\nRegistered Address: Maharlika Highway, Brgy. Rizal, Santiago City, Isabela\nLine of Business: Gasoline / Petroleum Products\nDate of Registration: August 1, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/miguel-valid-id.pdf",
+      "parsedContent": "Driver's License\nName: Miguel Angelo Cruz\nLicense No.: D02-34-567890\nDate of Birth: May 5, 1982\nAddress: Maharlika Highway, Brgy. Rizal, Santiago City, Isabela\nExpiry: May 5, 2028\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/miguel-bank-statement.pdf",
+      "parsedContent": "Landbank Current Account\nAccount Name: Miguel Angelo Cruz\nAccount Number: 7890123456\nAccount Type: Current/Checking\nBranch: Landbank Santiago City Branch\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "Bills Pay",
+    "name": "Grace Bianca Navarro",
+    "mobileNumber": "+639061234543",
+    "businessRegisteredName": "GBN Donations Hub",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "grace@gbndonations.org.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Donations",
+    "industrySubcategory": "Dairy",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region XII (SOCCSKSARGEN)",
+    "businessAddressProvince": "South Cotabato",
+    "businessAddressCity": "General Santos City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/gbn-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: GBN Donations Hub Corporation\nSEC Registration No.: CS202311234\nDate of Incorporation: November 20, 2023\nPrincipal Office: Pioneer Ave., General Santos City, South Cotabato\nAuthorized Capital Stock: PHP 500,000.00\nIncorporators: Grace Bianca Navarro, Paolo Navarro, Theresa Navarro"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/gbn-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: GBN Donations Hub Corporation\nTIN: 234-567-891-000\nRegistered Address: Pioneer Ave., General Santos City, South Cotabato\nLine of Business: Non-Profit / Donation Services\nDate of Registration: December 10, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/grace-valid-id.pdf",
+      "parsedContent": "Philippine National ID\nName: Grace Bianca Navarro\nPhilSys No.: 4567-8901-2345-6789\nDate of Birth: November 1, 1990\nAddress: Pioneer Ave., General Santos City, South Cotabato\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/gbn-bank-cert.pdf",
+      "parsedContent": "DBP Savings Account\nAccount Name: GBN Donations Hub Corporation\nAccount Number: 8901234567\nAccount Type: Savings\nBranch: DBP General Santos City Branch\nCertification Date: January 10, 2025"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Benjamin Ocampo David",
+    "mobileNumber": "+639271234511",
+    "businessRegisteredName": "BOD Entertainment Corporation",
+    "monthlyIncomeRange": "Medium: P1,250,000 - P8,000,000",
+    "businessEmailAddress": "benjamin@bodentertainment.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Entertainment",
+    "industrySubcategory": "Bars, Cocktail Lounges, Discotheques, Nightclubs, and Taverns",
+    "numberOfEmployees": "50 to 99",
+    "businessAddressRegion": "National Capital Region (NCR)",
+    "businessAddressProvince": "Metro Manila",
+    "businessAddressCity": "Pasay",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/bod-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: BOD Entertainment Corporation\nSEC Registration No.: CS202406789\nDate of Incorporation: June 1, 2024\nPrincipal Office: CCP Complex, Roxas Blvd., Pasay City\nAuthorized Capital Stock: PHP 10,000,000.00\nIncorporators: Benjamin Ocampo David, Jessica David, Martin Ocampo"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/bod-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: BOD Entertainment Corporation\nTIN: 345-678-902-000\nRegistered Address: CCP Complex, Roxas Blvd., Pasay City\nLine of Business: Events and Entertainment\nDate of Registration: July 1, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/benjamin-valid-id.pdf",
+      "parsedContent": "Philippine Passport\nName: Benjamin Ocampo David\nPassport No.: P45678901D\nDate of Birth: March 22, 1979\nPlace of Birth: Pasay City\nDate of Issue: August 15, 2021\nDate of Expiry: August 15, 2031\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/bod-bank-cert.pdf",
+      "parsedContent": "Eastwest Bank Corporate Account\nAccount Name: BOD Entertainment Corporation\nAccount Number: 9012345678\nAccount Type: Current/Checking\nBranch: Eastwest Bank Pasay - MOA Branch\nCertification Date: November 30, 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Carmela Joy Pascual",
+    "mobileNumber": "+639171234588",
+    "businessRegisteredName": "CJ's Non-Trad Shop",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "carmela@cjnontrad.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Non-Trad",
+    "industrySubcategory": "Candy, Nut, Confectionary Stores",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Cordillera Administrative Region (CAR)",
+    "businessAddressProvince": "Benguet",
+    "businessAddressCity": "Baguio City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/carmela-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: CJ's Non-Trad Shop\nRegistrant: Carmela Joy Pascual\nRegistration No.: 10123456\nDate Issued: April 10, 2024\nValid Until: April 10, 2029\nScope: CAR"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/carmela-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Carmela Joy Pascual\nTIN: 456-789-013-000\nRegistered Address: Session Road, Brgy. Session Road Area, Baguio City\nLine of Business: Novelty and Non-Traditional Retail\nDate of Registration: May 1, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/carmela-valid-id.pdf",
+      "parsedContent": "SSS UMID Card\nName: Carmela Joy Pascual\nSSS No.: 45-6789012-3\nDate of Birth: January 15, 1993\nAddress: Session Road, Brgy. Session Road Area, Baguio City\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/carmela-bank-statement.pdf",
+      "parsedContent": "BPI Savings Account\nAccount Name: Carmela Joy Pascual\nAccount Number: 0123456789\nAccount Type: Savings\nBranch: BPI Baguio - Session Road Branch\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "Bills Pay",
+    "name": "Anthony James Ramos",
+    "mobileNumber": "+639231234567",
+    "businessRegisteredName": "AJ Ramos Partner Services",
+    "monthlyIncomeRange": "Small: P250,000 - P1,250,000",
+    "businessEmailAddress": "aj@ramospartner.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Partner",
+    "industrySubcategory": "Caterers",
+    "numberOfEmployees": "10 to 49",
+    "businessAddressRegion": "Region IV-B (MIMAROPA)",
+    "businessAddressProvince": "Palawan",
+    "businessAddressCity": "Puerto Princesa",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/aj-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: AJ Ramos Partner Services\nRegistrant: Anthony James Ramos\nRegistration No.: 11234567\nDate Issued: August 25, 2023\nValid Until: August 25, 2028\nScope: Region IV-B"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/aj-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Anthony James Ramos\nTIN: 567-890-124-000\nRegistered Address: Rizal Ave., Brgy. Bancao-Bancao, Puerto Princesa, Palawan\nLine of Business: Business Process Outsourcing / Partner Services\nDate of Registration: September 15, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/aj-valid-id.pdf",
+      "parsedContent": "Philippine National ID\nName: Anthony James Ramos\nPhilSys No.: 5678-9012-3456-7890\nDate of Birth: June 20, 1987\nAddress: Rizal Ave., Brgy. Bancao-Bancao, Puerto Princesa, Palawan\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/aj-bank-statement.pdf",
+      "parsedContent": "Metrobank Savings Account\nAccount Name: Anthony James Ramos\nAccount Number: 1234567890\nAccount Type: Savings\nBranch: Metrobank Puerto Princesa Branch\nStatement Date: December 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Rosalinda Fernandez Aguilar",
+    "mobileNumber": "+639081234532",
+    "businessRegisteredName": "RFA Services and Billspay Center",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "rosalinda@rfabillspay.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Services",
+    "industrySubcategory": "Casual Dining Restaurants",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region VIII (Eastern Visayas)",
+    "businessAddressProvince": "Leyte",
+    "businessAddressCity": "Tacloban City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/rosalinda-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: RFA Services and Billspay Center\nRegistrant: Rosalinda Fernandez Aguilar\nRegistration No.: 12345678\nDate Issued: December 1, 2023\nValid Until: December 1, 2028\nScope: Region VIII"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/rosalinda-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Rosalinda Fernandez Aguilar\nTIN: 678-901-235-000\nRegistered Address: Real St., Downtown, Tacloban City, Leyte\nLine of Business: Payment Center / Bills Payment Services\nDate of Registration: January 5, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/rosalinda-valid-id.pdf",
+      "parsedContent": "Voter's ID\nName: Rosalinda Fernandez Aguilar\nVIN: 6789-0123-4567-R\nDate of Birth: July 14, 1991\nAddress: Real St., Downtown, Tacloban City, Leyte\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/rosalinda-bank-statement.pdf",
+      "parsedContent": "PNB Savings Account\nAccount Name: Rosalinda Fernandez Aguilar\nAccount Number: 2345678901\nAccount Type: Savings\nBranch: PNB Tacloban Main Branch\nStatement Date: January 2025"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Mark Anthony Sy Tan",
+    "mobileNumber": "+639151234509",
+    "businessRegisteredName": "MAST Convenience Store Corporation",
+    "monthlyIncomeRange": "Small: P250,000 - P1,250,000",
+    "businessEmailAddress": "mark@maststore.com.ph",
+    "businessStructure": "Corporation",
+    "companyIndustry": "Convenience Store",
+    "industrySubcategory": "Eating Places, Kiosk",
+    "numberOfEmployees": "10 to 49",
+    "businessAddressRegion": "Region IX (Zamboanga Peninsula)",
+    "businessAddressProvince": "Zamboanga del Sur",
+    "businessAddressCity": "Zamboanga City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/mast-sec-registration.pdf",
+      "parsedContent": "SEC Certificate of Incorporation\nCompany Name: MAST Convenience Store Corporation\nSEC Registration No.: CS202407890\nDate of Incorporation: July 8, 2024\nPrincipal Office: Veterans Ave., Zamboanga City\nAuthorized Capital Stock: PHP 2,000,000.00\nIncorporators: Mark Anthony Sy Tan, Linda Tan, Joseph Sy"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/mast-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: MAST Convenience Store Corporation\nTIN: 789-012-346-000\nRegistered Address: Veterans Ave., Zamboanga City\nLine of Business: Convenience Store / Retail\nDate of Registration: August 1, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/mark-valid-id.pdf",
+      "parsedContent": "Driver's License\nName: Mark Anthony Sy Tan\nLicense No.: D09-56-789012\nDate of Birth: September 9, 1984\nAddress: Veterans Ave., Zamboanga City\nExpiry: September 9, 2029\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/mast-bank-cert.pdf",
+      "parsedContent": "BDO Corporate Checking Account\nAccount Name: MAST Convenience Store Corporation\nAccount Number: 3456789012\nAccount Type: Current/Checking\nBranch: BDO Zamboanga - Veterans Branch\nCertification Date: November 20, 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle + Funds Disbursement Booster",
+    "name": "Karen Louise Dizon",
+    "mobileNumber": "+639371234598",
+    "businessRegisteredName": "KLD Food Kiosk",
+    "monthlyIncomeRange": "Nano: less than P12,500",
+    "businessEmailAddress": "karen.dizon@kldfood.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Food",
+    "industrySubcategory": "Eating Places, Kiosk",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Region XIII (CARAGA)",
+    "businessAddressProvince": "Agusan del Norte",
+    "businessAddressCity": "Butuan City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/karen-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: KLD Food Kiosk\nRegistrant: Karen Louise Dizon\nRegistration No.: 13456789\nDate Issued: March 3, 2024\nValid Until: March 3, 2029\nScope: Region XIII"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/karen-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Karen Louise Dizon\nTIN: 890-123-457-000\nRegistered Address: J.C. Aquino Ave., Butuan City, Agusan del Norte\nLine of Business: Food Stall / Kiosk\nDate of Registration: April 1, 2024"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/karen-valid-id.pdf",
+      "parsedContent": "Philippine National ID\nName: Karen Louise Dizon\nPhilSys No.: 6789-0123-4567-8901\nDate of Birth: April 25, 1996\nAddress: J.C. Aquino Ave., Butuan City, Agusan del Norte\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/karen-bank-statement.pdf",
+      "parsedContent": "RCBC Savings Account\nAccount Name: Karen Louise Dizon\nAccount Number: 4567890123\nAccount Type: Savings\nBranch: RCBC Butuan Branch\nStatement Date: December 2024"
+    }
+  },
+  {
+    "product": "EasyBiz Bundle",
+    "name": "Roberto Carlos Manalo",
+    "mobileNumber": "+639121234577",
+    "businessRegisteredName": "RCM Retail Trading",
+    "monthlyIncomeRange": "Micro: P12,500 - P250,000",
+    "businessEmailAddress": "roberto@rcmretail.ph",
+    "businessStructure": "Sole Proprietorship",
+    "companyIndustry": "Retail",
+    "industrySubcategory": "Fast Food Restaurants",
+    "numberOfEmployees": "1 to 9",
+    "businessAddressRegion": "Autonomous Region in Muslim Mindanao (ARMM)",
+    "businessAddressProvince": "Maguindanao",
+    "businessAddressCity": "Cotabato City",
+    "businessRegistrationDtiOrSec": {
+      "documentLink": "https://storage.example.com/docs/roberto-dti-registration.pdf",
+      "parsedContent": "DTI Certificate of Business Name Registration\nBusiness Name: RCM Retail Trading\nRegistrant: Roberto Carlos Manalo\nRegistration No.: 14567890\nDate Issued: November 12, 2023\nValid Until: November 12, 2028\nScope: ARMM"
+    },
+    "birRegistrationForm2303": {
+      "documentLink": "https://storage.example.com/docs/roberto-bir-2303.pdf",
+      "parsedContent": "BIR Certificate of Registration (Form 2303)\nTaxpayer Name: Roberto Carlos Manalo\nTIN: 901-234-568-000\nRegistered Address: Sinsuat Ave., Cotabato City, Maguindanao\nLine of Business: General Retail Trading\nDate of Registration: December 1, 2023"
+    },
+    "validIdWithSpecimenSignature": {
+      "documentLink": "https://storage.example.com/docs/roberto-valid-id.pdf",
+      "parsedContent": "SSS UMID Card\nName: Roberto Carlos Manalo\nSSS No.: 56-7890123-4\nDate of Birth: October 8, 1980\nAddress: Sinsuat Ave., Cotabato City, Maguindanao\n[3 Specimen Signatures Attached]"
+    },
+    "proofOfBankAccount": {
+      "documentLink": "https://storage.example.com/docs/roberto-bank-statement.pdf",
+      "parsedContent": "Landbank Savings Account\nAccount Name: Roberto Carlos Manalo\nAccount Number: 5678901234\nAccount Type: Savings\nBranch: Landbank Cotabato City Branch\nStatement Date: January 2025"
+    }
+  }
+]

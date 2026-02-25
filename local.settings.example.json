@@ -1,0 +1,19 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsFeatureFlags": "EnableWorkerIndexing",
+    "COSMOS_ENDPOINT": "https://localhost:8081",
+    "COSMOS_DATABASE": "rekym",
+    "COSMOS_AUTH_MODE": "key",
+    "COSMOS_KEY": "<cosmos-emulator-primary-key>",
+    "GOOGLE_DRIVE_CREDENTIALS_JSON": "",
+    "GOOGLE_DRIVE_SHARED_DRIVE_ID": "",
+    "SSO_ISSUER": "",
+    "SSO_AUDIENCE": "",
+    "APP_ENV": "development",
+    "APP_DEBUG": "true",
+    "CORS_ORIGINS": "[\"http://localhost:5173\"]"
+  }
+}
