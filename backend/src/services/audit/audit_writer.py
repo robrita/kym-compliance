@@ -16,7 +16,8 @@ class AuditWriter:
 
     async def write_event(
         self,
-        case_id: str,
+        entity_id: str,
+        entity_type: str,
         actor_id: str,
         actor_type: str,
         action: str,
@@ -27,20 +28,24 @@ class AuditWriter:
     ) -> dict[str, Any]:
         """Append a new audit event with hash chain integrity."""
         event_id = str(uuid.uuid4())
-        occurred_at = datetime.now(UTC).isoformat()
+        now = datetime.now(UTC)
+        occurred_at = now.isoformat()
+        year_created = now.year
 
         # Get previous event hash for chain
-        latest = await self._audit_repo.get_latest_event(case_id)
+        latest = await self._audit_repo.get_latest_event(entity_id)
         previous_hash = latest["hash"] if latest else "GENESIS"
 
-        # Compute hash: SHA-256 of (previousHash + eventId + caseId + action + occurredAt)
-        hash_input = f"{previous_hash}|{event_id}|{case_id}|{action}|{occurred_at}"
+        # Compute hash: SHA-256 of (previousHash + eventId + entityId + action + occurredAt)
+        hash_input = f"{previous_hash}|{event_id}|{entity_id}|{action}|{occurred_at}"
         event_hash = hashlib.sha256(hash_input.encode()).hexdigest()
 
         event = {
             "id": event_id,
             "auditEventId": event_id,
-            "caseId": case_id,
+            "yearCreated": year_created,
+            "entityId": entity_id,
+            "entityType": entity_type,
             "actorType": actor_type,
             "actorId": actor_id,
             "action": action,
@@ -56,7 +61,8 @@ class AuditWriter:
 
     async def write_state_transition(
         self,
-        case_id: str,
+        entity_id: str,
+        entity_type: str,
         actor_id: str,
         actor_type: str,
         from_state: str,
@@ -65,27 +71,12 @@ class AuditWriter:
     ) -> dict[str, Any]:
         """Write a state transition audit event."""
         return await self.write_event(
-            case_id=case_id,
+            entity_id=entity_id,
+            entity_type=entity_type,
             actor_id=actor_id,
             actor_type=actor_type,
             action=f"state_transition:{from_state}->{to_state}",
             from_state=from_state,
             to_state=to_state,
             reason=reason,
-        )
-
-    async def write_policy_violation(
-        self,
-        case_id: str,
-        actor_id: str,
-        violation_type: str,
-        details: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        """Write a policy violation audit event."""
-        return await self.write_event(
-            case_id=case_id,
-            actor_id=actor_id,
-            actor_type="user",
-            action=f"policy_violation:{violation_type}",
-            metadata=details,
         )

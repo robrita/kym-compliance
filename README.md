@@ -11,7 +11,7 @@ This platform provides:
 - **Notifications** — initial notices and configurable reminder scheduling
 - **Audit trail** — replayable timeline and compliance CSV export
 - **Exception recovery** — propose and approve exception resolutions
-- **Merchant profiles** — CRUD with tenant-scoped access
+- **Internal operations** — internal-only personas for compliance workflows
 
 ## Tech Stack
 
@@ -140,10 +140,6 @@ make ci
 ### Health
 - `GET /health` — Service health status
 
-### Merchants
-- `GET /merchants` — List merchant profiles
-- `GET /merchants/{merchant_id}` — Get merchant by ID
-
 ### Cases
 - `POST /cases/trigger` — Trigger a new Re-KYM case
 - `GET /cases` — List cases (with filters)
@@ -228,9 +224,16 @@ Environment variables (see `local.settings.example.json`):
 | `GOOGLE_DRIVE_SHARED_DRIVE_ID` | Shared Drive ID for documents | (empty) |
 | `SSO_ISSUER` | SSO / JWT issuer URL | (empty) |
 | `SSO_AUDIENCE` | SSO / JWT audience | (empty) |
+| `AUTH_MODE` | Auth mode: `header` or `disabled` | `header` |
+| `DEV_PERSONA` | Dev persona for auth bypass | `admin` |
 | `APP_ENV` | Environment name | `development` |
 | `APP_DEBUG` | Enable debug mode | `true` |
 | `CORS_ORIGINS` | Allowed CORS origins | `http://localhost:5173` |
+| `LOG_LEVEL` | Log level (`DEBUG`, `INFO`, `WARNING`, `ERROR`) | `INFO` |
+| `LOG_JSON` | Emit JSON-formatted logs | `true` |
+| `LOG_INCLUDE_UVICORN_ACCESS` | Include default uvicorn access logs | `false` |
+| `CORRELATION_HEADER_NAME` | Request correlation header name | `X-Request-Id` |
+| `APPLICATION_INSIGHTS_CONNECTION_STRING` | Azure Application Insights connection string (optional) | (empty) |
 
 ### Cosmos DB: Cloud with Entra ID (default)
 

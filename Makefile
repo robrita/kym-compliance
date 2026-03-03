@@ -3,7 +3,7 @@
         pre-commit-install pre-commit-run docker-up docker-down docker-build docker-logs \
         frontend-install frontend-dev frontend-lint frontend-format frontend-build \
         frontend-test frontend-test-e2e frontend-check frontend-ci assign-cosmos-role \
-        clean clean-all check ci
+	setup-partners-container setup-configuration-container setup-tracker-container setup-workflow-containers seed-partners clean clean-all check ci
 
 # Variables
 PYTHON := python
@@ -53,6 +53,10 @@ help: ## Show this help message
 	@echo   frontend-test       Run frontend unit tests (Vitest)
 	@echo   frontend-test-e2e   Run frontend E2E tests (Playwright)
 	@echo   assign-cosmos-role   Assign Cosmos DB RBAC role via scripts/assign_cosmos_role.sh
+	@echo   setup-partners-container  Create partners container with indexing policy
+	@echo   setup-configuration-container  Create configuration container with indexing policy
+	@echo   setup-tracker-container  Create tracker-tasks container for Workflow B
+	@echo   seed-partners       Seed partners container from sample data (ID=uuid, FORCE=1)
 	@echo   clean               Remove build artifacts and caches
 	@echo   clean-all           Remove all artifacts including venv
 	@echo   check               Run lint, format check, and tests
@@ -72,7 +76,8 @@ setup-env: ## Copy backend/.env.example to backend/.env
 ##@ Development Server
 
 dev: ## Run development server with auto-reload
-	$(UVICORN) $(APP) --reload --port $(PORT)
+# 	$(UVICORN) $(APP) --reload --port $(PORT)
+	$(UVICORN) $(APP) --port $(PORT)
 
 run: ## Run production-like server
 	$(UVICORN) $(APP) --host 0.0.0.0 --port $(PORT)
@@ -170,6 +175,23 @@ frontend-ci: frontend-lint frontend-build frontend-test ## Run full frontend CI 
 
 assign-cosmos-role: ## Assign Cosmos DB RBAC role via scripts/assign_cosmos_role.sh
 	bash scripts/assign_cosmos_role.sh
+
+##@ Data
+
+setup-partners-container: ## Create partners container with indexing policy (use THROUGHPUT=N to override)
+	$(PYTHON) -m backend.scripts.setup_partners_container $(if $(THROUGHPUT),--throughput $(THROUGHPUT),)
+
+setup-configuration-container: ## Create configuration container with indexing policy (use THROUGHPUT=N to override)
+	$(PYTHON) -m backend.scripts.setup_configuration_container $(if $(THROUGHPUT),--throughput $(THROUGHPUT),)
+
+setup-tracker-container: ## Create tracker-tasks container for Workflow B (use THROUGHPUT=N to override)
+	$(PYTHON) -m backend.scripts.setup_tracker_container $(if $(THROUGHPUT),--throughput $(THROUGHPUT),)
+
+setup-workflow-containers: ## Create all workflow containers (tasks, audit, comms, cases, etc.)
+	$(PYTHON) -m backend.scripts.setup_workflow_containers $(if $(THROUGHPUT),--throughput $(THROUGHPUT),)
+
+seed-partners: ## Seed partners container from sample data (use ID=<uuid> for single record, FORCE=1 to overwrite)
+	$(PYTHON) -m backend.scripts.seed_partners $(if $(ID),--id $(ID),) $(if $(FORCE),--force,)
 
 ##@ Utilities
 

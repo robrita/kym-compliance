@@ -12,8 +12,18 @@
     "GOOGLE_DRIVE_SHARED_DRIVE_ID": "",
     "SSO_ISSUER": "",
     "SSO_AUDIENCE": "",
+    "AUTH_MODE": "header",
+    "DEV_PERSONA": "admin",
     "APP_ENV": "development",
     "APP_DEBUG": "true",
-    "CORS_ORIGINS": "[\"http://localhost:5173\"]"
+    "APP_PUBLIC_URL": "http://localhost:5173",
+    "SCHEDULER_STATIC_KEY": "",
+    "CORS_ORIGINS": "[\"http://localhost:5173\"]",
+    "LOG_LEVEL": "INFO",
+    "LOG_JSON": "true",
+    "LOG_INCLUDE_UVICORN_ACCESS": "false",
+    "CORRELATION_HEADER_NAME": "X-Request-Id",
+    "APPLICATION_INSIGHTS_CONNECTION_STRING": "",
+    "EMAIL_LOGIC_APP_URL": ""
   }
 }

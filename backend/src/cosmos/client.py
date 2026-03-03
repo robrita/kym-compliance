@@ -1,9 +1,13 @@
 """Cosmos DB async singleton client manager with lifespan hooks."""
 
+import logging
+
 from azure.cosmos.aio import CosmosClient, DatabaseProxy
 from azure.identity.aio import DefaultAzureCredential
 
 from src.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class CosmosClientManager:
@@ -46,3 +50,13 @@ class CosmosClientManager:
         """Return the database proxy, initializing lazily if needed."""
         self._ensure_initialized()
         return self._database  # type: ignore[return-value]
+
+    async def ping(self) -> bool:
+        """Check whether the configured Cosmos database is reachable."""
+        try:
+            database = self.database
+            await database.read()
+            return True
+        except Exception:
+            logger.exception("Cosmos readiness probe failed")
+            return False

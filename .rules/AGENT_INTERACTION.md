@@ -41,5 +41,5 @@ These are unreliable and may not persist in conversation history.
 1. **Always use plain text** — present options as numbered items in the chat message
 2. **Never use UI selection tools** — no checkboxes, radio buttons, dropdowns, or picker dialogs
 3. **Keep questions concise** — batch related questions; limit to 1–3 questions per message
-4. **Provide a default when obvious** — if one option is clearly better, state it as the recommended choice in the text
+4. **Always provide a recommended option** — every list of options must include a clearly marked recommendation (e.g., "**(recommended)**") with a one-line rationale citing project conventions, security best practices, or software-engineering best practices. Never present bare options without guidance.
 5. **Accept flexible replies** — allow the user to respond with a number, a keyword, or a free-form description

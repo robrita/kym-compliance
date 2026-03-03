@@ -14,17 +14,17 @@ class ComplianceExportService:
     def __init__(self, audit_repo: AuditEventRepository) -> None:
         self._audit_repo = audit_repo
 
-    async def export_timeline(self, case_id: str, fmt: str = "json") -> str:
-        """Export audit timeline for a case.
+    async def export_timeline(self, entity_id: str, fmt: str = "json") -> str:
+        """Export audit timeline for an entity.
 
         Args:
-            case_id: The case to export.
+            entity_id: The entity to export.
             fmt: Output format - 'json' or 'csv'.
 
         Returns:
             Formatted string of audit data.
         """
-        events = await self._audit_repo.get_timeline(case_id)
+        events = await self._audit_repo.get_timeline(entity_id)
 
         # Strip Cosmos DB metadata
         clean_events = [self._clean_event(e) for e in events]
@@ -37,7 +37,8 @@ class ComplianceExportService:
         """Remove Cosmos DB system fields from event."""
         return {
             "auditEventId": event.get("auditEventId", ""),
-            "caseId": event.get("caseId", ""),
+            "entityId": event.get("entityId", ""),
+            "entityType": event.get("entityType", ""),
             "actorType": event.get("actorType", ""),
             "actorId": event.get("actorId", ""),
             "action": event.get("action", ""),
@@ -57,7 +58,8 @@ class ComplianceExportService:
         output = io.StringIO()
         fieldnames = [
             "auditEventId",
-            "caseId",
+            "entityId",
+            "entityType",
             "actorType",
             "actorId",
             "action",

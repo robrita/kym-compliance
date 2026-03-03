@@ -4,15 +4,17 @@ version = "0.1.0"
 description = "GCash Re-KYM Centralized Compliance Platform - Backend"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi==0.129.2",
-    "pydantic==2.12.5",
-    "pydantic-settings==2.13.1",
+    "aiohttp==3.13.3",
     "azure-cosmos==4.14.6",
     "azure-identity==1.25.1",
-    "aiohttp==3.13.3",
+    "azure-monitor-opentelemetry==1.8.6",
+    "email-validator==2.3.0",
+    "fastapi==0.129.2",
     "google-auth==2.48.0",
-    "uvicorn[standard]==0.41.0",
+    "pydantic==2.12.5",
+    "pydantic-settings==2.13.1",
     "python-multipart==0.0.22",
+    "uvicorn[standard]==0.41.0",
 ]
 
 [project.optional-dependencies]
@@ -44,6 +46,9 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "S", "B", "A", "C4", "T20"]
 ignore = ["S101", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/scripts/*.py" = ["T201"]
 
 [tool.mypy]
 python_version = "3.12"

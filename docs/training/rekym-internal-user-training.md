@@ -15,7 +15,7 @@
 ## Role-Based Modules
 
 ### Maker Module
-- Review submitted merchant evidence and risk tags.
+- Review submitted case evidence and risk tags.
 - Submit complete review packages with actionable remarks.
 - Resolve correction loops without bypassing workflow transitions.
 
@@ -31,7 +31,7 @@
 
 ## Operational Controls Checklist
 - Internal access via enterprise SSO only.
-- Merchant access remains tenant-isolated.
+- External merchant access is disabled; workflows are internal-only.
 - No manual tracker usage for normal operations.
 - No direct status mutation outside workflow services.
 - Every critical action emits attributable audit events.

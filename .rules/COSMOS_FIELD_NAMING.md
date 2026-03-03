@@ -122,6 +122,44 @@ All multi-word fields across every model, organized by container. Single-word fi
 | `/approved_at` | `/approvedAt` | Queries |
 | `/target_state` | `/targetState` | Queries |
 
+## Reserved Word Escaping in Queries
+
+Some field names (e.g. `key`, `value`, `type`, `status`) are **reserved words** in Cosmos DB SQL.
+When referencing them in queries, use **double-quote bracket** syntax — never dot-bracket.
+
+| Syntax | Example | Result |
+|--------|---------|--------|
+| `c["key"]` | `WHERE c["key"] = @key` | **Correct** |
+| `c.[key]` | `WHERE c.[key] = @key` | **BadRequest — invalid** |
+| `c.key` | `WHERE c.key = @key` | May work but unreliable with reserved words |
+
+Common reserved words encountered in this project: `key`, `value`, `type`, `status`, `action`, `source`.
+
+See [Cosmos DB reserved keywords](https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/keywords) for the full list.
+
+## Indexing Policy Guard: System `id` Property
+
+Do not add `/id/?` to `includedPaths` in Cosmos DB indexing policies.
+
+- Cosmos DB treats `id` as a system property.
+- Explicitly indexing `/id/?` is rejected with `BadRequest`.
+- Error pattern: `The specified path '/id/?' could not be accepted because it overrides system property 'id'.`
+
+Use normal included/excluded paths for application fields only (e.g., `/type/?`, `/key/?`, `/payload/*`), and keep `id` out of custom indexing paths.
+
+## Singleton Document ID Convention
+
+Never use a generic value like `"default"` for the `id` field on singleton configuration documents. In Cosmos DB, `id` must be unique **within a logical partition** (i.e. the same partition key value). If multiple singleton document types share the same container and partition key, a generic `id` like `"default"` will cause **silent data overwrites** on upsert.
+
+**Rule:** Use the pattern `"{type}:{key}"` for singleton document IDs. This makes the `id` self-documenting and collision-proof.
+
+| Pattern | Example `id` | Container | Partition Key |
+|---------|-------------|-----------|---------------|
+| `{type}:{key}` | `workflowConfig:partnerWorkflow` | `configuration` | `/yearCreated` |
+| `{type}:{key}` | `accessControlConfig:roleAccessMatrix` | `configuration` | `/yearCreated` |
+
+For collection-style documents (e.g. account managers, audit events), use **UUID v4** for `id` — these are unique by construction.
+
 ## Why This Matters
 
 - **Misnamed excluded paths are silently ignored.** Cosmos DB won't error — it just indexes the field anyway, wasting RU on writes.

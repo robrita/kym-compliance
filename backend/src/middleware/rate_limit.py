@@ -25,7 +25,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         merchant_id = request.headers.get("X-Merchant-Id")
 
         # Skip rate limiting for health checks
-        if request.url.path == "/health":
+        if request.url.path in {"/health", "/health/live", "/health/ready"}:
             return await call_next(request)
 
         if merchant_id:

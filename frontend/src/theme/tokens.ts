@@ -74,11 +74,11 @@ export const actionColors: Record<string, string> = {
   exception_proposal: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200",
 };
 
-/** Generic status badges (open, pending, resolved, etc.) */
+/** Generic status badges (open, pending, reviewed, etc.) */
 export const statusStyles: Record<string, string> = {
   open:        "bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300",
   in_progress: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200",
-  resolved:    "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
+  reviewed:    "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
   closed:      "bg-navy-100 text-navy-800 dark:bg-navy-800 dark:text-navy-200",
   merged:      "bg-primary-100 text-primary-800 dark:bg-primary-900/40 dark:text-primary-200",
   completed:   "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",

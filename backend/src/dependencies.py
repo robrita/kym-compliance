@@ -1,25 +1,28 @@
 """FastAPI dependency injection container."""
 
+from collections.abc import Awaitable, Callable
 from functools import lru_cache
 
 from fastapi import Depends, Request
 
 from src.config import get_settings
 from src.cosmos.client import CosmosClientManager
+from src.exceptions import ForbiddenError
 from src.integrations.email.provider import EmailProvider
+from src.middleware.auth_policy import AuthUser, get_current_user
 from src.middleware.tenant_scope import TenantScopeGuard
+from src.repositories.account_manager import AccountManagerRepository
 from src.repositories.audit import AuditEventRepository
-from src.repositories.case import CaseRepository
-from src.repositories.communication import CommunicationEventRepository
-from src.repositories.document import DocumentRepository
-from src.repositories.exception_resolution import ExceptionResolutionRepository
-from src.repositories.merchant_profile import MerchantProfileRepository
-from src.repositories.review import ApprovalDecisionRepository, ReviewRecordRepository
+from src.repositories.partner import PartnerRepository
+from src.repositories.tracker_task import TrackerTaskRepository
+from src.repositories.workflow_config import WorkflowConfigRepository
 from src.services.audit.audit_writer import AuditWriter
-from src.services.communications.reminder_scheduler import ReminderScheduler
+from src.services.partners.confirmation_service import PartnerConfirmationService
+from src.services.partners.partner_service import PartnerService
+from src.services.partners.tracker_service import TrackerService
+from src.services.security.access_control import AccessControlService
 from src.services.security.mfa_lockout import MfaLockoutService
 from src.services.security.rate_limit import RateLimitService
-from src.services.workflow.transition_guard import TransitionGuardService
 
 # get_settings is imported from src.config (centralized singleton)
 
@@ -29,50 +32,10 @@ def get_cosmos_manager(request: Request) -> CosmosClientManager:
     return manager
 
 
-def get_case_repo(cosmos: CosmosClientManager = Depends(get_cosmos_manager)) -> CaseRepository:
-    return CaseRepository(cosmos.database)
-
-
-def get_merchant_repo(
-    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
-) -> MerchantProfileRepository:
-    return MerchantProfileRepository(cosmos.database)
-
-
 def get_audit_repo(
     cosmos: CosmosClientManager = Depends(get_cosmos_manager),
 ) -> AuditEventRepository:
     return AuditEventRepository(cosmos.database)
-
-
-def get_document_repo(
-    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
-) -> DocumentRepository:
-    return DocumentRepository(cosmos.database)
-
-
-def get_communication_repo(
-    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
-) -> CommunicationEventRepository:
-    return CommunicationEventRepository(cosmos.database)
-
-
-def get_exception_repo(
-    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
-) -> ExceptionResolutionRepository:
-    return ExceptionResolutionRepository(cosmos.database)
-
-
-def get_review_repo(
-    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
-) -> ReviewRecordRepository:
-    return ReviewRecordRepository(cosmos.database)
-
-
-def get_decision_repo(
-    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
-) -> ApprovalDecisionRepository:
-    return ApprovalDecisionRepository(cosmos.database)
 
 
 def get_audit_writer(
@@ -81,18 +44,107 @@ def get_audit_writer(
     return AuditWriter(audit_repo)
 
 
-def get_reminder_scheduler(
-    comm_repo: CommunicationEventRepository = Depends(get_communication_repo),
-) -> ReminderScheduler:
-    return ReminderScheduler(comm_repo, EmailProvider())
-
-
-def get_transition_guard() -> TransitionGuardService:
-    return TransitionGuardService()
-
-
 def get_tenant_guard() -> TenantScopeGuard:
     return TenantScopeGuard()
+
+
+def get_partner_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> PartnerRepository:
+    return PartnerRepository(cosmos.database)
+
+
+def get_partner_service(
+    repo: PartnerRepository = Depends(get_partner_repo),
+    audit_writer: AuditWriter = Depends(get_audit_writer),
+) -> PartnerService:
+    return PartnerService(repo, audit_writer)
+
+
+def get_account_manager_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> AccountManagerRepository:
+    return AccountManagerRepository(cosmos.database)
+
+
+def get_workflow_config_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> WorkflowConfigRepository:
+    return WorkflowConfigRepository(cosmos.database)
+
+
+def get_access_control_service() -> AccessControlService:
+    return AccessControlService()
+
+
+def get_tracker_task_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> TrackerTaskRepository:
+    return TrackerTaskRepository(cosmos.database)
+
+
+def get_partner_confirmation_service(
+    partner_repo: PartnerRepository = Depends(get_partner_repo),
+    account_manager_repo: AccountManagerRepository = Depends(get_account_manager_repo),
+    config_repo: WorkflowConfigRepository = Depends(get_workflow_config_repo),
+    audit_writer: AuditWriter = Depends(get_audit_writer),
+) -> PartnerConfirmationService:
+    return PartnerConfirmationService(
+        partner_repo=partner_repo,
+        task_repo=None,
+        account_manager_repo=account_manager_repo,
+        config_repo=config_repo,
+        audit_writer=audit_writer,
+        email_provider=EmailProvider(settings=get_settings()),
+        settings=get_settings(),
+    )
+
+
+def get_tracker_service(
+    partner_repo: PartnerRepository = Depends(get_partner_repo),
+    task_repo: TrackerTaskRepository = Depends(get_tracker_task_repo),
+    audit_writer: AuditWriter = Depends(get_audit_writer),
+) -> TrackerService:
+    return TrackerService(
+        partner_repo=partner_repo,
+        task_repo=task_repo,
+        audit_writer=audit_writer,
+        email_provider=EmailProvider(settings=get_settings()),
+    )
+
+
+async def require_admin_role(
+    user: AuthUser = Depends(get_current_user),
+    access_control: AccessControlService = Depends(get_access_control_service),
+) -> AuthUser:
+    """Dependency that enforces admin role. Returns the user if authorized."""
+    if not await access_control.is_allowed(user, "configuration:manage"):
+        raise ForbiddenError("Admin role required")
+    return user
+
+
+async def require_compliance_or_admin_role(
+    user: AuthUser = Depends(get_current_user),
+    access_control: AccessControlService = Depends(get_access_control_service),
+) -> AuthUser:
+    """Dependency that enforces compliance_officer or admin role."""
+    if not await access_control.is_allowed(user, "configuration:view"):
+        raise ForbiddenError("Compliance officer or admin role required")
+    return user
+
+
+def require_capability(capability: str) -> Callable[..., Awaitable[AuthUser]]:
+    """Build a dependency that enforces a specific capability."""
+
+    async def _dependency(
+        user: AuthUser = Depends(get_current_user),
+        access_control: AccessControlService = Depends(get_access_control_service),
+    ) -> AuthUser:
+        if not await access_control.is_allowed(user, capability):
+            raise ForbiddenError(f"Missing capability: {capability}")
+        return user
+
+    return _dependency
 
 
 @lru_cache

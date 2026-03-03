@@ -1,17 +1,34 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { useTheme } from "../hooks/use-theme";
+import { useEffectiveAccess } from "../hooks/use-partners";
+
+const DEV_PERSONA = (import.meta.env.VITE_DEV_PERSONA || "admin").toLowerCase();
+
+const PERSONA_DISPLAY: Record<string, { name: string; department: string }> = {
+  admin: { name: "Admin User", department: "Platform Admin" },
+  compliance_officer: { name: "Compliance Officer", department: "Compliance Team" },
+  account_manager: { name: "Account Manager", department: "Partner Management" },
+  maker: { name: "Maker", department: "Compliance Team" },
+  checker: { name: "Checker", department: "Compliance Team" },
+  supervisor: { name: "Supervisor", department: "Compliance Team" },
+  scheduler: { name: "Scheduler", department: "Operations" },
+};
+
+const currentPersona = PERSONA_DISPLAY[DEV_PERSONA] ?? PERSONA_DISPLAY.admin;
 
 interface NavItem {
   to: string;
   label: string;
   icon: ReactNode;
+  capability?: string;
 }
 
 const navItems: NavItem[] = [
   {
     to: "/",
     label: "Dashboard",
+    capability: "route:dashboard:view",
     icon: (
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M3 13h8V3H3zM13 21h8v-6h-8zM13 11h8V3h-8zM3 21h8v-6H3z" />
@@ -19,56 +36,52 @@ const navItems: NavItem[] = [
     ),
   },
   {
-    to: "/cases",
-    label: "Cases",
+    to: "/partners",
+    label: "Partners",
+    capability: "route:partners:view",
     icon: (
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-        <rect x="9" y="3" width="6" height="4" rx="1" />
-        <path d="M9 14l2 2 4-4" />
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
       </svg>
     ),
   },
+
   {
-    to: "/maker",
-    label: "Maker Review",
+    to: "/tracker",
+    label: "Tracker",
+    capability: "route:tracker:view",
     icon: (
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M7 9h10" />
+        <path d="M7 13h6" />
+        <circle cx="17" cy="13" r="1" />
       </svg>
     ),
   },
-  {
-    to: "/checker",
-    label: "Checker",
-    icon: (
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M9 12l2 2 4-4" />
-        <circle cx="12" cy="12" r="10" />
-      </svg>
-    ),
-  },
-  {
-    to: "/submissions",
-    label: "Submissions",
-    icon: (
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="12" y1="18" x2="12" y2="12" />
-        <line x1="9" y1="15" x2="12" y2="12" />
-        <line x1="15" y1="15" x2="12" y2="12" />
-      </svg>
-    ),
-  },
+
   {
     to: "/audit",
     label: "Audit Log",
+    capability: "route:audit:view",
     icon: (
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="11" cy="11" r="8" />
         <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+    ),
+  },
+  {
+    to: "/configuration",
+    label: "Configuration",
+    capability: "route:configuration:view",
+    icon: (
+      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
       </svg>
     ),
   },
@@ -77,6 +90,14 @@ const navItems: NavItem[] = [
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { data: effectiveAccess } = useEffectiveAccess();
+  const capabilities = new Set(effectiveAccess?.capabilities ?? []);
+  const visibleNavItems = navItems.filter((item) => {
+    if (!item.capability) {
+      return true;
+    }
+    return capabilities.has(item.capability);
+  });
 
   return (
     <div className="flex h-screen bg-surface dark:bg-[var(--color-surface)]">
@@ -123,7 +144,7 @@ export function AppShell() {
 
         {/* Nav links */}
         <nav className="flex-1 space-y-1 px-2 py-4">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -147,12 +168,12 @@ export function AppShell() {
         <div className={`border-t border-white/10 py-3 ${collapsed ? "px-2" : "px-4"}`}>
           <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-medium text-white">
-              A
+              {currentPersona.name.charAt(0)}
             </div>
             {!collapsed && (
               <div className="text-sm">
-                <p className="font-medium text-white">Admin User</p>
-                <p className="text-xs text-white/60 dark:text-white/70">Compliance Team</p>
+                <p className="font-medium text-white">{currentPersona.name}</p>
+                <p className="text-xs text-white/60 dark:text-white/70">{currentPersona.department}</p>
               </div>
             )}
           </div>

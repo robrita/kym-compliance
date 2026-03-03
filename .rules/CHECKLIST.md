@@ -56,6 +56,8 @@ Before marking any task as complete, verify every applicable item:
 
 ## Frontend
 
+> **Mandatory**: After ANY frontend change, run `make frontend-build` (or `cd frontend && npm run build`) and confirm it succeeds before marking work done. A green build is a hard gate — no exceptions.
+
 - [ ] No hardcoded `blue-*` or `indigo-*` classes for brand colors — use `primary-*` tokens
 - [ ] Component classes used where available (`.btn-primary`, `.card`, `.badge-*`, etc.)
 - [ ] Status/priority maps imported from `theme/tokens.ts` (not duplicated inline)
@@ -69,3 +71,4 @@ Before marking any task as complete, verify every applicable item:
 
 - [ ] New rules added to AGENTS.md follow the map pattern (one-liner + pointer to `.rules/` topic file)
 - [ ] Clarifying questions use plain text with numbered options (no checkbox/radio UI)
+- [ ] Any new/changed config key is updated in `.env.example`, mirrored in local `.env`, and reflected in both `local.settings.example.json` and local `local.settings.json` when used by Azure Functions

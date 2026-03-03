@@ -1,4 +1,4 @@
-"""AuditEvent and ArchivePackage Pydantic models."""
+"""AuditEvent Pydantic model."""
 
 from datetime import datetime
 from typing import Any
@@ -7,11 +7,17 @@ from pydantic import BaseModel, Field
 
 
 class AuditEvent(BaseModel):
-    """Append-only audit event for case workflow tracking."""
+    """Append-only audit event for activity tracking across partners and tracker."""
 
     id: str = Field(..., description="Cosmos DB document ID = auditEventId")
     audit_event_id: str = Field(..., alias="auditEventId")
-    case_id: str = Field(..., alias="caseId")
+    year_created: int = Field(
+        ...,
+        alias="yearCreated",
+        description="Partition key — year from occurredAt",
+    )
+    entity_id: str = Field(..., alias="entityId")
+    entity_type: str = Field(..., alias="entityType", description="e.g. partner, tracker_task")
     actor_type: str = Field(..., alias="actorType", pattern="^(user|system_agent)$")
     actor_id: str = Field(..., alias="actorId")
     action: str
@@ -21,22 +27,5 @@ class AuditEvent(BaseModel):
     metadata: dict[str, Any] | None = None
     occurred_at: datetime = Field(..., alias="occurredAt")
     hash: str = Field(..., description="Integrity hash for append-only verification")
-
-    model_config = {"populate_by_name": True}
-
-
-class ArchivePackage(BaseModel):
-    """Immutable archive package for compliance retention."""
-
-    id: str = Field(..., description="Cosmos DB document ID = archiveId")
-    archive_id: str = Field(..., alias="archiveId")
-    case_id: str = Field(..., alias="caseId")
-    locked_at: datetime = Field(..., alias="lockedAt")
-    retention_until: datetime = Field(..., alias="retentionUntil")
-    artifact_manifest_ref: str = Field(
-        ..., alias="artifactManifestRef", description="Google Drive folder ID"
-    )
-    audit_event_count: int = Field(..., alias="auditEventCount")
-    document_version_count: int = Field(..., alias="documentVersionCount")
 
     model_config = {"populate_by_name": True}

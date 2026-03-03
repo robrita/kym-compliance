@@ -1,20 +1,16 @@
-"""Tenant isolation guard middleware (merchantId scope enforcement)."""
+"""Tenant scope guard middleware for internal-only access."""
 
 from src.exceptions import ForbiddenError
 from src.middleware.auth_policy import AuthUser
 
 
 class TenantScopeGuard:
-    """Enforce tenant isolation — merchants can only access their own data."""
+    """Enforce internal-only access for merchant-scoped resources."""
 
     def enforce(self, user: AuthUser, resource_merchant_id: str) -> None:
         """Verify the user has access to the given merchant's resources.
 
-        Internal users have cross-tenant access.
-        Merchant users can only access their own merchant_id.
+        The platform is internal-only; non-internal identities are denied.
         """
-        if user.user_type == "internal":
-            return  # Internal users pass tenant check
-
-        if user.merchant_id != resource_merchant_id:
-            raise ForbiddenError("Access denied: tenant isolation violation")
+        if user.user_type != "internal":
+            raise ForbiddenError("Access denied: internal users only")

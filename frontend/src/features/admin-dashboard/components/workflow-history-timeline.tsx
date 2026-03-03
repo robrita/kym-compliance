@@ -16,7 +16,7 @@ function getActionColor(action: string): string {
 export function WorkflowHistoryTimeline({ events }: Props) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold dark:text-[var(--color-text)]">Workflow History ({events.length} events)</h2>
+      <h2 className="text-lg font-semibold dark:text-[var(--color-text)]">Activity History ({events.length} events)</h2>
 
       <div className="relative border-l-2 border-navy-200 dark:border-[var(--color-border)] ml-4">
         {events.map((event) => (

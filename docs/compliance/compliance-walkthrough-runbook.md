@@ -15,7 +15,7 @@ Step-by-step guide for validating the Re-KYM platform compliance controls in a t
 ### Step 1: Create Case Trigger
 
 ```bash
-curl -X POST http://localhost:8000/cases/trigger \
+curl -X POST http://localhost:8000/api/v1/cases/trigger \
   -H "Content-Type: application/json" \
   -H "X-User-Id: system-scheduler" \
   -H "X-User-Type: internal" \
@@ -27,7 +27,7 @@ Expected: 201 with `currentState: "Due"`
 ### Step 2: Send Initial Notification
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/notifications/initial \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/notifications/initial \
   -H "X-User-Id: system-scheduler" \
   -H "X-User-Type: internal"
 ```
@@ -37,11 +37,10 @@ Expected: 202 accepted
 ### Step 3: Generate Upload Link (Merchant)
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/documents/upload-link \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/documents/upload-link \
   -H "Content-Type: application/json" \
-  -H "X-User-Id: merchant-user-1" \
-  -H "X-User-Type: merchant" \
-  -H "X-Merchant-Id: M-001" \
+  -H "X-User-Id: maker-user-1" \
+  -H "X-User-Type: internal" \
   -d '{"fileName": "kyc-docs.pdf", "mimeType": "application/pdf"}'
 ```
 
@@ -50,7 +49,7 @@ Expected: 200 with `uploadUrl`, `googleDriveFileId`, `expiresAt`
 ### Step 4: Maker Review
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/maker-review \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/maker-review \
   -H "Content-Type: application/json" \
   -H "X-User-Id: maker-user-1" \
   -H "X-User-Type: internal" \
@@ -62,7 +61,7 @@ Expected: 200, state → `PendingCheckerReview`
 ### Step 5: Checker Decision (Approve)
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/checker-decision \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/checker-decision \
   -H "Content-Type: application/json" \
   -H "X-User-Id: checker-user-1" \
   -H "X-User-Type: internal" \
@@ -74,7 +73,7 @@ Expected: 200, state → `Approved`
 ### Step 6: Complete Case
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/complete \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/complete \
   -H "X-User-Id: system" \
   -H "X-User-Type: internal"
 ```
@@ -84,7 +83,7 @@ Expected: 200, state → `Completed`, `partnerDbRef` returned
 ### Step 7: View Audit Trail
 
 ```bash
-curl http://localhost:8000/cases/{caseId}/audit-trail \
+curl http://localhost:8000/api/v1/cases/{caseId}/audit-trail \
   -H "X-User-Id: compliance-officer" \
   -H "X-User-Type: internal"
 ```
@@ -102,7 +101,7 @@ Expected: 409 Policy Violation — self-approval blocked and logged as audit eve
 1. Maker submits review
 2. Checker rejects with `decision: "reject"` and actionable reason
 3. State → `NeedsCorrection`
-4. Merchant resubmits documents
+4. Internal operations team updates and re-uploads required documents
 5. Maker reviews again → Checker approves
 
 ## Scenario 4: Exception Recovery
@@ -112,7 +111,7 @@ Expected: 409 Policy Violation — self-approval blocked and logged as audit eve
 3. Checker proposes restoration:
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/exception/propose \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/exception/propose \
   -H "Content-Type: application/json" \
   -H "X-User-Id: checker-user-1" \
   -H "X-User-Type: internal" \
@@ -122,7 +121,7 @@ curl -X POST http://localhost:8000/cases/{caseId}/exception/propose \
 4. Supervisor approves (must be different user):
 
 ```bash
-curl -X POST http://localhost:8000/cases/{caseId}/exception/approve-restore \
+curl -X POST http://localhost:8000/api/v1/cases/{caseId}/exception/approve-restore \
   -H "Content-Type: application/json" \
   -H "X-User-Id: supervisor-user-1" \
   -H "X-User-Type: internal" \
@@ -135,11 +134,11 @@ Expected: State restored to `Approved`, audit trail records both proposal and ap
 
 ```bash
 # JSON export
-curl http://localhost:8000/cases/{caseId}/audit-trail/export?format=json \
+curl http://localhost:8000/api/v1/cases/{caseId}/audit-trail/export?format=json \
   -H "X-User-Id: compliance-officer" -H "X-User-Type: internal"
 
 # CSV export
-curl http://localhost:8000/cases/{caseId}/audit-trail/export?format=csv \
+curl http://localhost:8000/api/v1/cases/{caseId}/audit-trail/export?format=csv \
   -H "X-User-Id: compliance-officer" -H "X-User-Type: internal"
 ```
 
@@ -147,7 +146,7 @@ curl http://localhost:8000/cases/{caseId}/audit-trail/export?format=csv \
 
 - [ ] All state transitions logged with actor attribution
 - [ ] Self-approval blocked with policy violation audit event
-- [ ] Tenant isolation enforced (merchant cannot access other merchant data)
+- [ ] Internal-only authentication enforced
 - [ ] Rate limiting returns 429 with Retry-After header
 - [ ] Hash chain is continuous (each event hashes with previous)
 - [ ] Correction loop maintains version history

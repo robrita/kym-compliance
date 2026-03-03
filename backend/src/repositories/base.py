@@ -39,7 +39,7 @@ class BaseRepository:
         self,
         query_text: str,
         parameters: list[dict[str, Any]] | None = None,
-        partition_key: str | None = None,
+        partition_key: str | int | None = None,
     ) -> list[dict[str, Any]]:
         """Execute a parameterized query and return all results."""
         kwargs: dict[str, Any] = {"query": query_text}
@@ -62,11 +62,40 @@ class BaseRepository:
         """Execute a query with SELECT projection."""
         return await self.query(query_text, parameters, partition_key)
 
+    async def query_page(
+        self,
+        query_text: str,
+        parameters: list[dict[str, Any]] | None = None,
+        partition_key: str | int | None = None,
+        max_item_count: int = 50,
+        continuation_token: str | None = None,
+    ) -> tuple[list[dict[str, Any]], str | None]:
+        """Execute a query and return one page plus the next continuation token."""
+        kwargs: dict[str, Any] = {
+            "query": query_text,
+            "max_item_count": max_item_count,
+        }
+        if parameters:
+            kwargs["parameters"] = parameters
+        if partition_key is not None:
+            kwargs["partition_key"] = partition_key
+
+        pager = self.container.query_items(**kwargs)
+        page_iter = pager.by_page(continuation_token)
+
+        items: list[dict[str, Any]] = []
+        async for page in page_iter:
+            async for item in page:
+                items.append(item)
+            break  # only first page
+
+        return items, page_iter.continuation_token  # type: ignore[attr-defined]
+
     async def count(
         self,
         query_text: str = "SELECT VALUE COUNT(1) FROM c",
         parameters: list[dict[str, Any]] | None = None,
-        partition_key: str | None = None,
+        partition_key: str | int | None = None,
     ) -> int:
         """Execute a count query and return the scalar result."""
         results = await self.query(query_text, parameters, partition_key)

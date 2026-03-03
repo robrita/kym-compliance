@@ -70,12 +70,12 @@ See `.github/skills/cosmosdb-best-practices/` for Cosmos DB SDK and query optimi
 |---------|----------|---------|
 | Maker Dashboard | `frontend/src/features/maker-dashboard/` | Case queue, review workflow |
 | Checker Dashboard | `frontend/src/features/checker-dashboard/` | Approval queue, decisioning |
-| Merchant Submission | `frontend/src/features/merchant-submission/` | Document upload portal |
+| Partner Workflow | `frontend/src/features/partners/` | Internal partner review and confirmation workflow |
 | Admin Dashboard | `frontend/src/features/admin-dashboard/` | System overview, exception management |
 
 ## Configuration
 
-Key environment variables (see `backend/.env.example` for full list):
+Key environment variables (see `.env.example` for full annotated list; see [CONFIG_MANAGEMENT.md](CONFIG_MANAGEMENT.md) for conventions):
 
 | Variable | Description |
 |----------|-------------|
