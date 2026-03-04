@@ -1,9 +1,10 @@
 """Tracker service for in-app maker/checker partner review."""
 
 import asyncio
+import secrets
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from src.exceptions import ConflictError, ForbiddenError, NotFoundError
 from src.integrations.email.provider import EmailMessage, EmailProvider
@@ -17,6 +18,9 @@ from src.schemas.tracker import (
 )
 from src.services.audit.audit_writer import AuditWriter
 
+if TYPE_CHECKING:
+    from src.config import Settings
+
 
 class TrackerService:
     """Orchestrates tracker maker/checker interactions."""
@@ -27,11 +31,13 @@ class TrackerService:
         task_repo: TrackerTaskRepository,
         audit_writer: AuditWriter,
         email_provider: EmailProvider,
+        settings: "Settings",
     ) -> None:
         self._partner_repo = partner_repo
         self._task_repo = task_repo
         self._audit_writer = audit_writer
         self._email_provider = email_provider
+        self._settings = settings
 
     async def get_latest_task(self, partner_id: str, year_created: str) -> dict[str, Any]:
         """Return latest tracker task for a partner."""
@@ -67,6 +73,7 @@ class TrackerService:
 
         now_iso = datetime.now(UTC).isoformat()
         task_id = str(uuid.uuid4())
+        email_ref_code = secrets.token_urlsafe(6)[:8]
         task = {
             "id": task_id,
             "taskId": task_id,
@@ -83,6 +90,7 @@ class TrackerService:
             "checkerDecision": None,
             "severityOverride": None,
             "feedbackComment": None,
+            "emailRefCode": email_ref_code,
             "createdAt": now_iso,
             "updatedAt": now_iso,
         }
@@ -191,10 +199,45 @@ class TrackerService:
         if task.get("status") not in ("reviewed", "emailReceived"):
             raise ConflictError("Can only send notices for reviewed or replied tracker tasks")
 
+        partner = await self._partner_repo.get_by_id(body.partner_id, body.year_created)
+
+        # Build structured email parts for the Logic App template.
+        # Closing/signature is omitted — the Logic App template adds it.
+        poc_name = partner.get("pointOfContactName") or partner.get("name", "")
+        business_name = partner.get("businessRegisteredName") or partner.get("name", "")
+        email_body1 = f"Dear {poc_name},"
+        email_body2 = (
+            f"We are writing to inform you that your KYM (Know Your Merchant) "
+            f'compliance review for "{business_name}" has been completed and '
+            f"requires your attention."
+        )
+
+        detail_lines: list[str] = []
+        if task.get("documentValidationComment"):
+            detail_lines.extend(["Review Summary:", task["documentValidationComment"]])
+        if task.get("feedbackComment"):
+            detail_lines.extend(["Checker Notes:", task["feedbackComment"]])
+        if task.get("secondaryTags"):
+            detail_lines.append(f"Tags: {', '.join(task['secondaryTags'])}")
+        if task.get("attentionSeverity"):
+            detail_lines.append(f"Severity: {task['attentionSeverity']}")
+        email_body3 = "\n".join(detail_lines)
+
+        email_body4 = (
+            "Please update the required documents or details at your earliest convenience."
+        )
+
+        ref_code = task.get("emailRefCode", "")
+        tagged_subject = f"{body.subject} | REF-{ref_code}" if ref_code else body.subject
+
         message = EmailMessage(
             to=body.to_email,
-            subject=body.subject,
-            body=body.body,
+            subject=tagged_subject,
+            body1=email_body1,
+            body2=email_body2,
+            body3=email_body3,
+            body4=email_body4,
+            body5="",
             template_id="tracker_partner_notice",
         )
         await self._email_provider.send(message)
@@ -215,7 +258,6 @@ class TrackerService:
         task["status"] = "emailSent"
         task["updatedAt"] = now_iso
 
-        partner = await self._partner_repo.get_by_id(body.partner_id, body.year_created)
         self._apply_partner_summary(
             partner,
             task_id=body.task_id,
@@ -245,15 +287,22 @@ class TrackerService:
         )
         return task
 
+    async def validate_webhook_secret(self, provided_secret: str | None) -> None:
+        """Validate the shared webhook secret from the X-Webhook-Secret header."""
+        configured = self._settings.webhook_email_secret.get_secret_value()
+        if not configured:
+            raise ForbiddenError("Webhook email secret is not configured")
+        if provided_secret != configured:
+            raise ForbiddenError("Invalid webhook secret")
+
     async def receive_email(
         self,
-        task_id: str,
         body: TrackerEmailWebhookRequest,
     ) -> dict[str, Any]:
         """Record an inbound email reply from a partner (webhook)."""
-        task = await self._task_repo.get_by_task_id(task_id)
+        task = await self._task_repo.get_by_email_ref_code(body.ref_code)
         if task is None:
-            raise NotFoundError(f"Tracker task {task_id} not found")
+            raise NotFoundError(f"No tracker task found for ref code {body.ref_code}")
         if task.get("status") not in ("emailSent", "emailReceived"):
             raise ConflictError("Can only receive replies for tasks with active email threads")
 
@@ -273,6 +322,7 @@ class TrackerService:
         task["status"] = "emailReceived"
         task["updatedAt"] = now_iso
 
+        task_id = task["taskId"]
         partner = await self._partner_repo.get_by_id(task["partnerId"], task["yearCreated"])
         self._apply_partner_summary(
             partner,

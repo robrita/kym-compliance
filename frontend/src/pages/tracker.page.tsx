@@ -492,7 +492,8 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
   const pocEmail = partnerDetail.data?.pointOfContactEmail ?? partner.businessEmailAddress ?? "";
   const task = latestTaskQuery.data;
 
-  const defaultSubject = `[Action Required] KYM Compliance — Document Update for ${partner.businessRegisteredName ?? partner.name}`;
+  const refSuffix = task?.emailRefCode ? ` | REF-${task.emailRefCode}` : "";
+  const defaultSubject = `[Action Required] KYM Compliance — Document Update for ${partner.businessRegisteredName ?? partner.name}${refSuffix}`;
 
   const defaultBody = useMemo(() => {
     const lines: string[] = [

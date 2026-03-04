@@ -68,7 +68,7 @@ esac
 # --- Resolve principal ID ---------------------------------------------------
 if [[ -z "$PRINCIPAL_ID" ]]; then
     echo "No --principal-id specified. Using currently signed-in user..."
-    PRINCIPAL_ID=$(az ad signed-in-user show --query id -o tsv) \
+    PRINCIPAL_ID=$(az ad signed-in-user show --query id -o tsv | tr -d '\r') \
         || die "Failed to get signed-in user. Run 'az login' first."
     echo "Resolved principal ID: $PRINCIPAL_ID"
 fi
@@ -81,6 +81,7 @@ EXISTING=$(az cosmosdb sql role assignment list \
     --resource-group "$RESOURCE_GROUP" \
     --query "[?principalId=='$PRINCIPAL_ID'] | length(@)" \
     -o tsv 2>/dev/null || echo "0")
+EXISTING="${EXISTING//[$'\r\n']}"
 
 if [[ "$EXISTING" -gt 0 ]]; then
     echo "Principal already has $EXISTING role assignment(s) on this account."

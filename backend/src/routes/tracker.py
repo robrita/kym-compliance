@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 
 from src.dependencies import get_tracker_service, require_capability
 from src.middleware.auth_policy import AuthUser
@@ -75,11 +75,12 @@ async def send_tracker_notice(
     return await service.send_notice(actor_id=user.user_id, body=body)
 
 
-@router.post("/tasks/{task_id}/email-webhook")
+@router.post("/tasks/email-webhook")
 async def tracker_email_webhook(
-    task_id: str,
     body: TrackerEmailWebhookRequest,
+    webhook_secret: str | None = Header(default=None, alias="X-Webhook-Secret"),
     service: TrackerService = Depends(get_tracker_service),
 ) -> dict[str, Any]:
     """Webhook endpoint called when a partner replies by email."""
-    return await service.receive_email(task_id=task_id, body=body)
+    await service.validate_webhook_secret(webhook_secret)
+    return await service.receive_email(body=body)

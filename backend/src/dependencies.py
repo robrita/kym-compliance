@@ -110,6 +110,7 @@ def get_tracker_service(
         task_repo=task_repo,
         audit_writer=audit_writer,
         email_provider=EmailProvider(settings=get_settings()),
+        settings=get_settings(),
     )
 
 

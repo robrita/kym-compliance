@@ -73,6 +73,7 @@ class TrackerTaskSummaryResponse(BaseModel):
     created_at: datetime = Field(alias="createdAt")
     updated_at: datetime = Field(alias="updatedAt")
     email_thread: list[TrackerEmailThreadEntry] = Field(default_factory=list, alias="emailThread")
+    email_ref_code: str | None = Field(default=None, alias="emailRefCode")
 
     model_config = {"populate_by_name": True}
 
@@ -93,6 +94,7 @@ class TrackerSendNoticeRequest(BaseModel):
 class TrackerEmailWebhookRequest(BaseModel):
     """Payload from email webhook when a partner replies."""
 
+    ref_code: str = Field(alias="refCode", min_length=1)
     from_email: str = Field(alias="fromEmail", min_length=1)
     to_email: str = Field(alias="toEmail", min_length=1)
     subject: str = Field(min_length=1)

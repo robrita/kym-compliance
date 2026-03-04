@@ -63,6 +63,14 @@ class TrackerTaskRepository(BaseRepository):
         )
         return results[0] if results else None
 
+    async def get_by_email_ref_code(self, ref_code: str) -> dict[str, Any] | None:
+        """Get one task by email ref code across partitions."""
+        results = await self.query(
+            "SELECT * FROM c WHERE c.emailRefCode = @refCode",
+            parameters=[{"name": "@refCode", "value": ref_code}],
+        )
+        return results[0] if results else None
+
     async def list_tasks(
         self,
         *,

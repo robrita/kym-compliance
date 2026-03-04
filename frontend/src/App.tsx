@@ -1,7 +1,9 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/app-shell";
+import { DevAuthProvider, useDevAuth } from "./contexts/dev-auth-context";
 import { DashboardPage } from "./pages/dashboard.page";
+import { DevLoginPage } from "./pages/dev-login.page";
 import { AuditLogViewerPage } from "./features/admin-dashboard/pages/audit-log-viewer.page";
 import { PartnersPage } from "./pages/partners.page";
 import { ConfigurationPage } from "./pages/partner-workflow-admin.page";
@@ -50,7 +52,17 @@ const queryClient = new QueryClient({
   },
 });
 
+const IS_DEV_AUTH = (import.meta.env.VITE_AUTH_MODE || "api").toLowerCase() === "dev";
+
 export function App() {
+  function DevAuthGuard({ children }: { children: JSX.Element }) {
+    const { isAuthenticated } = useDevAuth();
+    if (!isAuthenticated) {
+      return <Navigate to="/dev-login" replace />;
+    }
+    return children;
+  }
+
   function AppRoutes() {
     const { data, isLoading, isError, error } = useEffectiveAccess();
 
@@ -138,11 +150,33 @@ export function App() {
     );
   }
 
-  return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </QueryClientProvider>
+  function ProtectedApp() {
+    if (IS_DEV_AUTH) {
+      return (
+        <DevAuthGuard>
+          <AppRoutes />
+        </DevAuthGuard>
+      );
+    }
+    return <AppRoutes />;
+  }
+
+  const content = (
+    <BrowserRouter>
+      <Routes>
+        {IS_DEV_AUTH && <Route path="/dev-login" element={<DevLoginPage />} />}
+        <Route path="/*" element={<ProtectedApp />} />
+      </Routes>
+    </BrowserRouter>
   );
+
+  if (IS_DEV_AUTH) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <DevAuthProvider>{content}</DevAuthProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  return <QueryClientProvider client={queryClient}>{content}</QueryClientProvider>;
 }

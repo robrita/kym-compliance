@@ -133,14 +133,17 @@ class PartnerConfirmationService:
             )
 
         # Build a single consolidated email with details for all nominated partners
-        email_body = self._build_nomination_email_body(partners, task_links, due_at, manager_name)
+        email_parts = self._build_nomination_email_body(partners, task_links, due_at, manager_name)
 
         await asyncio.gather(
             *[self._partner_repo.upsert(p) for p in partners],
             self._send_email(
                 recipient=manager_email,
-                subject=f"Partner POC confirmation – {len(partners)} partner(s) assigned",
-                body=email_body,
+                subject=f"Partner POC confirmation \u2013 {len(partners)} partner(s) assigned",
+                body1=email_parts["body1"],
+                body2=email_parts["body2"],
+                body3=email_parts["body3"],
+                body4=email_parts["body4"],
                 template_id="partner-poc-nomination",
                 tracking_id=task_ids[0],
             ),
@@ -260,11 +263,9 @@ class PartnerConfirmationService:
                 self._send_email(
                     recipient=recipient,
                     subject="Account manager feedback submitted",
-                    body=(
-                        "Account manager has submitted feedback"
-                        f" for task {task_id}.\n\n"
-                        f"Open task: {feedback_link}"
-                    ),
+                    body1="Hi,",
+                    body2=(f"Account manager has submitted feedback for task {task_id}."),
+                    body4=f"Open task: {feedback_link}",
                     template_id="partner-poc-feedback-submitted",
                     tracking_id=task_id,
                 )
@@ -332,12 +333,10 @@ class PartnerConfirmationService:
             self._send_email(
                 recipient=partner["confirmationManagerEmail"],
                 subject="Partner POC clarification requested",
-                body=(
-                    "Compliance has returned task"
-                    f" {task_id} with questions.\n\n"
-                    f"Question: {body.question}\n"
-                    f"Open task: {return_link}"
-                ),
+                body1=f"Hi {partner.get('confirmationManagerName', '')},",
+                body2=(f"Compliance has returned task {task_id} with questions."),
+                body3=f"Question: {body.question}",
+                body4=f"Open task: {return_link}",
                 template_id="partner-poc-returned",
                 tracking_id=task_id,
             ),
@@ -422,11 +421,9 @@ class PartnerConfirmationService:
             await self._send_email(
                 recipient=partner["confirmationManagerEmail"],
                 subject="Daily reminder: partner POC confirmation pending",
-                body=(
-                    f"Task {partner['confirmationTaskId']}"
-                    " is still pending your action.\n"
-                    f"Open task: {nudge_link}"
-                ),
+                body1=f"Hi {partner.get('confirmationManagerName', '')},",
+                body2=(f"Task {partner['confirmationTaskId']} is still pending your action."),
+                body4=f"Open task: {nudge_link}",
                 template_id="partner-poc-daily-nudge",
                 tracking_id=partner["confirmationTaskId"],
             )
@@ -705,16 +702,19 @@ class PartnerConfirmationService:
         task_links: list[str],
         due_at: datetime,
         manager_name: str,
-    ) -> str:
-        """Build a consolidated email body listing all nominated partners."""
-        lines: list[str] = [
-            f"Hi {manager_name},",
-            "",
-            f"You have been assigned {len(partners)} partner(s) for POC confirmation.",
-            f"Due by: {due_at.date().isoformat()}",
-            "",
-            "=" * 60,
-        ]
+    ) -> dict[str, str]:
+        """Build a consolidated email body listing all nominated partners.
+
+        Returns a dict with keys body1 (salutation), body2 (summary),
+        body3 (partner details), and body4 (call to action).
+        """
+        body1 = f"Hi {manager_name},"
+        body2 = (
+            f"You have been assigned {len(partners)} partner(s) for POC confirmation.\n"
+            f"Due by: {due_at.date().isoformat()}"
+        )
+
+        detail_lines: list[str] = []
         for idx, (partner, link) in enumerate(zip(partners, task_links, strict=True), start=1):
             poc_name = partner.get("pointOfContactName") or partner.get("name", "")
             poc_email = partner.get("pointOfContactEmail") or partner.get(
@@ -724,33 +724,49 @@ class PartnerConfirmationService:
             province = partner.get("businessAddressProvince", "")
             city = partner.get("businessAddressCity", "")
             location_parts = [p for p in (city, province, region) if p]
-            lines.extend(
+            detail_lines.extend(
                 [
+                    f"[{idx}] {partner.get('name', 'N/A')}",
+                    f"    Product:       {partner.get('product', 'N/A')}",
+                    f"    Industry:      {partner.get('companyIndustry', 'N/A')}",
+                    f"    Location:      {', '.join(location_parts) or 'N/A'}",
+                    f"    Mobile:        {partner.get('mobileNumber', 'N/A')}",
+                    f"    Email:         {partner.get('businessEmailAddress', 'N/A')}",
+                    f"    POC Name:      {poc_name}",
+                    f"    POC Email:     {poc_email}",
+                    f"    Open task:     {link}",
                     "",
-                    f"  [{idx}] {partner.get('name', 'N/A')}",
-                    f"      Product:       {partner.get('product', 'N/A')}",
-                    f"      Industry:      {partner.get('companyIndustry', 'N/A')}",
-                    f"      Location:      {', '.join(location_parts) or 'N/A'}",
-                    f"      Mobile:        {partner.get('mobileNumber', 'N/A')}",
-                    f"      Email:         {partner.get('businessEmailAddress', 'N/A')}",
-                    f"      POC Name:      {poc_name}",
-                    f"      POC Email:     {poc_email}",
-                    f"      Open task:     {link}",
                 ]
             )
-        lines.extend(["", "=" * 60, "", "Please review and confirm the details for each partner."])
-        return "\n".join(lines)
+        body3 = "\n".join(detail_lines).rstrip()
+        body4 = "Please review and confirm the details for each partner."
+
+        return {"body1": body1, "body2": body2, "body3": body3, "body4": body4}
 
     async def _send_email(
         self,
         recipient: str,
         subject: str,
-        body: str,
+        *,
+        body1: str = "",
+        body2: str = "",
+        body3: str = "",
+        body4: str = "",
+        body5: str = "",
         template_id: str,
         tracking_id: str,
     ) -> None:
         """Send tracked email notification with retry."""
-        message = EmailMessage(to=recipient, subject=subject, body=body, template_id=template_id)
+        message = EmailMessage(
+            to=recipient,
+            subject=subject,
+            body1=body1,
+            body2=body2,
+            body3=body3,
+            body4=body4,
+            body5=body5,
+            template_id=template_id,
+        )
         success = await self._email_provider.send(message)
         retry_count = 0
 
@@ -802,12 +818,13 @@ class PartnerConfirmationService:
             self._send_email(
                 recipient=partner["confirmationManagerEmail"],
                 subject="Partner POC confirmation task (resent)",
-                body=(
+                body1=f"Hi {partner.get('confirmationManagerName', '')},",
+                body2=(
                     f"Reminder: you have a partner POC confirmation task for "
                     f"{partner['name']}. "
-                    f"Due by {due_at_str[:10]}.\n\n"
-                    f"Open task: {task_link}"
+                    f"Due by {due_at_str[:10]}."
                 ),
+                body4=f"Open task: {task_link}",
                 template_id="partner-poc-nomination-resend",
                 tracking_id=task_id,
             ),

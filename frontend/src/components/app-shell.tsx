@@ -1,9 +1,8 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { useTheme } from "../hooks/use-theme";
 import { useEffectiveAccess } from "../hooks/use-partners";
-
-const DEV_PERSONA = (import.meta.env.VITE_DEV_PERSONA || "admin").toLowerCase();
+import { useDevAuth, type DevPersona } from "../contexts/dev-auth-context";
 
 const PERSONA_DISPLAY: Record<string, { name: string; department: string }> = {
   admin: { name: "Admin User", department: "Platform Admin" },
@@ -14,8 +13,6 @@ const PERSONA_DISPLAY: Record<string, { name: string; department: string }> = {
   supervisor: { name: "Supervisor", department: "Compliance Team" },
   scheduler: { name: "Scheduler", department: "Operations" },
 };
-
-const currentPersona = PERSONA_DISPLAY[DEV_PERSONA] ?? PERSONA_DISPLAY.admin;
 
 interface NavItem {
   to: string;
@@ -87,6 +84,8 @@ const navItems: NavItem[] = [
   },
 ];
 
+const IS_DEV_AUTH = (import.meta.env.VITE_AUTH_MODE || "api").toLowerCase() === "dev";
+
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -98,6 +97,16 @@ export function AppShell() {
     }
     return capabilities.has(item.capability);
   });
+
+  const devAuth = useDevAuth();
+  const navigate = useNavigate();
+  const activePersona: DevPersona = (devAuth.persona ?? "admin") as DevPersona;
+  const currentPersona = PERSONA_DISPLAY[activePersona] ?? PERSONA_DISPLAY.admin;
+
+  const handleLogout = () => {
+    devAuth.logout();
+    navigate("/dev-login", { replace: true });
+  };
 
   return (
     <div className="flex h-screen bg-surface dark:bg-[var(--color-surface)]">
@@ -171,12 +180,40 @@ export function AppShell() {
               {currentPersona.name.charAt(0)}
             </div>
             {!collapsed && (
-              <div className="text-sm">
+              <div className="min-w-0 flex-1 text-sm">
                 <p className="font-medium text-white">{currentPersona.name}</p>
                 <p className="text-xs text-white/60 dark:text-white/70">{currentPersona.department}</p>
               </div>
             )}
+            {!collapsed && IS_DEV_AUTH && (
+              <button
+                onClick={handleLogout}
+                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
+            )}
           </div>
+          {collapsed && IS_DEV_AUTH && (
+            <button
+              onClick={handleLogout}
+              className="mt-2 flex h-7 w-7 mx-auto items-center justify-center rounded-lg text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          )}
         </div>
       </aside>
 
@@ -210,7 +247,6 @@ export function AppShell() {
                 </svg>
               )}
             </button>
-            <span className="badge-success">Live</span>
           </div>
         </header>
 

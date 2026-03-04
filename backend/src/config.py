@@ -187,6 +187,10 @@ class Settings(BaseSettings):
         default=SecretStr(""),
         description="Azure Logic App HTTP trigger URL for sending emails (contains SAS sig)",
     )
+    webhook_email_secret: SecretStr = Field(
+        default=SecretStr(""),
+        description="Shared secret for inbound email webhook (X-Webhook-Secret)",
+    )
 
     @field_validator("cors_origins", mode="before")
     @classmethod

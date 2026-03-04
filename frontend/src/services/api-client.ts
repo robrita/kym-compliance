@@ -1,15 +1,15 @@
+import { getActivePersona } from "../contexts/dev-auth-context";
 import { captureClientError } from "./telemetry-client";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api/v1";
 const AUTH_MODE = (import.meta.env.VITE_AUTH_MODE || "api").toLowerCase();
-const DEV_PERSONA = (import.meta.env.VITE_DEV_PERSONA || "admin").toLowerCase();
 
 type PersonaHeaders = {
   userId: string;
   roles: string;
 };
 
-const DEV_PERSONA_HEADERS: Record<string, PersonaHeaders> = {
+export const DEV_PERSONA_HEADERS: Record<string, PersonaHeaders> = {
   admin: { userId: "dev-admin", roles: "admin" },
   compliance_officer: { userId: "dev-compliance-officer", roles: "compliance_officer" },
   account_manager: { userId: "dev-account-manager", roles: "account_manager" },
@@ -26,10 +26,13 @@ function buildHeaders(options?: RequestInit): HeadersInit {
   };
 
   if (AUTH_MODE === "dev") {
-    const persona = DEV_PERSONA_HEADERS[DEV_PERSONA] ?? DEV_PERSONA_HEADERS.admin;
-    headers["X-User-Id"] = persona.userId;
-    headers["X-User-Type"] = "internal";
-    headers["X-User-Roles"] = persona.roles;
+    const active = getActivePersona();
+    if (active) {
+      const persona = DEV_PERSONA_HEADERS[active] ?? DEV_PERSONA_HEADERS.admin;
+      headers["X-User-Id"] = persona.userId;
+      headers["X-User-Type"] = "internal";
+      headers["X-User-Roles"] = persona.roles;
+    }
   }
 
   return headers;

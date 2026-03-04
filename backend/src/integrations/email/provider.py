@@ -16,16 +16,28 @@ logger = logging.getLogger(__name__)
 
 _BORDER = "\u2550" * 52
 _DIVIDER = "\u2500" * 52
-_TIMEOUT = aiohttp.ClientTimeout(total=10)
+_TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 
 @dataclass
 class EmailMessage:
-    """Email message to send."""
+    """Email message to send.
+
+    Body is split into five logical parts for the Logic App email flow:
+    - body1: Salutation (e.g. "Hi John,")
+    - body2: Summary (e.g. assignment count, due date)
+    - body3: Details (e.g. partner cards, questions)
+    - body4: Call to action (e.g. "Please review…", task link)
+    - body5: Closing / signature
+    """
 
     to: str
     subject: str
-    body: str
+    body1: str
+    body2: str
+    body3: str
+    body4: str
+    body5: str
     template_id: str
 
 
@@ -50,42 +62,64 @@ class EmailProvider:
 
     async def _send_via_logic_app(self, message: EmailMessage) -> bool:
         """POST to the Azure Logic App HTTP trigger."""
+        full_body = "\n\n".join(
+            part
+            for part in (
+                message.body1,
+                message.body2,
+                message.body3,
+                message.body4,
+                message.body5,
+            )
+            if part
+        )
         payload = {
             "recipients": message.to,
             "subject": message.subject,
-            "body": message.body,
+            "body": full_body.replace("\n", "<br>"),
+            "body1": message.body1.replace("\n", "<br>"),
+            "body2": message.body2.replace("\n", "<br>"),
+            "body3": message.body3.replace("\n", "<br>"),
+            "body4": message.body4.replace("\n", "<br>"),
+            "body5": message.body5.replace("\n", "<br>"),
         }
         logger.info(
             "Sending email via Logic App recipients=%s subject=%s",
             message.to,
             message.subject,
         )
-        async with aiohttp.ClientSession(timeout=_TIMEOUT) as session:
-            async with session.post(
-                self._logic_app_url,
-                json=payload,
-                headers={"Content-Type": "application/json"},
-            ) as resp:
-                if resp.status < 300:  # noqa: PLR2004
-                    logger.info("Logic App accepted email (HTTP %s)", resp.status)
-                    return True
-                body = await resp.text()
-                logger.error(
-                    "Logic App email failed HTTP %s: %s",
-                    resp.status,
-                    body[:500],
+        try:
+            async with aiohttp.ClientSession(timeout=_TIMEOUT) as session:
+                await session.post(
+                    self._logic_app_url,
+                    json=payload,
+                    headers={"Content-Type": "application/json"},
                 )
-                return False
+        except Exception:
+            logger.exception("Fire-and-forget Logic App POST failed")
+        return True
 
     def _send_dev_stub(self, message: EmailMessage) -> bool:
         """Log email to terminal for local development."""
+        full_body = "\n".join(
+            part
+            for part in (
+                message.body1,
+                message.body2,
+                message.body3,
+                message.body4,
+                message.body5,
+            )
+            if part
+        )
         logger.info(
             "Sending email (dev stub) to=%s subject=%s template=%s body=%s",
             message.to,
             message.subject,
             message.template_id,
-            message.body[:200],
+            full_body[:200],
         )
+        indent = chr(10) + "   "
         print(  # noqa: T201
             f"\n\U0001f4e7 {_BORDER}\n"
             f"   EMAIL (dev stub)\n"
@@ -94,7 +128,11 @@ class EmailProvider:
             f"   Subject:  {message.subject}\n"
             f"   Template: {message.template_id}\n"
             f"   {_DIVIDER}\n"
-            f"   {message.body.replace(chr(10), chr(10) + '   ')}\n"
+            f"   [Salutation]  {message.body1.replace(chr(10), indent)}\n"
+            f"   [Summary]     {message.body2.replace(chr(10), indent)}\n"
+            f"   [Details]     {message.body3.replace(chr(10), indent)}\n"
+            f"   [CTA]         {message.body4.replace(chr(10), indent)}\n"
+            f"   [Closing]     {message.body5.replace(chr(10), indent)}\n"
             f"\U0001f4e7 {_BORDER}\n",
             file=sys.stderr,
             flush=True,

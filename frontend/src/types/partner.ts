@@ -200,6 +200,7 @@ export interface TrackerTask {
   createdAt: string;
   updatedAt: string;
   emailThread?: TrackerEmailThreadEntry[];
+  emailRefCode?: string;
 }
 
 export interface TrackerMakerSendRequest {
