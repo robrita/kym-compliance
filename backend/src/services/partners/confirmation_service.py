@@ -144,6 +144,7 @@ class PartnerConfirmationService:
                 body2=email_parts["body2"],
                 body3=email_parts["body3"],
                 body4=email_parts["body4"],
+                body5=email_parts["body5"],
                 template_id="partner-poc-nomination",
                 tracking_id=task_ids[0],
             ),
@@ -739,9 +740,13 @@ class PartnerConfirmationService:
                 ]
             )
         body3 = "\n".join(detail_lines).rstrip()
-        body4 = "Please review and confirm the details for each partner."
+        body4 = (
+            "Please review and confirm the details for each partner.\n"
+            "Thank you for your prompt attention to this matter."
+        )
+        body5 = "Regards,\nGCash KYM Compliance Team"
 
-        return {"body1": body1, "body2": body2, "body3": body3, "body4": body4}
+        return {"body1": body1, "body2": body2, "body3": body3, "body4": body4, "body5": body5}
 
     async def _send_email(
         self,

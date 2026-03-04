@@ -31,7 +31,7 @@ This platform provides:
 ```
 ├── pyproject.toml                # Project configuration (pinned deps)
 ├── Makefile                      # Development commands
-├── docker-compose.yaml           # FastAPI + React + Cosmos Emulator
+├── docker-compose.yaml           # FastAPI + React
 ├── function_app.py               # Azure Functions v2 ASGI entrypoint
 ├── host.json                     # Azure Functions host config
 ├── requirements.txt              # Runtime deps for Azure Functions
@@ -70,7 +70,8 @@ This platform provides:
 
 - Python 3.12+
 - Node.js 18+
-- Azure Cosmos DB Emulator (for local development)
+- Azure Cosmos DB account (cloud) with Entra ID RBAC or account key
+- Azure CLI (`az login`) for local Entra ID authentication
 
 ### Backend Setup
 
@@ -101,7 +102,7 @@ npm run dev
 ### Docker Compose (full stack)
 
 ```bash
-docker compose up -d   # Backend + Frontend + Cosmos Emulator
+docker compose up -d   # Backend + Frontend
 ```
 
 ### Development Commands
@@ -216,7 +217,7 @@ Environment variables (see `local.settings.example.json`):
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `COSMOS_ENDPOINT` | Cosmos DB endpoint URL | `https://localhost:8081` |
+| `COSMOS_ENDPOINT` | Cosmos DB endpoint URL | (required) |
 | `COSMOS_DATABASE` | Database name | `rekym` |
 | `COSMOS_AUTH_MODE` | Auth mode: `entra` or `key` | `entra` |
 | `COSMOS_KEY` | Account key (only when `COSMOS_AUTH_MODE=key`) | (empty) |
@@ -246,15 +247,17 @@ COSMOS_DATABASE=rekym
 COSMOS_AUTH_MODE=entra
 ```
 
-### Cosmos DB: Local Emulator (key auth)
+For local development, run `az login` so the Azure CLI credential is available.
 
-The emulator does not support Entra ID. Use key auth:
+### Cosmos DB: Account Key
+
+Alternatively, use account key auth (e.g. for CI pipelines):
 
 ```env
-COSMOS_ENDPOINT=https://localhost:8081
+COSMOS_ENDPOINT=https://<your-account>.documents.azure.com:443/
 COSMOS_DATABASE=rekym
 COSMOS_AUTH_MODE=key
-COSMOS_KEY=<emulator-primary-key>
+COSMOS_KEY=<your-cosmos-account-key>
 ```
 
 ## Architecture
@@ -298,7 +301,7 @@ Validate API responses match expected schemas.
 
 ### Integration Tests
 
-End-to-end flows with Cosmos DB emulator.
+End-to-end flows with Cosmos DB.
 
 ### Performance Tests
 

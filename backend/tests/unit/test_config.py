@@ -8,8 +8,9 @@ class TestSettings:
     def test_defaults(self) -> None:
         settings = Settings(
             _env_file=None,  # type: ignore[call-arg]
+            cosmos_endpoint="https://test.documents.azure.com:443/",
         )
-        assert settings.cosmos_endpoint == "https://localhost:8081"
+        assert settings.cosmos_endpoint == "https://test.documents.azure.com:443/"
         assert settings.cosmos_database == "rekym"
         assert settings.cosmos_auth_mode == "entra"
         assert settings.auth_mode == "header"
@@ -42,10 +43,17 @@ class TestSettings:
 class TestStartupValidation:
     """Tests for fail-fast model_validator on Settings."""
 
+    def test_cosmos_endpoint_required(self) -> None:
+        with pytest.raises(ValueError, match="COSMOS_ENDPOINT is required"):
+            Settings(
+                _env_file=None,  # type: ignore[call-arg]
+            )
+
     def test_cosmos_key_required_when_auth_mode_key(self) -> None:
         with pytest.raises(ValueError, match="COSMOS_KEY is required"):
             Settings(
                 _env_file=None,  # type: ignore[call-arg]
+                cosmos_endpoint="https://test.documents.azure.com:443/",
                 cosmos_auth_mode="key",
                 cosmos_key="",
             )
@@ -53,6 +61,7 @@ class TestStartupValidation:
     def test_cosmos_key_accepted_when_provided(self) -> None:
         settings = Settings(
             _env_file=None,  # type: ignore[call-arg]
+            cosmos_endpoint="https://test.documents.azure.com:443/",
             cosmos_auth_mode="key",
             cosmos_key="test-key-123",
         )
@@ -62,6 +71,7 @@ class TestStartupValidation:
         with pytest.raises(ValueError, match="AUTH_MODE='disabled' is not allowed in production"):
             Settings(
                 _env_file=None,  # type: ignore[call-arg]
+                cosmos_endpoint="https://test.documents.azure.com:443/",
                 app_env="production",
                 auth_mode="disabled",
                 app_debug=False,
@@ -71,6 +81,7 @@ class TestStartupValidation:
         with pytest.raises(ValueError, match="APP_DEBUG=true is not allowed in production"):
             Settings(
                 _env_file=None,  # type: ignore[call-arg]
+                cosmos_endpoint="https://test.documents.azure.com:443/",
                 app_env="production",
                 app_debug=True,
             )
@@ -78,6 +89,7 @@ class TestStartupValidation:
     def test_production_valid_config_passes(self) -> None:
         settings = Settings(
             _env_file=None,  # type: ignore[call-arg]
+            cosmos_endpoint="https://test.documents.azure.com:443/",
             app_env="production",
             app_debug=False,
             auth_mode="header",

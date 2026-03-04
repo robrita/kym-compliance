@@ -30,8 +30,8 @@ class Settings(BaseSettings):
     # Cosmos DB
     # =========================================================================
     cosmos_endpoint: str = Field(
-        default="https://localhost:8081",
-        description="Cosmos DB account endpoint URL",
+        default="",
+        description="Cosmos DB account endpoint URL (e.g. https://<account>.documents.azure.com:443/)",
     )
     cosmos_database: str = Field(
         default="rekym",
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     )
     cosmos_auth_mode: Literal["entra", "key"] = Field(
         default="entra",
-        description="Auth mode: 'entra' (DefaultAzureCredential) or 'key'",
+        description="Auth mode: 'entra' (DefaultAzureCredential) or 'key' (account key)",
     )
     cosmos_key: SecretStr = Field(
         default=SecretStr(""),
@@ -221,9 +221,14 @@ class Settings(BaseSettings):
         """Fail fast on invalid or inconsistent configuration.
 
         Validates:
+        - cosmos_endpoint must be set
         - cosmos_key is required when cosmos_auth_mode='key'
         - Production environments must not have auth disabled or debug on
         """
+        if not self.cosmos_endpoint:
+            raise ValueError(
+                "COSMOS_ENDPOINT is required (e.g. https://<account>.documents.azure.com:443/)"
+            )
         if self.cosmos_auth_mode == "key" and not self.cosmos_key.get_secret_value():
             raise ValueError("COSMOS_KEY is required when COSMOS_AUTH_MODE='key'")
         if self.app_env == "production":

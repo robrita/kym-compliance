@@ -75,7 +75,11 @@ class TestGetCurrentUser:
         """Return a context manager that forces auth_mode='header'."""
         from src.config import Settings
 
-        mock_settings = Settings(_env_file=None, auth_mode="header")  # type: ignore[call-arg]
+        mock_settings = Settings(
+            _env_file=None,
+            auth_mode="header",
+            cosmos_endpoint="https://test.documents.azure.com:443/",
+        )  # type: ignore[call-arg]
         return patch("src.middleware.auth_policy.get_settings", return_value=mock_settings)
 
     def test_missing_user_id_returns_401(self) -> None:
@@ -118,6 +122,7 @@ class TestGetCurrentUser:
 
         mock_settings = Settings(
             _env_file=None,
+            cosmos_endpoint="https://test.documents.azure.com:443/",
             auth_mode="disabled",
             dev_persona="scheduler",
             dev_user_id="",

@@ -81,7 +81,7 @@ Key environment variables (see `.env.example` for full annotated list; see [CONF
 |----------|-------------|
 | `COSMOS_ENDPOINT` | Cosmos DB endpoint URL |
 | `COSMOS_DATABASE` | Database name (default: `rekym`) |
-| `COSMOS_AUTH_MODE` | `entra` (default) or `key` (for emulator) |
+| `COSMOS_AUTH_MODE` | `entra` (default) or `key` (account key) |
 | `COSMOS_KEY` | Account key (only when `COSMOS_AUTH_MODE=key`) |
 | `GOOGLE_DRIVE_CREDENTIALS_JSON` | Google Drive service account credentials |
 | `GOOGLE_DRIVE_SHARED_DRIVE_ID` | Shared Drive ID for document storage |

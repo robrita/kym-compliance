@@ -49,7 +49,7 @@ Track quality gaps per domain and layer. Update this document when gaps are addr
 
 | Domain | Grade | Notes |
 |--------|-------|-------|
-| Docker Compose | B | Backend + Frontend + Cosmos Emulator configured |
+| Docker Compose | B | Backend + Frontend configured |
 | CI/CD | D | No GitHub Actions workflow yet |
 | Cosmos DB Optimization | C | Partition keys designed; indexing policies pending |
 | Secret Management | D | .env-based; Key Vault integration pending |

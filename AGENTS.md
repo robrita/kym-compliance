@@ -11,7 +11,7 @@ See [.rules/ARCHITECTURE.md](.rules/ARCHITECTURE.md) for system design, layers, 
 ## Critical Rules
 
 1. **Async everything** — use `aiohttp`, `asyncio.gather()`, and `async def` handlers. → [.rules/ASYNC_PATTERNS.md](.rules/ASYNC_PATTERNS.md)
-2. **Containerized deployment** — runs via Docker Compose (FastAPI + React + Cosmos Emulator). → [.rules/RUNTIME.md](.rules/RUNTIME.md)
+2. **Containerized deployment** — runs via Docker Compose (FastAPI + React). → [.rules/RUNTIME.md](.rules/RUNTIME.md)
 3. **Pin exact versions in `pyproject.toml`** — use `==` pins for all dependencies. → [.rules/DEPENDENCIES.md](.rules/DEPENDENCIES.md)
 4. **Layered architecture** — Route → Service → Repository → Cosmos DB. Never skip layers. → [.rules/ARCHITECTURE.md](.rules/ARCHITECTURE.md)
 5. **Pass all quality gates** — lint, format, security, typecheck, tests (80% coverage). → [.rules/QUALITY_GATES.md](.rules/QUALITY_GATES.md)

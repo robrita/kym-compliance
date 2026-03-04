@@ -8,7 +8,7 @@ Step-by-step guide for validating the Re-KYM platform compliance controls in a t
 
 - Backend running on `http://localhost:8000`
 - Frontend running on `http://localhost:5173`
-- Cosmos DB Emulator running on `https://localhost:8081`
+- Cosmos DB cloud account accessible (COSMOS_ENDPOINT configured)
 
 ## Scenario 1: Full Case Lifecycle (Happy Path)
 

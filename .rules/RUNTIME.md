@@ -7,7 +7,7 @@ Guidelines for application structure, timeouts, retry logic, client management, 
 ### Docker Compose (Full Stack)
 
 ```bash
-# Start all services (backend + frontend + Cosmos Emulator)
+# Start all services (backend + frontend)
 make docker-up
 
 # View logs
@@ -23,7 +23,7 @@ make docker-build
 Services:
 - **Backend**: http://localhost:8000 (FastAPI + uvicorn)
 - **Frontend**: http://localhost:5173 (Vite dev server)
-- **Cosmos Emulator**: https://localhost:8081
+- **Cosmos DB**: cloud account configured via `COSMOS_ENDPOINT`
 
 ### Local Development (Without Docker)
 

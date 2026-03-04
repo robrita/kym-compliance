@@ -69,7 +69,7 @@ class TestExceptions:
 class TestErrorHandlers:
     @staticmethod
     def _make_request() -> Request:
-        settings = Settings(_env_file=None)  # type: ignore[call-arg]
+        settings = Settings(_env_file=None, cosmos_endpoint="https://test.documents.azure.com:443/")  # type: ignore[call-arg]
         scope = {
             "type": "http",
             "method": "GET",

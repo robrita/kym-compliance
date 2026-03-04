@@ -7,9 +7,6 @@ services:
       - "8000:8000"
     env_file:
       - ./.env
-    depends_on:
-      cosmosdb:
-        condition: service_started
     volumes:
       - ./backend/src:/app/src
 
@@ -23,20 +20,3 @@ services:
       - backend
     volumes:
       - ./frontend/src:/app/src
-
-  cosmosdb:
-    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest
-    ports:
-      - "8081:8081"
-      - "10251:10251"
-      - "10252:10252"
-      - "10253:10253"
-      - "10254:10254"
-    environment:
-      - AZURE_COSMOS_EMULATOR_PARTITION_COUNT=10
-      - AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE=true
-    volumes:
-      - cosmos-data:/tmp/cosmos/appdata
-
-volumes:
-  cosmos-data:

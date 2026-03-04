@@ -60,8 +60,11 @@ class EmailProvider:
             return await self._send_via_logic_app(message)
         return self._send_dev_stub(message)
 
+    _DEFAULT_CLOSING = "Regards,\nGCash KYM Compliance Team"
+
     async def _send_via_logic_app(self, message: EmailMessage) -> bool:
         """POST to the Azure Logic App HTTP trigger."""
+        message.body5 = message.body5 or self._DEFAULT_CLOSING
         full_body = "\n\n".join(
             part
             for part in (
@@ -101,6 +104,7 @@ class EmailProvider:
 
     def _send_dev_stub(self, message: EmailMessage) -> bool:
         """Log email to terminal for local development."""
+        message.body5 = message.body5 or self._DEFAULT_CLOSING
         full_body = "\n".join(
             part
             for part in (

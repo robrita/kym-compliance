@@ -6,7 +6,6 @@ This project runs as a containerized stack via Docker Compose. The production-li
 
 - **FastAPI backend** — `backend/Dockerfile`, port 8000
 - **React frontend** — `frontend/Dockerfile`, port 5173
-- **Cosmos DB Emulator** — official Microsoft image, port 8081
 
 ### Rules
 

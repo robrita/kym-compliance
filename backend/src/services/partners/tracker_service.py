@@ -202,7 +202,6 @@ class TrackerService:
         partner = await self._partner_repo.get_by_id(body.partner_id, body.year_created)
 
         # Build structured email parts for the Logic App template.
-        # Closing/signature is omitted — the Logic App template adds it.
         poc_name = partner.get("pointOfContactName") or partner.get("name", "")
         business_name = partner.get("businessRegisteredName") or partner.get("name", "")
         email_body1 = f"Dear {poc_name},"
@@ -227,12 +226,9 @@ class TrackerService:
             "Please update the required documents or details at your earliest convenience."
         )
 
-        ref_code = task.get("emailRefCode", "")
-        tagged_subject = f"{body.subject} | REF-{ref_code}" if ref_code else body.subject
-
         message = EmailMessage(
             to=body.to_email,
-            subject=tagged_subject,
+            subject=body.subject,
             body1=email_body1,
             body2=email_body2,
             body3=email_body3,

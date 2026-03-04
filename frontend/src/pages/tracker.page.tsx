@@ -691,82 +691,9 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
         Email thread for <span className="font-semibold">{partner.businessRegisteredName ?? partner.name}</span>
       </p>
 
-      {thread.length === 0 && (
-        <div className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-6 text-center text-sm text-navy-500 dark:border-[var(--color-border)] dark:bg-[var(--color-surface-alt)] dark:text-[var(--color-text-tertiary)]">
-          No emails in this thread yet.
-        </div>
-      )}
-
-      {thread.length > 0 && (
-        <div className="relative">
-          {/* Vertical timeline line */}
-          <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-navy-200 dark:bg-[var(--color-border)]" />
-
-          <div className="space-y-4">
-            {thread.map((entry, idx) => {
-              const isSent = entry.direction === "sent";
-              const isExpanded = expandedIndex === idx;
-              const dateStr = new Date(entry.timestamp).toLocaleString();
-
-              return (
-                <div key={idx} className={`relative flex ${isSent ? "justify-end" : "justify-start"}`}>
-                  {/* Dot on the timeline */}
-                  <div
-                    className={`absolute left-1/2 top-3 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white dark:border-[var(--color-surface)] ${
-                      isSent
-                        ? "bg-primary-500"
-                        : "bg-sky-500"
-                    }`}
-                  />
-
-                  <div className={`w-[45%] ${isSent ? "pr-0 pl-0" : "pl-0 pr-0"}`}>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedIndex(isExpanded ? null : idx)}
-                      className={`w-full rounded-lg border px-3 py-2 text-left transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                        isSent
-                          ? "border-primary-200 bg-primary-50 dark:border-primary-800/40 dark:bg-primary-900/20"
-                          : "border-sky-200 bg-sky-50 dark:border-sky-800/40 dark:bg-sky-900/20"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`text-xs font-semibold ${isSent ? "text-primary-700 dark:text-primary-300" : "text-sky-700 dark:text-sky-300"}`}>
-                          {isSent ? "Email Sent" : "Email Received"}
-                        </span>
-                        <span className="text-[10px] text-navy-400 dark:text-[var(--color-text-tertiary)]">{dateStr}</span>
-                      </div>
-                      <div className="mt-1 truncate text-xs text-navy-600 dark:text-[var(--color-text-secondary)]">
-                        {entry.subject}
-                      </div>
-                    </button>
-
-                    {isExpanded && (
-                      <div className={`mt-1 rounded-lg border px-3 py-3 text-xs ${
-                        isSent
-                          ? "border-primary-200 bg-white dark:border-primary-800/40 dark:bg-[var(--color-surface-alt)]"
-                          : "border-sky-200 bg-white dark:border-sky-800/40 dark:bg-[var(--color-surface-alt)]"
-                      }`}>
-                        <div className="mb-2 space-y-1 text-navy-500 dark:text-[var(--color-text-tertiary)]">
-                          <div><span className="font-medium">From:</span> {entry.fromEmail}</div>
-                          <div><span className="font-medium">To:</span> {entry.toEmail}</div>
-                          <div><span className="font-medium">Subject:</span> {entry.subject}</div>
-                        </div>
-                        <div className="whitespace-pre-wrap text-navy-700 dark:text-[var(--color-text-secondary)]">
-                          {entry.body}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Reply button / form */}
       {task && (task.status === "emailSent" || task.status === "emailReceived") && (
-        <div className="border-t border-navy-100 pt-4 dark:border-[var(--color-border)]">
+        <div className="border-b border-navy-100 pb-4 dark:border-[var(--color-border)]">
           {!showReplyForm ? (
             <button
               type="button"
@@ -825,6 +752,79 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {thread.length === 0 && (
+        <div className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-6 text-center text-sm text-navy-500 dark:border-[var(--color-border)] dark:bg-[var(--color-surface-alt)] dark:text-[var(--color-text-tertiary)]">
+          No emails in this thread yet.
+        </div>
+      )}
+
+      {thread.length > 0 && (
+        <div className="relative">
+          {/* Vertical timeline line */}
+          <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-navy-200 dark:bg-[var(--color-border)]" />
+
+          <div className="space-y-4">
+            {[...thread].reverse().map((entry, idx) => {
+              const isSent = entry.direction === "sent";
+              const isExpanded = expandedIndex === idx;
+              const dateStr = new Date(entry.timestamp).toLocaleString();
+
+              return (
+                <div key={idx} className={`relative flex ${isSent ? "justify-end" : "justify-start"}`}>
+                  {/* Dot on the timeline */}
+                  <div
+                    className={`absolute left-1/2 top-3 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white dark:border-[var(--color-surface)] ${
+                      isSent
+                        ? "bg-primary-500"
+                        : "bg-sky-500"
+                    }`}
+                  />
+
+                  <div className={`w-[45%] ${isSent ? "pr-0 pl-0" : "pl-0 pr-0"}`}>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedIndex(isExpanded ? null : idx)}
+                      className={`w-full rounded-lg border px-3 py-2 text-left transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                        isSent
+                          ? "border-primary-200 bg-primary-50 dark:border-primary-800/40 dark:bg-primary-900/20"
+                          : "border-sky-200 bg-sky-50 dark:border-sky-800/40 dark:bg-sky-900/20"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-xs font-semibold ${isSent ? "text-primary-700 dark:text-primary-300" : "text-sky-700 dark:text-sky-300"}`}>
+                          {isSent ? "Email Sent" : "Email Received"}
+                        </span>
+                        <span className="text-[10px] text-navy-400 dark:text-[var(--color-text-tertiary)]">{dateStr}</span>
+                      </div>
+                      <div className="mt-1 truncate text-xs text-navy-600 dark:text-[var(--color-text-secondary)]">
+                        {entry.subject}
+                      </div>
+                    </button>
+
+                    {isExpanded && (
+                      <div className={`mt-1 rounded-lg border px-3 py-3 text-xs ${
+                        isSent
+                          ? "border-primary-200 bg-white dark:border-primary-800/40 dark:bg-[var(--color-surface-alt)]"
+                          : "border-sky-200 bg-white dark:border-sky-800/40 dark:bg-[var(--color-surface-alt)]"
+                      }`}>
+                        <div className="mb-2 space-y-1 text-navy-500 dark:text-[var(--color-text-tertiary)]">
+                          <div><span className="font-medium">From:</span> {entry.fromEmail}</div>
+                          <div><span className="font-medium">To:</span> {entry.toEmail}</div>
+                          <div><span className="font-medium">Subject:</span> {entry.subject}</div>
+                        </div>
+                        <div className="whitespace-pre-wrap text-navy-700 dark:text-[var(--color-text-secondary)]">
+                          {entry.body}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
