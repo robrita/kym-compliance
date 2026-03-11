@@ -144,6 +144,11 @@ docker-build: ## Build docker images
 docker-logs: ## Tail docker compose logs
 	docker compose logs -f
 
+##@ Deployment
+
+deploy: ## Deploy to Azure Functions
+	func azure functionapp publish rekym --python --build remote
+
 ##@ Frontend
 
 frontend-install: ## Install frontend dependencies
