@@ -67,6 +67,7 @@ async def browse_audit_events(
     ),
     date_from: str | None = Query(default=None, alias="dateFrom"),
     date_to: str | None = Query(default=None, alias="dateTo"),
+    entity_name: str | None = Query(default=None, alias="entityName", min_length=2),
     continuation_token: str | None = Query(default=None, alias="continuationToken"),
     limit: int = Query(default=50, ge=1, le=100),
     user: AuthUser = Depends(require_capability("audit:view")),
@@ -89,6 +90,7 @@ async def browse_audit_events(
         actor_type=actor_type,
         date_from=date_from,
         date_to=date_to,
+        entity_name=entity_name,
     )
     return {
         "items": items,

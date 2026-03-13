@@ -24,6 +24,8 @@
     "CORRELATION_HEADER_NAME": "X-Request-Id",
     "APPLICATION_INSIGHTS_CONNECTION_STRING": "",
     "EMAIL_LOGIC_APP_URL": "",
-    "WEBHOOK_EMAIL_SECRET": ""
+    "WEBHOOK_EMAIL_SECRET": "",
+    "UPLOAD_APP_URL": "http://localhost:3000",
+    "UPLOAD_EXPIRY_DAYS": "7"
   }
 }

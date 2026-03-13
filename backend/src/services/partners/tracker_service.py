@@ -2,14 +2,16 @@
 
 import asyncio
 import secrets
+import string
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from src.exceptions import ConflictError, ForbiddenError, NotFoundError
 from src.integrations.email.provider import EmailMessage, EmailProvider
 from src.repositories.partner import PartnerRepository
 from src.repositories.tracker_task import TrackerTaskRepository
+from src.repositories.upload import UploadRepository
 from src.schemas.tracker import (
     TrackerCheckerFeedbackRequest,
     TrackerEmailWebhookRequest,
@@ -21,6 +23,9 @@ from src.services.audit.audit_writer import AuditWriter
 if TYPE_CHECKING:
     from src.config import Settings
 
+_UPLOAD_ID_ALPHABET = string.ascii_uppercase + string.digits
+_UPLOAD_ID_LENGTH = 8
+
 
 class TrackerService:
     """Orchestrates tracker maker/checker interactions."""
@@ -29,12 +34,14 @@ class TrackerService:
         self,
         partner_repo: PartnerRepository,
         task_repo: TrackerTaskRepository,
+        upload_repo: UploadRepository,
         audit_writer: AuditWriter,
         email_provider: EmailProvider,
         settings: "Settings",
     ) -> None:
         self._partner_repo = partner_repo
         self._task_repo = task_repo
+        self._upload_repo = upload_repo
         self._audit_writer = audit_writer
         self._email_provider = email_provider
         self._settings = settings
@@ -120,6 +127,7 @@ class TrackerService:
                     "yearCreated": body.year_created,
                     "attentionSeverity": body.attention_severity,
                 },
+                entity_name=partner.get("name"),
             ),
         )
         return task
@@ -183,9 +191,48 @@ class TrackerService:
                     "decision": body.decision,
                     "severity": effective_severity,
                 },
+                entity_name=partner.get("name"),
             ),
         )
         return task
+
+    async def _create_upload_document(
+        self,
+        partner_id: str,
+        year_created: str,
+    ) -> dict[str, Any]:
+        """Create an upload aggregate document and return it."""
+        now = datetime.now(UTC)
+        expires_at = now + timedelta(days=self._settings.upload_expiry_days)
+
+        for _ in range(10):
+            upload_id = "".join(
+                secrets.choice(_UPLOAD_ID_ALPHABET) for _ in range(_UPLOAD_ID_LENGTH)
+            )
+            document: dict[str, Any] = {
+                "id": upload_id,
+                "yearCreated": now.year,
+                "partnerId": partner_id,
+                "expiresAt": expires_at.isoformat().replace("+00:00", "Z"),
+                "status": "active",
+                "createdAt": now.isoformat().replace("+00:00", "Z"),
+                "updatedAt": now.isoformat().replace("+00:00", "Z"),
+                "metadata": {
+                    "source": "tracker_service.send_notice",
+                    "partnerYearCreated": year_created,
+                },
+                "files": [],
+            }
+            try:
+                await self._upload_repo.create(document)
+            except Exception as exc:
+                if getattr(exc, "status_code", None) == 409:
+                    continue
+                raise
+            return document
+
+        msg = "Unable to generate a unique upload ID after 10 attempts"
+        raise RuntimeError(msg)
 
     async def send_notice(
         self,
@@ -200,6 +247,32 @@ class TrackerService:
             raise ConflictError("Can only send notices for reviewed or replied tracker tasks")
 
         partner = await self._partner_repo.get_by_id(body.partner_id, body.year_created)
+
+        # ---- Upload link: reuse existing or create new ----
+        existing_upload_id = task.get("uploadId")
+        if existing_upload_id:
+            upload_doc = await self._upload_repo.get_by_upload_id(existing_upload_id)
+            expires_at_str = upload_doc.get("expiresAt", "") if upload_doc else ""
+            upload_id = existing_upload_id
+        else:
+            upload_doc = await self._create_upload_document(
+                body.partner_id,
+                body.year_created,
+            )
+            upload_id = upload_doc["id"]
+            expires_at_str = upload_doc.get("expiresAt", "")
+
+        base_url = self._settings.upload_app_url.rstrip("/")
+        upload_link = f"{base_url}/upload/{upload_id}"
+
+        # Format expiry date for display
+        upload_expiry_display = ""
+        if expires_at_str:
+            try:
+                exp_dt = datetime.fromisoformat(expires_at_str.replace("Z", "+00:00"))
+                upload_expiry_display = exp_dt.strftime("%B %d, %Y")
+            except (ValueError, TypeError):
+                upload_expiry_display = expires_at_str
 
         # Build structured email parts for the Logic App template.
         poc_name = partner.get("pointOfContactName") or partner.get("name", "")
@@ -222,9 +295,15 @@ class TrackerService:
             detail_lines.append(f"Severity: {task['attentionSeverity']}")
         email_body3 = "\n".join(detail_lines)
 
-        email_body4 = (
-            "Please update the required documents or details at your earliest convenience."
-        )
+        # CTA with upload link
+        cta_lines = [
+            "Please update the required documents or details at your earliest convenience.",
+            "",
+            f"Upload Link: {upload_link}",
+        ]
+        if upload_expiry_display:
+            cta_lines.append(f"This link will expire on {upload_expiry_display}.")
+        email_body4 = "\n".join(cta_lines)
 
         message = EmailMessage(
             to=body.to_email,
@@ -253,6 +332,9 @@ class TrackerService:
         task["emailThread"] = email_thread
         task["status"] = "emailSent"
         task["updatedAt"] = now_iso
+        task["uploadId"] = upload_id
+        task["uploadLink"] = upload_link
+        task["uploadExpiresAt"] = expires_at_str
 
         self._apply_partner_summary(
             partner,
@@ -278,7 +360,9 @@ class TrackerService:
                     "partnerId": body.partner_id,
                     "yearCreated": body.year_created,
                     "toEmail": body.to_email,
+                    "uploadId": upload_id,
                 },
+                entity_name=partner.get("name"),
             ),
         )
         return task
@@ -344,6 +428,7 @@ class TrackerService:
                     "partnerId": task["partnerId"],
                     "fromEmail": body.from_email,
                 },
+                entity_name=partner.get("name"),
             ),
         )
         return task

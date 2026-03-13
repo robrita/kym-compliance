@@ -240,11 +240,13 @@ class TestAuditWriter:
             actor_id="user-1",
             actor_type="user",
             action="test_action",
+            entity_name="Acme Corp",
         )
 
         call_arg = self.audit_repo.append_event.call_args[0][0]
         assert call_arg["entityId"] == "c-1"
         assert call_arg["entityType"] == "partner"
+        assert call_arg["entityName"] == "Acme Corp"
         assert call_arg["action"] == "test_action"
         assert isinstance(call_arg["yearCreated"], int)
         assert len(call_arg["hash"]) == 64  # SHA-256 hex
@@ -265,6 +267,8 @@ class TestAuditWriter:
         # Hash should incorporate previous hash
         assert call_arg["hash"] != "previous-hash"
         assert len(call_arg["hash"]) == 64
+        # entityName defaults to None when not provided
+        assert call_arg["entityName"] is None
 
     async def test_write_state_transition(self) -> None:
         self.audit_repo.get_latest_event.return_value = None

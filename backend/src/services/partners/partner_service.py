@@ -39,6 +39,7 @@ class PartnerService:
                 actor_type="user",
                 action="partner_created",
                 metadata={"yearCreated": year_created, "name": data.get("name")},
+                entity_name=data.get("name"),
             ),
         )
         created: dict[str, Any] = results[0]
@@ -70,6 +71,7 @@ class PartnerService:
                 actor_type="user",
                 action="partner_updated",
                 metadata={"changedFields": changed_fields},
+                entity_name=existing.get("name"),
             ),
         )
         updated: dict[str, Any] = results[0]
@@ -87,6 +89,7 @@ class PartnerService:
                 actor_type="user",
                 action="partner_deleted",
                 metadata={"name": partner.get("name"), "yearCreated": year_created},
+                entity_name=partner.get("name"),
             ),
         )
 

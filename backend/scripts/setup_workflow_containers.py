@@ -54,6 +54,7 @@ CONTAINERS: list[tuple[str, str, dict[str, Any]]] = [
                 {"path": "/yearCreated/?"},
                 {"path": "/entityId/?"},
                 {"path": "/entityType/?"},
+                {"path": "/entityName/?"},
                 {"path": "/action/?"},
                 {"path": "/actorId/?"},
                 {"path": "/actorType/?"},
@@ -100,8 +101,13 @@ async def setup(throughput: int | None) -> None:
                 kwargs["offer_throughput"] = throughput
 
             container = await manager.database.create_container_if_not_exists(**kwargs)
+            # Sync indexing policy on existing containers (create_if_not_exists is a no-op)
+            await container.replace_container(
+                partition_key=PartitionKey(path=pk_path),
+                indexing_policy=indexing_policy,
+            )
             props = await container.read()
-            print(f"  {props['id']} (partition key: {pk_path})")
+            print(f"  {props['id']} (partition key: {pk_path}) — indexing policy synced")
 
         print(f"\nDone — {len(CONTAINERS)} containers ready.")
     finally:

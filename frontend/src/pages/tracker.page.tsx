@@ -519,6 +519,22 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
     lines.push(
       "Please update the required documents or details at your earliest convenience.",
       "",
+    );
+
+    if (task?.uploadLink) {
+      lines.push(`Upload Link: ${task.uploadLink}`);
+      if (task.uploadExpiresAt) {
+        const expiryDate = new Date(task.uploadExpiresAt).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        lines.push(`This link will expire on ${expiryDate}.`);
+      }
+      lines.push("");
+    }
+
+    lines.push(
       "If you have any questions, please contact our compliance team.",
       "",
       "Best regards,",

@@ -201,6 +201,9 @@ export interface TrackerTask {
   updatedAt: string;
   emailThread?: TrackerEmailThreadEntry[];
   emailRefCode?: string;
+  uploadId?: string;
+  uploadLink?: string;
+  uploadExpiresAt?: string;
 }
 
 export interface TrackerMakerSendRequest {

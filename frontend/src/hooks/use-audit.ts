@@ -15,6 +15,7 @@ export interface AuditBrowseParams {
   yearCreated?: number;
   entityId?: string;
   entityType?: string;
+  entityName?: string;
   action?: string;
   actorType?: string;
   dateFrom?: string;
@@ -33,6 +34,7 @@ export function useAuditBrowse(
       if (params.yearCreated != null) qs.set("yearCreated", String(params.yearCreated));
       if (params.entityId) qs.set("entityId", params.entityId);
       if (params.entityType) qs.set("entityType", params.entityType);
+      if (params.entityName) qs.set("entityName", params.entityName);
       if (params.action) qs.set("action", params.action);
       if (params.actorType) qs.set("actorType", params.actorType);
       if (params.dateFrom) qs.set("dateFrom", params.dateFrom);

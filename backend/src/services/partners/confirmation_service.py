@@ -279,6 +279,7 @@ class PartnerConfirmationService:
                 actor_type="user",
                 action="partner_feedback_submitted",
                 metadata={"count": len(feedback_items)},
+                entity_name=partner.get("name"),
             ),
         )
 
@@ -348,6 +349,7 @@ class PartnerConfirmationService:
                 actor_type="user",
                 action="partner_feedback_returned",
                 metadata={"partnerIds": [partner["id"]], "question": body.question},
+                entity_name=partner.get("name"),
             ),
         )
 
@@ -392,6 +394,7 @@ class PartnerConfirmationService:
                 actor_type="user",
                 action="partner_updates_confirmed",
                 metadata={"partnerIds": [partner["id"]], "allResolved": True},
+                entity_name=partner.get("name"),
             ),
         )
 
@@ -444,6 +447,7 @@ class PartnerConfirmationService:
                 actor_type="system_agent",
                 action="partner_daily_nudge_sent",
                 metadata={"nudgeCount": partner["confirmationNudgeCount"]},
+                entity_name=partner.get("name"),
             )
 
         return {"processedTasks": len(due_tasks), "sentEmails": sent_emails}
@@ -488,6 +492,7 @@ class PartnerConfirmationService:
                 actor_type="user",
                 action="account_manager_created",
                 metadata={"name": body.name, "email": str(body.email), "team": body.team},
+                entity_name=body.name,
             ),
         )
         created: dict[str, Any] = results[0]
@@ -519,6 +524,7 @@ class PartnerConfirmationService:
                 actor_type="user",
                 action="account_manager_updated",
                 metadata={"changedFields": changed_fields},
+                entity_name=payload.get("name"),
             ),
         )
         updated: dict[str, Any] = results[0]
@@ -526,6 +532,8 @@ class PartnerConfirmationService:
 
     async def delete_account_manager(self, manager_id: str, *, actor_id: str) -> None:
         """Delete account manager entry."""
+        manager = await self._account_manager_repo.get_by_id(manager_id)
+        manager_name = manager.get("payload", {}).get("name") if manager else None
         await asyncio.gather(
             self._account_manager_repo.delete_by_id(manager_id),
             self._audit_writer.write_event(
@@ -534,6 +542,7 @@ class PartnerConfirmationService:
                 actor_id=actor_id,
                 actor_type="user",
                 action="account_manager_deleted",
+                entity_name=manager_name,
             ),
         )
 
@@ -840,6 +849,7 @@ class PartnerConfirmationService:
                 actor_type="user",
                 action="partner_nomination_resent",
                 metadata={"accountManagerEmail": partner["confirmationManagerEmail"]},
+                entity_name=partner.get("name"),
             ),
         )
 

@@ -8,7 +8,7 @@ from src.repositories.base import BaseRepository
 
 # Projection for browse queries — avoids returning hash, metadata, Cosmos system fields
 _BROWSE_PROJECTION = (
-    "SELECT c.auditEventId, c.entityId, c.entityType, c.actorId, c.actorType, "
+    "SELECT c.auditEventId, c.entityId, c.entityType, c.entityName, c.actorId, c.actorType, "
     "c.action, c.fromState, c.toState, c.reason, c.occurredAt "
     "FROM c"
 )
@@ -59,6 +59,7 @@ class AuditEventRepository(BaseRepository):
         actor_type: str | None = None,
         date_from: str | None = None,
         date_to: str | None = None,
+        entity_name: str | None = None,
     ) -> tuple[str, list[dict[str, Any]]]:
         """Build a WHERE clause and parameter list from optional filters."""
         conditions: list[str] = []
@@ -84,6 +85,9 @@ class AuditEventRepository(BaseRepository):
         if date_to:
             conditions.append("c.occurredAt <= @dateTo")
             parameters.append({"name": "@dateTo", "value": date_to})
+        if entity_name:
+            conditions.append("CONTAINS(c.entityName, @entityName, true)")
+            parameters.append({"name": "@entityName", "value": entity_name})
         where_clause = " AND ".join(conditions) if conditions else "1=1"
         return where_clause, parameters
 
@@ -98,6 +102,7 @@ class AuditEventRepository(BaseRepository):
         actor_type: str | None = None,
         date_from: str | None = None,
         date_to: str | None = None,
+        entity_name: str | None = None,
     ) -> tuple[list[dict[str, Any]], str | None]:
         """Return one page of audit events with a continuation token."""
         where, params = self._build_where(
@@ -108,6 +113,7 @@ class AuditEventRepository(BaseRepository):
             actor_type,
             date_from,
             date_to,
+            entity_name,
         )
         query_text = (
             f"{_BROWSE_PROJECTION} "  # noqa: S608  # nosec B608

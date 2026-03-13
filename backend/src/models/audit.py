@@ -18,6 +18,7 @@ class AuditEvent(BaseModel):
     )
     entity_id: str = Field(..., alias="entityId")
     entity_type: str = Field(..., alias="entityType", description="e.g. partner, tracker_task")
+    entity_name: str | None = Field(None, alias="entityName", description="Human-readable name")
     actor_type: str = Field(..., alias="actorType", pattern="^(user|system_agent)$")
     actor_id: str = Field(..., alias="actorId")
     action: str

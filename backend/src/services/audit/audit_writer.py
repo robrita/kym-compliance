@@ -25,6 +25,7 @@ class AuditWriter:
         to_state: str | None = None,
         reason: str | None = None,
         metadata: dict[str, Any] | None = None,
+        entity_name: str | None = None,
     ) -> dict[str, Any]:
         """Append a new audit event with hash chain integrity."""
         event_id = str(uuid.uuid4())
@@ -46,6 +47,7 @@ class AuditWriter:
             "yearCreated": year_created,
             "entityId": entity_id,
             "entityType": entity_type,
+            "entityName": entity_name,
             "actorType": actor_type,
             "actorId": actor_id,
             "action": action,

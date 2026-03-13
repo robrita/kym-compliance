@@ -11,6 +11,7 @@ class AuditEventResponse(BaseModel):
     audit_event_id: str = Field(alias="auditEventId")
     entity_id: str = Field(alias="entityId")
     entity_type: str = Field(alias="entityType")
+    entity_name: str | None = Field(default=None, alias="entityName")
     actor_type: str = Field(alias="actorType")
     actor_id: str = Field(alias="actorId")
     action: str

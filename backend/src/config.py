@@ -192,6 +192,19 @@ class Settings(BaseSettings):
         description="Shared secret for inbound email webhook (X-Webhook-Secret)",
     )
 
+    # =========================================================================
+    # Upload
+    # =========================================================================
+    upload_app_url: str = Field(
+        default="http://localhost:3000",
+        description="Base URL of the external upload app for partner file uploads",
+    )
+    upload_expiry_days: int = Field(
+        default=7,
+        description="Number of days before an upload link expires",
+        ge=1,
+    )
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, v: object) -> object:

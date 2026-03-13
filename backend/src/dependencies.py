@@ -15,6 +15,7 @@ from src.repositories.account_manager import AccountManagerRepository
 from src.repositories.audit import AuditEventRepository
 from src.repositories.partner import PartnerRepository
 from src.repositories.tracker_task import TrackerTaskRepository
+from src.repositories.upload import UploadRepository
 from src.repositories.workflow_config import WorkflowConfigRepository
 from src.services.audit.audit_writer import AuditWriter
 from src.services.partners.confirmation_service import PartnerConfirmationService
@@ -100,14 +101,22 @@ def get_partner_confirmation_service(
     )
 
 
+def get_upload_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> UploadRepository:
+    return UploadRepository(cosmos.database)
+
+
 def get_tracker_service(
     partner_repo: PartnerRepository = Depends(get_partner_repo),
     task_repo: TrackerTaskRepository = Depends(get_tracker_task_repo),
+    upload_repo: UploadRepository = Depends(get_upload_repo),
     audit_writer: AuditWriter = Depends(get_audit_writer),
 ) -> TrackerService:
     return TrackerService(
         partner_repo=partner_repo,
         task_repo=task_repo,
+        upload_repo=upload_repo,
         audit_writer=audit_writer,
         email_provider=EmailProvider(settings=get_settings()),
         settings=get_settings(),

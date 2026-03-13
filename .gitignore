@@ -152,6 +152,7 @@ pnpm-debug.log*
 /obj/
 appsettings.json
 local.settings.json
+local.env.json
 .azure/
 
 # Docker overrides

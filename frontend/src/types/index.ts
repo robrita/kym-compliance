@@ -2,6 +2,7 @@ export interface AuditEvent {
   auditEventId: string;
   entityId: string;
   entityType: string;
+  entityName?: string;
   actorId: string;
   actorType: "user" | "system_agent";
   action: string;

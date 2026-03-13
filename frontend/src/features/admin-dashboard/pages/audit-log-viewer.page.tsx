@@ -1,7 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuditBrowse, useAuditFilterOptions } from "../../../hooks/use-audit";
 import type { AuditBrowseParams } from "../../../hooks/use-audit";
-import { Button, Card, CardBody } from "../../../components";
+import { Card, CardBody } from "../../../components";
 import { actionColors } from "../../../theme/tokens";
 
 const PAGE_SIZE = 50;
@@ -21,7 +21,8 @@ export function AuditLogViewerPage() {
   const [filters, setFilters] = useState<AuditBrowseParams>({
     yearCreated: new Date().getFullYear(),
   });
-  const [entityIdInput, setEntityIdInput] = useState("");
+  const [nameInput, setNameInput] = useState("");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Cursor stack: each entry is the continuation token for that page
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
   const [pageIndex, setPageIndex] = useState(0);
@@ -47,10 +48,20 @@ export function AuditLogViewerPage() {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleEntityIdSearch() {
-    resetPagination();
-    setFilters((prev) => ({ ...prev, entityId: entityIdInput.trim() || undefined }));
+  function handleNameInputChange(value: string) {
+    setNameInput(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      resetPagination();
+      setFilters((prev) => ({ ...prev, entityName: value.trim().length >= 2 ? value.trim() : undefined }));
+    }, 300);
   }
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   function handleNextPage() {
     if (!browseData?.continuationToken) return;
@@ -77,6 +88,18 @@ export function AuditLogViewerPage() {
           <Card className="mb-4">
             <CardBody>
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-7">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                    Entity Name
+                  </label>
+                  <input
+                    type="text"
+                    value={nameInput}
+                    onChange={(e) => handleNameInputChange(e.target.value)}
+                    placeholder="Search by name..."
+                    className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white"
+                  />
+                </div>
                 <FilterSelect
                   label="Year"
                   value={filters.yearCreated != null ? String(filters.yearCreated) : ""}
@@ -123,24 +146,6 @@ export function AuditLogViewerPage() {
                     className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
-                    Entity ID
-                  </label>
-                  <div className="flex gap-1">
-                    <input
-                      type="text"
-                      value={entityIdInput}
-                      onChange={(e) => setEntityIdInput(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleEntityIdSearch()}
-                      placeholder="Exact ID..."
-                      className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white"
-                    />
-                    <Button onClick={handleEntityIdSearch} size="sm">
-                      Go
-                    </Button>
-                  </div>
-                </div>
               </div>
             </CardBody>
           </Card>
@@ -167,6 +172,7 @@ export function AuditLogViewerPage() {
                       <tr className="border-b border-navy-100 dark:border-[var(--color-border)]">
                         <th className="px-4 py-3 text-xs font-semibold text-navy-500 dark:text-[var(--color-text-tertiary)]">Date / Time</th>
                         <th className="px-4 py-3 text-xs font-semibold text-navy-500 dark:text-[var(--color-text-tertiary)]">Entity Type</th>
+                        <th className="px-4 py-3 text-xs font-semibold text-navy-500 dark:text-[var(--color-text-tertiary)]">Entity Name</th>
                         <th className="px-4 py-3 text-xs font-semibold text-navy-500 dark:text-[var(--color-text-tertiary)]">Entity ID</th>
                         <th className="px-4 py-3 text-xs font-semibold text-navy-500 dark:text-[var(--color-text-tertiary)]">Action</th>
                         <th className="px-4 py-3 text-xs font-semibold text-navy-500 dark:text-[var(--color-text-tertiary)]">Actor</th>
@@ -184,7 +190,10 @@ export function AuditLogViewerPage() {
                             {new Date(ev.occurredAt).toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-navy-600 dark:text-[var(--color-text-tertiary)]">
-                            {ev.entityType === "partner" ? "Partner" : "Tracker Task"}
+                            {ev.entityType === "partner" ? "Partner" : ev.entityType === "tracker_task" ? "Tracker Task" : formatAction(ev.entityType)}
+                          </td>
+                          <td className="max-w-[180px] truncate px-4 py-3 text-navy-700 dark:text-[var(--color-text-secondary)]" title={ev.entityName ?? ""}>
+                            {ev.entityName || "\u2014"}
                           </td>
                           <td className="px-4 py-3 font-mono text-xs text-navy-600 dark:text-[var(--color-text-tertiary)]" title={ev.entityId}>
                             {ev.entityId.slice(0, 8)}...
