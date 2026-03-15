@@ -5,15 +5,6 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 
-class DocumentAttachment(BaseModel):
-    """Embedded document with link and parsed content."""
-
-    document_link: str = Field(alias="documentLink")
-    parsed_content: str = Field(alias="parsedContent")
-
-    model_config = {"populate_by_name": True}
-
-
 class Partner(BaseModel):
     """Partner document stored in the partners container (partition key: /yearCreated)."""
 
@@ -35,16 +26,6 @@ class Partner(BaseModel):
     business_address_region: str = Field(alias="businessAddressRegion")
     business_address_province: str = Field(alias="businessAddressProvince")
     business_address_city: str = Field(alias="businessAddressCity")
-    business_registration_dti_or_sec: DocumentAttachment = Field(
-        alias="businessRegistrationDtiOrSec",
-    )
-    bir_registration_form_2303: DocumentAttachment = Field(
-        alias="birRegistrationForm2303",
-    )
-    valid_id_with_specimen_signature: DocumentAttachment = Field(
-        alias="validIdWithSpecimenSignature",
-    )
-    proof_of_bank_account: DocumentAttachment = Field(alias="proofOfBankAccount")
     point_of_contact_name: str | None = Field(default=None, alias="pointOfContactName")
     point_of_contact_email: str | None = Field(default=None, alias="pointOfContactEmail")
     confirmation_status: str | None = Field(default=None, alias="confirmationStatus")

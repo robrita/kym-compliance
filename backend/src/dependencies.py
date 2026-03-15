@@ -9,6 +9,7 @@ from src.config import get_settings
 from src.cosmos.client import CosmosClientManager
 from src.exceptions import ForbiddenError
 from src.integrations.email.provider import EmailProvider
+from src.lib.blob_storage import BlobStorageClient
 from src.middleware.auth_policy import AuthUser, get_current_user
 from src.middleware.tenant_scope import TenantScopeGuard
 from src.repositories.account_manager import AccountManagerRepository
@@ -20,6 +21,7 @@ from src.repositories.upload_check import UploadCheckRepository
 from src.repositories.upload_content import UploadContentRepository
 from src.repositories.workflow_config import WorkflowConfigRepository
 from src.services.audit.audit_writer import AuditWriter
+from src.services.partner_document_service import PartnerDocumentService
 from src.services.partners.confirmation_service import PartnerConfirmationService
 from src.services.partners.partner_service import PartnerService
 from src.services.partners.tracker_service import TrackerService
@@ -34,6 +36,11 @@ from src.services.upload_check.upload_check_service import UploadCheckService
 def get_cosmos_manager(request: Request) -> CosmosClientManager:
     manager: CosmosClientManager = request.app.state.cosmos_manager
     return manager
+
+
+def get_blob_storage(request: Request) -> BlobStorageClient:
+    client: BlobStorageClient = request.app.state.blob_storage
+    return client
 
 
 def get_audit_repo(
@@ -190,6 +197,16 @@ def get_upload_content_repo(
     cosmos: CosmosClientManager = Depends(get_cosmos_manager),
 ) -> UploadContentRepository:
     return UploadContentRepository(cosmos.database)
+
+
+def get_partner_document_service(
+    content_repo: UploadContentRepository = Depends(get_upload_content_repo),
+    blob_storage: BlobStorageClient = Depends(get_blob_storage),
+) -> PartnerDocumentService:
+    return PartnerDocumentService(
+        content_repo=content_repo,
+        blob_storage=blob_storage,
+    )
 
 
 def get_upload_check_service(

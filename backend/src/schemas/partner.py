@@ -22,10 +22,6 @@ class PartnerCreateRequest(BaseModel):
     business_address_region: str = Field(alias="businessAddressRegion")
     business_address_province: str = Field(alias="businessAddressProvince")
     business_address_city: str = Field(alias="businessAddressCity")
-    business_registration_dti_or_sec: dict[str, Any] = Field(alias="businessRegistrationDtiOrSec")
-    bir_registration_form_2303: dict[str, Any] = Field(alias="birRegistrationForm2303")
-    valid_id_with_specimen_signature: dict[str, Any] = Field(alias="validIdWithSpecimenSignature")
-    proof_of_bank_account: dict[str, Any] = Field(alias="proofOfBankAccount")
 
     model_config = {"populate_by_name": True}
 
@@ -46,16 +42,6 @@ class PartnerUpdateRequest(BaseModel):
     business_address_region: str | None = Field(default=None, alias="businessAddressRegion")
     business_address_province: str | None = Field(default=None, alias="businessAddressProvince")
     business_address_city: str | None = Field(default=None, alias="businessAddressCity")
-    business_registration_dti_or_sec: dict[str, Any] | None = Field(
-        default=None, alias="businessRegistrationDtiOrSec"
-    )
-    bir_registration_form_2303: dict[str, Any] | None = Field(
-        default=None, alias="birRegistrationForm2303"
-    )
-    valid_id_with_specimen_signature: dict[str, Any] | None = Field(
-        default=None, alias="validIdWithSpecimenSignature"
-    )
-    proof_of_bank_account: dict[str, Any] | None = Field(default=None, alias="proofOfBankAccount")
 
     model_config = {"populate_by_name": True}
 
@@ -78,10 +64,6 @@ class PartnerResponse(BaseModel):
     business_address_region: str = Field(alias="businessAddressRegion")
     business_address_province: str = Field(alias="businessAddressProvince")
     business_address_city: str = Field(alias="businessAddressCity")
-    business_registration_dti_or_sec: dict[str, Any] = Field(alias="businessRegistrationDtiOrSec")
-    bir_registration_form_2303: dict[str, Any] = Field(alias="birRegistrationForm2303")
-    valid_id_with_specimen_signature: dict[str, Any] = Field(alias="validIdWithSpecimenSignature")
-    proof_of_bank_account: dict[str, Any] = Field(alias="proofOfBankAccount")
     point_of_contact_name: str | None = Field(default=None, alias="pointOfContactName")
     point_of_contact_email: str | None = Field(default=None, alias="pointOfContactEmail")
     confirmation_status: str | None = Field(default=None, alias="confirmationStatus")

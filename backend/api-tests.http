@@ -178,11 +178,7 @@ X-User-Type: {{userType}}
   "numberOfEmployees": "11-50",
   "businessAddressRegion": "NCR",
   "businessAddressProvince": "Metro Manila",
-  "businessAddressCity": "Makati",
-  "businessRegistrationDtiOrSec": {},
-  "birRegistrationForm2303": {},
-  "validIdWithSpecimenSignature": {},
-  "proofOfBankAccount": {}
+  "businessAddressCity": "Makati"
 }
 
 ###
@@ -204,6 +200,15 @@ X-User-Type: {{userType}}
 
 ### Partners — delete
 DELETE {{baseUrl}}/api/v1/partners/{{partnerId}}?yearCreated={{yearCreated}}
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Partners — get partner documents (extracted docs with SAS download URLs)
+GET {{baseUrl}}/api/v1/partners/{{partnerId}}/documents
+Accept: application/json
 X-User-Id: {{userId}}
 X-User-Roles: {{userRoles}}
 X-User-Type: {{userType}}

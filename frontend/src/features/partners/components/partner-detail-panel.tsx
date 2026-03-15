@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePartner } from "../../../hooks/use-partners";
 import { Card, CardBody } from "../../../components";
-import type { DocumentAttachment } from "../../../types/partner";
+import { DocumentsValidationSection } from "./documents-validation-section";
 
 interface PartnerDetailPanelProps {
   partnerId: string;
@@ -52,27 +52,8 @@ export function PartnerDetailPanel({ partnerId, yearCreated }: PartnerDetailPane
         <Field label="City" value={partner.businessAddressCity} />
       </Section>
 
-      {/* Documents */}
-      <Section title="Documents">
-        <div className="grid gap-3">
-          <DocumentCard
-            title="DTI / SEC Registration"
-            doc={partner.businessRegistrationDtiOrSec}
-          />
-          <DocumentCard
-            title="BIR Form 2303"
-            doc={partner.birRegistrationForm2303}
-          />
-          <DocumentCard
-            title="Valid ID with Specimen Signature"
-            doc={partner.validIdWithSpecimenSignature}
-          />
-          <DocumentCard
-            title="Proof of Bank Account"
-            doc={partner.proofOfBankAccount}
-          />
-        </div>
-      </Section>
+      {/* Documents & Validation */}
+      <DocumentsValidationSection partnerId={partner.id} />
 
       {/* Metadata */}
       <Section title="Record Info">
@@ -120,33 +101,6 @@ function FieldWithCopy({ label, value }: { label: string; value: string }) {
         <CopyButton text={value} />
       </dd>
     </div>
-  );
-}
-
-function DocumentCard({ title, doc }: { title: string; doc: DocumentAttachment }) {
-  return (
-    <Card>
-      <CardBody>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-navy-900 dark:text-white">
-              {title}
-            </span>
-            <a
-              href={doc.documentLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
-            >
-              View Document
-            </a>
-          </div>
-          <p className="whitespace-pre-line text-xs leading-relaxed text-navy-600 dark:text-white/70">
-            {doc.parsedContent}
-          </p>
-        </div>
-      </CardBody>
-    </Card>
   );
 }
 

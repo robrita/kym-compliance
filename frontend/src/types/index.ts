@@ -29,7 +29,6 @@ export interface AuditFilterOptions {
 }
 
 export type {
-  DocumentAttachment,
   Partner,
   PartnerListItem,
   PartnerSearchParams,

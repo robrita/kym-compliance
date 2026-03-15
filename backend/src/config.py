@@ -226,6 +226,21 @@ class Settings(BaseSettings):
         ge=1,
     )
 
+    # =========================================================================
+    # Blob Storage
+    # =========================================================================
+    blob_storage_account_url: str = Field(
+        default="",
+        description=(
+            "Azure Blob Storage account URL (e.g. https://<account>.blob.core.windows.net/). "
+            "Required for document SAS URL generation. Leave blank in local dev to skip SAS."
+        ),
+    )
+    upload_blob_container_name: str = Field(
+        default="upload-files",
+        description="Name of the blob container used for uploaded partner files",
+    )
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, v: object) -> object:

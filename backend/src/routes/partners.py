@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 
-from src.dependencies import get_partner_service, require_capability
+from src.dependencies import get_partner_document_service, get_partner_service, require_capability
 from src.middleware.auth_policy import AuthUser
 from src.schemas.partner import (
     DashboardStats,
@@ -13,6 +13,8 @@ from src.schemas.partner import (
     PartnerResponse,
     PartnerUpdateRequest,
 )
+from src.schemas.upload_content import PartnerDocumentsListResponse
+from src.services.partner_document_service import PartnerDocumentService
 from src.services.partners.partner_service import PartnerService
 
 router = APIRouter(prefix="/partners", tags=["partners"])
@@ -81,6 +83,16 @@ async def get_partner(
 ) -> dict[str, Any]:
     """Get a single partner by ID. Available to all internal users."""
     return await service.get_partner(partner_id, year_created)
+
+
+@router.get("/{partner_id}/documents", response_model=PartnerDocumentsListResponse)
+async def get_partner_documents(
+    partner_id: str,
+    user: AuthUser = Depends(require_capability("partners:view")),
+    service: PartnerDocumentService = Depends(get_partner_document_service),
+) -> dict[str, Any]:
+    """Return extracted documents with SAS download URLs for a partner."""
+    return await service.get_partner_documents(partner_id)
 
 
 @router.post("", status_code=201, response_model=PartnerResponse)

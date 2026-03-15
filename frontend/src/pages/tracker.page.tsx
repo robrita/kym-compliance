@@ -3,7 +3,6 @@ import { Card, CardBody } from "../components";
 import { SlideOver } from "../components/slide-over";
 import { CopyIdBadge } from "../features/partners/components/partner-detail-panel";
 import { PartnerDetailPanel } from "../features/partners/components/partner-detail-panel";
-import { ValidationReportSection } from "../features/partners/components/validation-report-section";
 import {
   useEffectiveAccess,
   useLatestTrackerTask,
@@ -375,8 +374,6 @@ function TrackerDetailPanel({
           </div>
         )}
       </section>
-
-      <ValidationReportSection partnerId={partner.id} />
 
       {canSendReview && (
         <section className="space-y-3 border-t border-navy-100 pt-4 dark:border-[var(--color-border)]">

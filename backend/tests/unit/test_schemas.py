@@ -23,10 +23,6 @@ class TestPartnerCreateRequest:
             businessAddressRegion="NCR",
             businessAddressProvince="Metro Manila",
             businessAddressCity="Makati",
-            businessRegistrationDtiOrSec={"documentLink": "url", "parsedContent": "text"},
-            birRegistrationForm2303={"documentLink": "url", "parsedContent": "text"},
-            validIdWithSpecimenSignature={"documentLink": "url", "parsedContent": "text"},
-            proofOfBankAccount={"documentLink": "url", "parsedContent": "text"},
         )
         assert req.name == "Test"
 
@@ -45,10 +41,6 @@ class TestPartnerCreateRequest:
             businessAddressRegion="NCR",
             businessAddressProvince="Metro Manila",
             businessAddressCity="Makati",
-            businessRegistrationDtiOrSec={"documentLink": "url", "parsedContent": "text"},
-            birRegistrationForm2303={"documentLink": "url", "parsedContent": "text"},
-            validIdWithSpecimenSignature={"documentLink": "url", "parsedContent": "text"},
-            proofOfBankAccount={"documentLink": "url", "parsedContent": "text"},
         )
         data = req.model_dump(by_alias=True)
         assert "mobileNumber" in data

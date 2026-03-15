@@ -24,6 +24,7 @@ from src.exceptions import (
     cosmos_not_found_handler,
     unhandled_exception_handler,
 )
+from src.lib.blob_storage import BlobStorageClient
 from src.lib.observability import (
     build_log_extra,
     configure_application_insights,
@@ -54,6 +55,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     cosmos_manager = CosmosClientManager(settings)
     app.state.cosmos_manager = cosmos_manager
     app.state.settings = settings
+
+    blob_storage = BlobStorageClient(
+        account_url=settings.blob_storage_account_url,
+        container_name=settings.upload_blob_container_name,
+    )
+    app.state.blob_storage = blob_storage
+
     logger.info(
         "Application startup complete",
         extra={
@@ -76,6 +84,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         },
     )
     await cosmos_manager.close()
+    await blob_storage.close()
 
 
 def create_app() -> FastAPI:

@@ -1,8 +1,3 @@
-export interface DocumentAttachment {
-  documentLink: string;
-  parsedContent: string;
-}
-
 export interface Partner {
   id: string;
   yearCreated: string;
@@ -19,10 +14,6 @@ export interface Partner {
   businessAddressRegion: string;
   businessAddressProvince: string;
   businessAddressCity: string;
-  businessRegistrationDtiOrSec: DocumentAttachment;
-  birRegistrationForm2303: DocumentAttachment;
-  validIdWithSpecimenSignature: DocumentAttachment;
-  proofOfBankAccount: DocumentAttachment;
   pointOfContactName?: string;
   pointOfContactEmail?: string;
   confirmationStatus?:
