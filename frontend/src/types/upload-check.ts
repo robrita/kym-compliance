@@ -1,22 +1,20 @@
-export interface EntityReference {
+export interface FieldReference {
   fileName: string;
-  docType: string | null;
-  entityKey: string;
-  entityValue: string;
+  fieldName: string;
+  fieldValue: string;
 }
 
 export interface ValidationFinding {
   category: string;
   verdict: "consistent" | "inconsistent";
   explanation: string;
-  references: EntityReference[];
+  references: FieldReference[];
 }
 
 export interface DocumentSummary {
   fileName: string;
   fileMetadataId: string;
-  docType: string | null;
-  entityCount: number;
+  fieldCount: number;
 }
 
 export interface UploadCheck {

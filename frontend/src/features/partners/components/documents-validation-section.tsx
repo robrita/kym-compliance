@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { usePartnerDocuments } from "../../../hooks/use-upload-content";
 import { useUploadCheck, useTriggerUploadCheck } from "../../../hooks/use-upload-check";
 import { Card, CardBody } from "../../../components";
-import type { PartnerDocument, EntityPair } from "../../../types/upload-content";
+import type { PartnerDocument } from "../../../types/upload-content";
 import type { UploadCheck, ValidationFinding } from "../../../types/upload-check";
 
 interface Props {
@@ -160,7 +160,6 @@ const DocumentCard = forwardRef<HTMLDivElement, {
                 {doc.originalFileName}
               </p>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px]">
-                {doc.docType && <span className="badge-neutral">{doc.docType}</span>}
                 {doc.fileType && <span className="badge-neutral">{doc.fileType}</span>}
                 {doc.pageCount != null && (
                   <span className="text-navy-400 dark:text-white/40">{doc.pageCount} page{doc.pageCount !== 1 ? "s" : ""}</span>
@@ -179,12 +178,14 @@ const DocumentCard = forwardRef<HTMLDivElement, {
             )}
           </div>
 
-          {/* Entity chips — always visible */}
-          {doc.entities.length > 0 && (
+          {/* Field chips — always visible */}
+          {Object.keys(doc.fields).length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {doc.entities.map((e, i) => (
-                <EntityChip key={i} entity={e} />
-              ))}
+              {Object.entries(doc.fields).map(([name, field]) => {
+                const val = field.value;
+                if (val == null || val === "" || (Array.isArray(val) && val.length === 0)) return null;
+                return <FieldChip key={name} name={name} value={String(val)} />;
+              })}
             </div>
           )}
 
@@ -272,11 +273,11 @@ function FilePreview({ blobUrl, contentType, fileName }: { blobUrl: string; cont
   );
 }
 
-function EntityChip({ entity }: { entity: EntityPair }) {
+function FieldChip({ name, value }: { name: string; value: string }) {
   return (
     <span className="inline-flex items-baseline gap-1 rounded-full border border-navy-200 bg-navy-50 px-2 py-0.5 text-[10px] dark:border-[var(--color-border)] dark:bg-white/5">
-      <span className="font-medium text-navy-500 dark:text-white/60">{entity.key}</span>
-      <span className="text-navy-800 dark:text-white/80">{entity.value}</span>
+      <span className="font-medium text-navy-500 dark:text-white/60">{name}</span>
+      <span className="text-navy-800 dark:text-white/80">{value}</span>
     </span>
   );
 }
@@ -448,7 +449,7 @@ function ValidationReportPanel({
                     className="flex items-center justify-between rounded-md border border-navy-100 px-2 py-1 text-xs dark:border-[var(--color-border)]"
                   >
                     <span className="truncate text-navy-700 dark:text-[var(--color-text-secondary)]">{d.fileName}</span>
-                    <span className="ml-2 shrink-0 badge-neutral">{d.docType ?? "unknown"}</span>
+                    <span className="ml-2 shrink-0 badge-neutral">{d.fieldCount} field{d.fieldCount !== 1 ? "s" : ""}</span>
                   </li>
                 ))}
               </ul>
@@ -514,7 +515,6 @@ function FindingCard({
               <thead>
                 <tr className="text-left text-navy-400 dark:text-white/50">
                   <th className="pb-1 pr-2 font-medium">File</th>
-                  <th className="pb-1 pr-2 font-medium">Type</th>
                   <th className="pb-1 pr-2 font-medium">Field</th>
                   <th className="pb-1 font-medium">Value</th>
                 </tr>
@@ -531,9 +531,8 @@ function FindingCard({
                         {ref.fileName}
                       </button>
                     </td>
-                    <td className="pr-2 py-0.5">{ref.docType ?? "—"}</td>
-                    <td className="pr-2 py-0.5">{ref.entityKey}</td>
-                    <td className="py-0.5">{ref.entityValue}</td>
+                    <td className="pr-2 py-0.5">{ref.fieldName}</td>
+                    <td className="py-0.5">{ref.fieldValue}</td>
                   </tr>
                 ))}
               </tbody>

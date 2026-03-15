@@ -12,15 +12,13 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _parse_entity(raw: str) -> dict[str, str]:
-    """Parse ``"key=value"`` entity string into ``{"key": ..., "value": ...}``.
-
-    Falls back to ``key=""`` when there is no ``=`` separator.
-    """
-    if "=" in raw:
-        k, v = raw.split("=", 1)
-        return {"key": k.strip(), "value": v.strip()}
-    return {"key": raw.strip(), "value": ""}
+def _filter_fields(raw_fields: dict[str, Any]) -> dict[str, Any]:
+    """Remove fields whose value is None, empty string, or empty list."""
+    return {
+        k: v
+        for k, v in raw_fields.items()
+        if isinstance(v, dict) and v.get("value") not in (None, "", [])
+    }
 
 
 class PartnerDocumentService:
@@ -44,8 +42,6 @@ class PartnerDocumentService:
 
         documents: list[dict[str, Any]] = []
         for doc in extractions:
-            entities = [_parse_entity(e) for e in (doc.get("entities") or []) if isinstance(e, str)]
-
             documents.append(
                 {
                     "fileMetadataId": doc.get("fileMetadataId", ""),
@@ -54,10 +50,9 @@ class PartnerDocumentService:
                     "blobUrl": sas_map.get(doc.get("blobName", ""))
                     if doc.get("blobName")
                     else None,
-                    "docType": doc.get("docType"),
                     "fileType": doc.get("fileType"),
                     "status": doc.get("status", "completed"),
-                    "entities": entities,
+                    "fields": _filter_fields(doc.get("fields") or {}),
                     "markdown": doc.get("markdown"),
                     "pageCount": doc.get("pageCount"),
                     "extractedAt": doc.get("extractedAt"),

@@ -30,12 +30,12 @@ _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 SYSTEM_PROMPT = (
     "You are a document verification expert. Your task is to cross-validate "
-    "entities extracted from multiple documents belonging to the same partner.\n\n"
+    "fields extracted from multiple documents belonging to the same partner.\n\n"
     "Instructions:\n"
-    "- Semantically group related entities across documents (names, addresses, "
+    "- Semantically group related fields across documents (names, addresses, "
     "tax IDs, dates, amounts, etc.).\n"
     "- Documents may list multiple individuals (owner, signatory, authorized "
-    "representative, etc.) — find matching entities across documents by role or value.\n"
+    "representative, etc.) — find matching fields across documents by role or value.\n"
     "- Different document types contain different fields; the absence of a field "
     "in one document is expected and is NOT an inconsistency.\n"
     "- For each semantic category where two or more documents share comparable "
@@ -74,15 +74,13 @@ RESPONSE_SCHEMA: dict[str, Any] = {
                                     "type": "object",
                                     "properties": {
                                         "file_name": {"type": "string"},
-                                        "doc_type": {"type": ["string", "null"]},
-                                        "entity_key": {"type": "string"},
-                                        "entity_value": {"type": "string"},
+                                        "field_name": {"type": "string"},
+                                        "field_value": {"type": "string"},
                                     },
                                     "required": [
                                         "file_name",
-                                        "doc_type",
-                                        "entity_key",
-                                        "entity_value",
+                                        "field_name",
+                                        "field_value",
                                     ],
                                     "additionalProperties": False,
                                 },
@@ -124,11 +122,15 @@ def _build_user_prompt(documents: list[dict[str, Any]]) -> str:
         lines = [
             f"Document {i}:",
             f"  File: {_sanitize(doc.get('originalFileName', 'unknown'))}",
-            f"  Type: {_sanitize(doc.get('docType') or 'unknown')}",
-            "  Entities:",
+            "  Fields:",
         ]
-        for entity in doc.get("entities") or []:
-            lines.append(f"    - {_sanitize(str(entity))}")
+        for key, field in (doc.get("fields") or {}).items():
+            if not isinstance(field, dict):
+                continue
+            val = field.get("value")
+            if val in (None, "", []):
+                continue
+            lines.append(f"    - {_sanitize(key)}: {_sanitize(str(val))}")
         parts.append("\n".join(lines))
     return "\n\n".join(parts)
 
@@ -139,8 +141,7 @@ def _build_documents_metadata(extractions: list[dict[str, Any]]) -> list[dict[st
         {
             "fileName": doc.get("originalFileName", ""),
             "fileMetadataId": doc.get("fileMetadataId", ""),
-            "docType": doc.get("docType"),
-            "entityCount": len(doc.get("entities") or []),
+            "fieldCount": len(doc.get("fields") or {}),
         }
         for doc in extractions
     ]
@@ -155,9 +156,8 @@ def _llm_response_to_camel_findings(
         references = [
             {
                 "fileName": r.file_name,
-                "docType": r.doc_type,
-                "entityKey": r.entity_key,
-                "entityValue": r.entity_value,
+                "fieldName": r.field_name,
+                "fieldValue": r.field_value,
             }
             for r in f.references
         ]

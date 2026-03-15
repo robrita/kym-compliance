@@ -27,13 +27,12 @@ class UploadCheckBatchRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-class EntityReferenceResponse(BaseModel):
-    """Single entity reference within a validation finding."""
+class FieldReferenceResponse(BaseModel):
+    """Single field reference within a validation finding."""
 
     file_name: str = Field(alias="fileName")
-    doc_type: str | None = Field(default=None, alias="docType")
-    entity_key: str = Field(alias="entityKey")
-    entity_value: str = Field(alias="entityValue")
+    field_name: str = Field(alias="fieldName")
+    field_value: str = Field(alias="fieldValue")
 
     model_config = {"populate_by_name": True}
 
@@ -44,7 +43,7 @@ class ValidationFindingResponse(BaseModel):
     category: str
     verdict: ValidationVerdict
     explanation: str
-    references: list[EntityReferenceResponse] = Field(default_factory=list)
+    references: list[FieldReferenceResponse] = Field(default_factory=list)
 
     model_config = {"populate_by_name": True}
 
@@ -54,8 +53,7 @@ class DocumentSummaryResponse(BaseModel):
 
     file_name: str = Field(alias="fileName")
     file_metadata_id: str = Field(alias="fileMetadataId")
-    doc_type: str | None = Field(default=None, alias="docType")
-    entity_count: int = Field(alias="entityCount")
+    field_count: int = Field(alias="fieldCount")
 
     model_config = {"populate_by_name": True}
 
@@ -89,13 +87,12 @@ class UploadCheckBatchResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-class LLMEntityReference(BaseModel):
-    """Entity reference as returned by the LLM."""
+class LLMFieldReference(BaseModel):
+    """Field reference as returned by the LLM."""
 
     file_name: str
-    doc_type: str | None = None
-    entity_key: str
-    entity_value: str
+    field_name: str
+    field_value: str
 
 
 class LLMValidationFinding(BaseModel):
@@ -104,7 +101,7 @@ class LLMValidationFinding(BaseModel):
     category: str
     verdict: ValidationVerdict
     explanation: str
-    references: list[LLMEntityReference] = Field(default_factory=list)
+    references: list[LLMFieldReference] = Field(default_factory=list)
 
 
 class LLMValidationResponse(BaseModel):

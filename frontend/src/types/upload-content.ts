@@ -1,6 +1,7 @@
-export interface EntityPair {
-  key: string;
-  value: string;
+export interface FieldValue {
+  value: string | number | null;
+  confidence: number | null;
+  type: string;
 }
 
 export interface PartnerDocument {
@@ -8,10 +9,9 @@ export interface PartnerDocument {
   originalFileName: string;
   contentType: string;
   blobUrl: string | null;
-  docType: string | null;
   fileType: string | null;
   status: string;
-  entities: EntityPair[];
+  fields: Record<string, FieldValue>;
   markdown: string | null;
   pageCount: number | null;
   extractedAt: string | null;
