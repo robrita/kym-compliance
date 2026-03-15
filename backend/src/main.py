@@ -40,6 +40,7 @@ from src.routes import (
     partners,
     telemetry,
     tracker,
+    upload_checks,
 )
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
@@ -154,6 +155,7 @@ def create_app() -> FastAPI:
     application.include_router(tracker.router, prefix=api)
     application.include_router(partner_workflow_admin.router, prefix=api)
     application.include_router(telemetry.router, prefix=api)
+    application.include_router(upload_checks.router, prefix=api)
 
     # Serve frontend SPA
     if FRONTEND_DIR.is_dir():

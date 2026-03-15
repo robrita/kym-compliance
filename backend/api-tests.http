@@ -1,0 +1,647 @@
+# ============================================================================
+# Re-KYM Compliance Platform — REST Client API Tests
+# ============================================================================
+# Usage: Install the "REST Client" VS Code extension, then click "Send Request"
+# above any request block.
+#
+# Auth: In development (AUTH_MODE=header), send X-User-Id, X-User-Roles headers.
+#       When AUTH_MODE=disabled, headers are ignored (dev persona from config).
+#
+# IMPORTANT: Keep this file in sync with backend route definitions.
+#            Any new/modified/removed endpoint must update this file.
+# ============================================================================
+
+@baseUrl = http://localhost:8000
+
+# --- Dev auth headers (admin role — full access) ---
+@userId = dev-user-001
+@userRoles = admin
+@userType = internal
+
+# --- Sample IDs (replace with real values from your local DB) ---
+@partnerId = partner-001
+@yearCreated = 2026
+@taskId = task-001
+@managerId = manager-001
+
+
+###############################################################################
+# HEALTH ENDPOINTS (no auth required)
+# Route file: backend/src/routes/health.py
+###############################################################################
+
+### Health — general status
+GET {{baseUrl}}/health
+Accept: application/json
+
+###
+
+### Health — liveness probe
+GET {{baseUrl}}/health/live
+Accept: application/json
+
+###
+
+### Health — readiness probe (Cosmos DB check)
+GET {{baseUrl}}/health/ready
+Accept: application/json
+
+
+###############################################################################
+# AUDIT ENDPOINTS — /api/v1/audit-trail
+# Route file: backend/src/routes/audit.py
+# Required capabilities: audit:view, audit:export
+###############################################################################
+
+### Audit — filter options
+GET {{baseUrl}}/api/v1/audit-trail/filter-options
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Audit — browse (with pagination)
+GET {{baseUrl}}/api/v1/audit-trail/browse?yearCreated={{yearCreated}}&limit=20
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Audit — browse with filters
+GET {{baseUrl}}/api/v1/audit-trail/browse?yearCreated={{yearCreated}}&entityType=partner&actorType=user&limit=10
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Audit — timeline for entity
+GET {{baseUrl}}/api/v1/audit-trail?entityId={{partnerId}}&entityType=partner
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Audit — export as JSON
+GET {{baseUrl}}/api/v1/audit-trail/export?entityId={{partnerId}}&entityType=partner&exportFormat=json
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Audit — export as CSV
+GET {{baseUrl}}/api/v1/audit-trail/export?entityId={{partnerId}}&entityType=partner&exportFormat=csv
+Accept: text/csv
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+
+###############################################################################
+# PARTNERS ENDPOINTS — /api/v1/partners
+# Route file: backend/src/routes/partners.py
+# Required capabilities: partners:view, partners:manage
+###############################################################################
+
+### Partners — dashboard stats
+GET {{baseUrl}}/api/v1/partners/stats
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Partners — list (default pagination)
+GET {{baseUrl}}/api/v1/partners?offset=0&limit=20
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Partners — list with search
+GET {{baseUrl}}/api/v1/partners?search=gcash&limit=10
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Partners — list with filters
+GET {{baseUrl}}/api/v1/partners?trackerStatus=pending&trackerAttentionSeverity=critical&limit=20
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Partners — get single partner
+GET {{baseUrl}}/api/v1/partners/{{partnerId}}?yearCreated={{yearCreated}}
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Partners — create
+POST {{baseUrl}}/api/v1/partners
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "product": "GCash",
+  "name": "Juan Dela Cruz",
+  "mobileNumber": "09171234567",
+  "businessRegisteredName": "JDC Trading Corp",
+  "monthlyIncomeRange": "100k-500k",
+  "businessEmailAddress": "jdc@example.com",
+  "businessStructure": "Corporation",
+  "companyIndustry": "Retail",
+  "industrySubcategory": "General Merchandise",
+  "numberOfEmployees": "11-50",
+  "businessAddressRegion": "NCR",
+  "businessAddressProvince": "Metro Manila",
+  "businessAddressCity": "Makati",
+  "businessRegistrationDtiOrSec": {},
+  "birRegistrationForm2303": {},
+  "validIdWithSpecimenSignature": {},
+  "proofOfBankAccount": {}
+}
+
+###
+
+### Partners — update
+PUT {{baseUrl}}/api/v1/partners/{{partnerId}}?yearCreated={{yearCreated}}
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "businessEmailAddress": "updated@example.com",
+  "businessAddressCity": "Taguig"
+}
+
+###
+
+### Partners — delete
+DELETE {{baseUrl}}/api/v1/partners/{{partnerId}}?yearCreated={{yearCreated}}
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+
+###############################################################################
+# PARTNER WORKFLOW ENDPOINTS — /api/v1/partners/workflow
+# Route file: backend/src/routes/partner_workflow.py
+# Required capabilities: partners:view, compliance:admin, configuration:view
+###############################################################################
+
+### Workflow — list tasks
+GET {{baseUrl}}/api/v1/partners/workflow/tasks?offset=0&limit=20
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Workflow — list tasks with filters
+GET {{baseUrl}}/api/v1/partners/workflow/tasks?status=pending&limit=10
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Workflow — nominate partners
+POST {{baseUrl}}/api/v1/partners/workflow/nominate
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "partners": [
+    { "partnerId": "partner-001", "yearCreated": "2026" },
+    { "partnerId": "partner-002", "yearCreated": "2026" }
+  ],
+  "accountManagerId": "{{managerId}}"
+}
+
+###
+
+### Workflow — get task details
+GET {{baseUrl}}/api/v1/partners/workflow/tasks/{{taskId}}
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Workflow — get task details (with token for account managers)
+# Replace <TOKEN> with a valid task token
+GET {{baseUrl}}/api/v1/partners/workflow/tasks/{{taskId}}?token=<TOKEN>
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Workflow — submit partner feedback
+POST {{baseUrl}}/api/v1/partners/workflow/tasks/{{taskId}}/feedback
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "token": "<TOKEN>",
+  "feedbackItems": [
+    {
+      "partnerId": "partner-001",
+      "pocName": "Maria Santos",
+      "pocEmail": "maria@example.com",
+      "feedbackType": "confirmed",
+      "comment": "All details verified and correct."
+    }
+  ]
+}
+
+###
+
+### Workflow — return task to account manager
+POST {{baseUrl}}/api/v1/partners/workflow/tasks/{{taskId}}/return
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "token": "<TOKEN>",
+  "partnerIds": ["partner-001"],
+  "question": "Please clarify the business registration number for partner-001."
+}
+
+###
+
+### Workflow — confirm task (compliance officer)
+POST {{baseUrl}}/api/v1/partners/workflow/tasks/{{taskId}}/confirm
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "token": "<TOKEN>",
+  "partnerIds": ["partner-001"]
+}
+
+###
+
+### Workflow — resend nomination email
+POST {{baseUrl}}/api/v1/partners/workflow/tasks/{{taskId}}/resend
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Workflow — run daily nudges (scheduler endpoint)
+# Protected by X-Scheduler-Key header (matches SCHEDULER_STATIC_KEY env var)
+POST {{baseUrl}}/api/v1/partners/workflow/nudges/run
+Accept: application/json
+X-Scheduler-Key: dev-scheduler-key
+
+
+###############################################################################
+# TRACKER ENDPOINTS — /api/v1/partners/tracker
+# Route file: backend/src/routes/tracker.py
+# Required capabilities: route:tracker:view, tracker:send-review, tracker:checker-action
+###############################################################################
+
+### Tracker — list tasks
+GET {{baseUrl}}/api/v1/partners/tracker/tasks?offset=0&limit=20
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Tracker — list tasks with filters
+GET {{baseUrl}}/api/v1/partners/tracker/tasks?status=pending&limit=10
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Tracker — get latest task for partner
+GET {{baseUrl}}/api/v1/partners/tracker/tasks/latest?partnerId={{partnerId}}&yearCreated={{yearCreated}}
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Tracker — maker sends review
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/send-review
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "partnerId": "{{partnerId}}",
+  "yearCreated": "{{yearCreated}}",
+  "attentionSeverity": "normal",
+  "secondaryTags": ["incomplete_docs"],
+  "riskTags": [],
+  "documentValidationComment": "All documents appear valid. No discrepancies found."
+}
+
+###
+
+### Tracker — checker feedback (needs correction)
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/{{taskId}}/checker-feedback
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "decision": "needsCorrection",
+  "severityOverride": "high",
+  "feedbackComment": "BIR registration appears expired. Please re-verify."
+}
+
+###
+
+### Tracker — checker feedback (resolve)
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/{{taskId}}/checker-feedback
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "decision": "resolve",
+  "feedbackComment": "All clear. Partner is compliant."
+}
+
+###
+
+### Tracker — send notice to partner
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/{{taskId}}/send-notice
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "partnerId": "{{partnerId}}",
+  "yearCreated": "{{yearCreated}}",
+  "taskId": "{{taskId}}",
+  "toEmail": "partner@example.com",
+  "subject": "KYM Compliance Review Complete",
+  "body": "Your KYM re-verification has been reviewed and resolved. No further action is required."
+}
+
+###
+
+### Tracker — email webhook (partner reply)
+# Protected by X-Webhook-Secret header (matches WEBHOOK_EMAIL_SECRET env var)
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/email-webhook
+Accept: application/json
+Content-Type: application/json
+X-Webhook-Secret: dev-webhook-secret-change-me
+
+{
+  "refCode": "REF-001",
+  "fromEmail": "partner@example.com",
+  "toEmail": "compliance@gcash.com",
+  "subject": "Re: KYM Compliance Review",
+  "body": "Please find attached the updated BIR registration."
+}
+
+
+###############################################################################
+# CONFIGURATION ENDPOINTS — /api/v1/configuration
+# Route file: backend/src/routes/partner_workflow_admin.py
+# Required capabilities: compliance:admin, admin
+###############################################################################
+
+### Configuration — list account managers
+GET {{baseUrl}}/api/v1/configuration/account-managers
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Configuration — list active account managers only
+GET {{baseUrl}}/api/v1/configuration/account-managers?activeOnly=true
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Configuration — create account manager
+POST {{baseUrl}}/api/v1/configuration/account-managers
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "name": "Ana Reyes",
+  "email": "ana.reyes@gcash.com",
+  "team": "Compliance Team A",
+  "isActive": true
+}
+
+###
+
+### Configuration — update account manager
+PUT {{baseUrl}}/api/v1/configuration/account-managers/{{managerId}}
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "team": "Compliance Team B",
+  "isActive": false
+}
+
+###
+
+### Configuration — delete account manager
+DELETE {{baseUrl}}/api/v1/configuration/account-managers/{{managerId}}
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Configuration — get workflow config
+GET {{baseUrl}}/api/v1/configuration/config
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Configuration — update workflow config
+PUT {{baseUrl}}/api/v1/configuration/config
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "complianceDistributionList": ["compliance-team@gcash.com"],
+  "defaultDueDays": 14,
+  "nudgeIntervalDays": 3,
+  "partnersPageLocked": false
+}
+
+###
+
+### Configuration — lock partners page
+PUT {{baseUrl}}/api/v1/configuration/partners-page-lock
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "locked": true
+}
+
+###
+
+### Configuration — unlock partners page
+PUT {{baseUrl}}/api/v1/configuration/partners-page-lock
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "locked": false
+}
+
+###
+
+### Configuration — get access matrix
+GET {{baseUrl}}/api/v1/configuration/access-matrix
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Configuration — get my effective access
+GET {{baseUrl}}/api/v1/configuration/access/me
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+
+###############################################################################
+# TELEMETRY ENDPOINTS — /api/v1/telemetry
+# Route file: backend/src/routes/telemetry.py
+# No auth required (open to frontend)
+###############################################################################
+
+### Telemetry — report frontend error
+POST {{baseUrl}}/api/v1/telemetry/frontend-error
+Accept: application/json
+Content-Type: application/json
+
+{
+  "kind": "unhandled_rejection",
+  "message": "TypeError: Cannot read properties of undefined (reading 'map')",
+  "stack": "TypeError: Cannot read properties of undefined\n    at PartnerList.tsx:42",
+  "url": "http://localhost:5173/partners",
+  "component": "PartnerList",
+  "metadata": {
+    "browser": "Chrome 131",
+    "viewport": "1920x1080"
+  }
+}
+
+
+###############################################################################
+# UPLOAD CHECKS ENDPOINTS — /api/v1/upload-checks
+# Route file: backend/src/routes/upload_checks.py
+# Required capabilities: partners:view
+###############################################################################
+
+### Upload Checks — get validation report
+GET {{baseUrl}}/api/v1/upload-checks/{{partnerId}}
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Upload Checks — trigger validation (batch)
+POST {{baseUrl}}/api/v1/upload-checks
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "partnerIds": [
+    "{{partnerId}}"
+  ]
+}

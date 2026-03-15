@@ -193,6 +193,27 @@ class Settings(BaseSettings):
     )
 
     # =========================================================================
+    # Azure OpenAI (for document cross-validation)
+    # =========================================================================
+    azure_openai_endpoint: str = Field(
+        default="",
+        description="Azure OpenAI endpoint URL (e.g. https://<account>.openai.azure.com/)",
+    )
+    azure_openai_deployment: str = Field(
+        default="gpt-5.1",
+        description="Azure OpenAI model deployment name",
+    )
+    azure_openai_api_version: str = Field(
+        default="2025-03-01-preview",
+        description="Azure OpenAI API version",
+    )
+    azure_openai_timeout: int = Field(
+        default=60,
+        description="Azure OpenAI request timeout in seconds",
+        ge=5,
+    )
+
+    # =========================================================================
     # Upload
     # =========================================================================
     upload_app_url: str = Field(
@@ -249,6 +270,8 @@ class Settings(BaseSettings):
                 raise ValueError("AUTH_MODE='disabled' is not allowed in production")
             if self.app_debug:
                 raise ValueError("APP_DEBUG=true is not allowed in production")
+            if not self.azure_openai_endpoint:
+                raise ValueError("AZURE_OPENAI_ENDPOINT is required in production")
         return self
 
 

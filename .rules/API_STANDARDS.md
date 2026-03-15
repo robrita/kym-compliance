@@ -72,3 +72,4 @@ Use the typed exception hierarchy in `backend/src/exceptions.py`:
 4. **Actionable error messages** — tell users what went wrong and how to fix it
 5. **Include auth dependency** — all routes (except `/health`) require `get_current_user`
 6. **Enforce tenant isolation** — use `TenantScopeGuard` for merchant-scoped endpoints
+7. **Keep `backend/api-tests.http` in sync** — any new, modified, or removed endpoint must be reflected in `backend/api-tests.http` with a working REST Client test case (method, path, headers, body). This is a hard gate for API changes.

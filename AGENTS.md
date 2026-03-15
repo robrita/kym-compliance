@@ -28,6 +28,7 @@ See [.rules/ARCHITECTURE.md](.rules/ARCHITECTURE.md) for system design, layers, 
 16. **Observability baseline is mandatory** — enforce JSON structured logs, correlation ID propagation, request/exception logging, strict `/health/ready`, frontend error telemetry intake, and Azure App Insights export wiring. → [.rules/RUNTIME.md](.rules/RUNTIME.md)
 17. **Configuration parity is mandatory** — any new/changed config key must be updated in `.env.example`, mirrored in local `.env`, and reflected in both `local.settings.example.json` and local `local.settings.json` when used by Azure Functions. Never commit secrets in `.env`. → [.rules/CONFIG_MANAGEMENT.md](.rules/CONFIG_MANAGEMENT.md)
 18. **Centralized config with fail-fast validation** — all env vars go through a single `Settings(BaseSettings)` class; never use `os.getenv()` directly. Startup validation blocks unsafe config (e.g. debug/disabled-auth in production). → [.rules/CONFIG_MANAGEMENT.md](.rules/CONFIG_MANAGEMENT.md)
+19. **API test cases parity** — any backend API change (new/modified/removed endpoint) must update `backend/api-tests.http` with corresponding REST Client test cases. → [.rules/API_STANDARDS.md](.rules/API_STANDARDS.md)
 
 ## Navigation
 

@@ -16,6 +16,8 @@ from src.repositories.audit import AuditEventRepository
 from src.repositories.partner import PartnerRepository
 from src.repositories.tracker_task import TrackerTaskRepository
 from src.repositories.upload import UploadRepository
+from src.repositories.upload_check import UploadCheckRepository
+from src.repositories.upload_content import UploadContentRepository
 from src.repositories.workflow_config import WorkflowConfigRepository
 from src.services.audit.audit_writer import AuditWriter
 from src.services.partners.confirmation_service import PartnerConfirmationService
@@ -24,6 +26,7 @@ from src.services.partners.tracker_service import TrackerService
 from src.services.security.access_control import AccessControlService
 from src.services.security.mfa_lockout import MfaLockoutService
 from src.services.security.rate_limit import RateLimitService
+from src.services.upload_check.upload_check_service import UploadCheckService
 
 # get_settings is imported from src.config (centralized singleton)
 
@@ -174,4 +177,29 @@ def get_mfa_lockout_service() -> MfaLockoutService:
     return MfaLockoutService(
         max_attempts=settings.mfa_max_attempts,
         lockout_minutes=settings.mfa_lockout_minutes,
+    )
+
+
+def get_upload_check_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> UploadCheckRepository:
+    return UploadCheckRepository(cosmos.database)
+
+
+def get_upload_content_repo(
+    cosmos: CosmosClientManager = Depends(get_cosmos_manager),
+) -> UploadContentRepository:
+    return UploadContentRepository(cosmos.database)
+
+
+def get_upload_check_service(
+    check_repo: UploadCheckRepository = Depends(get_upload_check_repo),
+    content_repo: UploadContentRepository = Depends(get_upload_content_repo),
+    audit_writer: AuditWriter = Depends(get_audit_writer),
+) -> UploadCheckService:
+    return UploadCheckService(
+        check_repo=check_repo,
+        content_repo=content_repo,
+        audit_writer=audit_writer,
+        settings=get_settings(),
     )

@@ -24,6 +24,7 @@ Before marking any task as complete, verify every applicable item:
 - [ ] External calls have explicit timeouts and retry handling
 - [ ] Auth dependency (`get_current_user`) included on protected routes
 - [ ] Tenant isolation enforced via `TenantScopeGuard` for merchant-scoped endpoints
+- [ ] `backend/api-tests.http` updated for any new/modified/removed endpoints
 
 ## Async & I/O
 

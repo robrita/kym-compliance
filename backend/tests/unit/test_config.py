@@ -93,6 +93,7 @@ class TestStartupValidation:
             app_env="production",
             app_debug=False,
             auth_mode="header",
+            azure_openai_endpoint="https://test.openai.azure.com/",
         )
         assert settings.app_env == "production"
         assert settings.app_debug is False
