@@ -47,6 +47,7 @@ def _build_sample_document(upload_id: str, partner_id: str, expiry_days: int) ->
         "id": upload_id,
         "yearCreated": now.year,
         "partnerId": partner_id,
+        "partnerName": "Sample Partner",
         "expiresAt": _utc_zulu(now + timedelta(days=expiry_days)),
         "status": "active",
         "createdAt": _utc_zulu(now),
@@ -55,7 +56,6 @@ def _build_sample_document(upload_id: str, partner_id: str, expiry_days: int) ->
             "source": "backend/scripts/seed_upload_sample.py",
             "note": "Sample upload aggregate inserted for local testing",
         },
-        "files": [],
     }
 
 

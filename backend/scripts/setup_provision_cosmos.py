@@ -24,7 +24,6 @@ UPLOAD_CONTAINER_INDEXING_POLICY = {
     "excludedPaths": [
         {"path": "/*"},
         {"path": "/metadata/*"},
-        {"path": "/files/*"},
         {"path": '/"_etag"/?'},
     ],
 }

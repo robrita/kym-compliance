@@ -34,8 +34,19 @@ SYSTEM_PROMPT = (
     "Instructions:\n"
     "- Semantically group related fields across documents (names, addresses, "
     "tax IDs, dates, amounts, etc.).\n"
+    "- Only compare fields that belong to the SAME entity type and functional "
+    "role. A business/entity name (BusinessName, TradeName, TaxpayerName from "
+    "a registration certificate) is categorically different from a personal "
+    "name (FullName, AccountHolderName) — NEVER compare them against each other.\n"
+    "- Only compare personal names that serve the SAME functional role. An "
+    "account holder name identifies the partner's bank account owner. "
+    "Government officials (RevenueDistrictOfficer, AssistantRevenueDistrictOfficer), "
+    "form signatories (SignatoryName on a DTI or BIR certificate), and notarizing "
+    "officers are institutional/administrative roles — do NOT compare them with "
+    "the partner's identity fields (FullName, AccountHolderName) or with each other.\n"
     "- Documents may list multiple individuals (owner, signatory, authorized "
-    "representative, etc.) — find matching fields across documents by role or value.\n"
+    "representative, etc.) — only flag an inconsistency when the SAME role "
+    "appears in two or more documents with conflicting values.\n"
     "- Different document types contain different fields; the absence of a field "
     "in one document is expected and is NOT an inconsistency.\n"
     "- For each semantic category where two or more documents share comparable "
@@ -44,6 +55,105 @@ SYSTEM_PROMPT = (
     'otherwise "inconsistent".\n'
     "- Provide a concise 1-2 sentence summary AND a detailed analysis paragraph."
 )
+
+# ---------------------------------------------------------------------------
+# Few-shot examples to anchor correct entity-type / role separation
+# ---------------------------------------------------------------------------
+
+_FEW_SHOT_USER = (
+    "Document 1:\n"
+    "  File: DTI.pdf\n"
+    "  Fields:\n"
+    "    - BusinessName: GREENBITE DELIGHTS\n"
+    "    - RegistrantName: ANDEL MERABE\n"
+    "    - SignatoryName: MA. THERESA L. PELAYO\n\n"
+    "Document 2:\n"
+    "  File: bir2303.png\n"
+    "  Fields:\n"
+    "    - TaxpayerName: HANNAN INTERNATIONAL MANPOWER CORPORATION\n"
+    "    - RevenueDistrictOfficer: FREDERICOSO. PILARGA\n\n"
+    "Document 3:\n"
+    "  File: Bank-account.pdf\n"
+    "  Fields:\n"
+    "    - AccountHolderName: ISAAC JOHN ELLIS\n\n"
+    "Document 4:\n"
+    "  File: valid_id.png\n"
+    "  Fields:\n"
+    "    - FullName: LOLITA PALAD PURIO"
+)
+
+_FEW_SHOT_ASSISTANT = json.dumps(
+    {
+        "overall_verdict": "inconsistent",
+        "findings": [
+            {
+                "category": "Business / Entity Name",
+                "verdict": "inconsistent",
+                "explanation": (
+                    "The DTI registration lists the business as GREENBITE DELIGHTS "
+                    "while the BIR certificate lists the taxpayer as HANNAN "
+                    "INTERNATIONAL MANPOWER CORPORATION. These are both entity-level "
+                    "names and they differ."
+                ),
+                "references": [
+                    {
+                        "file_name": "DTI.pdf",
+                        "field_name": "BusinessName",
+                        "field_value": "GREENBITE DELIGHTS",
+                    },
+                    {
+                        "file_name": "bir2303.png",
+                        "field_name": "TaxpayerName",
+                        "field_value": "HANNAN INTERNATIONAL MANPOWER CORPORATION",
+                    },
+                ],
+            },
+            {
+                "category": "Partner Personal Identity",
+                "verdict": "inconsistent",
+                "explanation": (
+                    "The bank account holder is ISAAC JOHN ELLIS while the "
+                    "personal ID shows LOLITA PALAD PURIO. Both represent the "
+                    "partner's personal identity but they do not match."
+                ),
+                "references": [
+                    {
+                        "file_name": "Bank-account.pdf",
+                        "field_name": "AccountHolderName",
+                        "field_value": "ISAAC JOHN ELLIS",
+                    },
+                    {
+                        "file_name": "valid_id.png",
+                        "field_name": "FullName",
+                        "field_value": "LOLITA PALAD PURIO",
+                    },
+                ],
+            },
+        ],
+        "summary": (
+            "The business entity name differs between DTI and BIR documents, "
+            "and the partner's personal identity differs between the bank "
+            "account and personal ID."
+        ),
+        "detailed_analysis": (
+            "Two inconsistencies were found. First, the business-level entity "
+            "name on the DTI certificate (GREENBITE DELIGHTS) does not match "
+            "the taxpayer name on the BIR form (HANNAN INTERNATIONAL MANPOWER "
+            "CORPORATION). Second, the bank account holder (ISAAC JOHN ELLIS) "
+            "does not match the name on the personal ID (LOLITA PALAD PURIO). "
+            "Note: SignatoryName (MA. THERESA L. PELAYO) and "
+            "RevenueDistrictOfficer (FREDERICOSO. PILARGA) are administrative "
+            "roles and were correctly excluded from identity comparisons. "
+            "Likewise, the business name was not compared against any personal "
+            "name fields."
+        ),
+    }
+)
+
+FEW_SHOT_MESSAGES: list[dict[str, str]] = [
+    {"role": "user", "content": _FEW_SHOT_USER},
+    {"role": "assistant", "content": _FEW_SHOT_ASSISTANT},
+]
 
 RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "json_schema",
@@ -319,6 +429,7 @@ class UploadCheckService:
                     model=settings.azure_openai_deployment,
                     messages=[
                         {"role": "system", "content": SYSTEM_PROMPT},
+                        *FEW_SHOT_MESSAGES,
                         {"role": "user", "content": user_prompt},
                     ],
                     response_format=RESPONSE_SCHEMA,  # type: ignore[call-overload]

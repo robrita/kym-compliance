@@ -199,6 +199,7 @@ class TrackerService:
     async def _create_upload_document(
         self,
         partner_id: str,
+        partner_name: str,
         year_created: str,
     ) -> dict[str, Any]:
         """Create an upload aggregate document and return it."""
@@ -213,6 +214,7 @@ class TrackerService:
                 "id": upload_id,
                 "yearCreated": now.year,
                 "partnerId": partner_id,
+                "partnerName": partner_name,
                 "expiresAt": expires_at.isoformat().replace("+00:00", "Z"),
                 "status": "active",
                 "createdAt": now.isoformat().replace("+00:00", "Z"),
@@ -221,7 +223,6 @@ class TrackerService:
                     "source": "tracker_service.send_notice",
                     "partnerYearCreated": year_created,
                 },
-                "files": [],
             }
             try:
                 await self._upload_repo.create(document)
@@ -255,8 +256,10 @@ class TrackerService:
             expires_at_str = upload_doc.get("expiresAt", "") if upload_doc else ""
             upload_id = existing_upload_id
         else:
+            partner_name = partner.get("businessRegisteredName") or partner.get("name", "")
             upload_doc = await self._create_upload_document(
                 body.partner_id,
+                partner_name,
                 body.year_created,
             )
             upload_id = upload_doc["id"]
