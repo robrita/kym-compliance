@@ -10,8 +10,10 @@ services:
     environment:
       BLOB_STORAGE_ACCOUNT_URL: ${BLOB_STORAGE_ACCOUNT_URL:-}
       UPLOAD_BLOB_CONTAINER_NAME: ${UPLOAD_BLOB_CONTAINER_NAME:-upload-files}
+      STATIC_DIR: /app/static
     volumes:
       - ./backend/src:/app/src
+      - ./frontend/dist:/app/static:ro
 
   frontend:
     build:

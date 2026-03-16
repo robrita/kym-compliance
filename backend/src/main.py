@@ -8,9 +8,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from azure.cosmos.exceptions import CosmosHttpResponseError, CosmosResourceNotFoundError
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -45,6 +45,7 @@ from src.routes import (
 )
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+# Kept as default; overridden by settings.static_dir when set.
 logger = logging.getLogger(__name__)
 
 
@@ -166,19 +167,11 @@ def create_app() -> FastAPI:
     application.include_router(telemetry.router, prefix=api)
     application.include_router(upload_checks.router, prefix=api)
 
-    # Serve frontend SPA
-    if FRONTEND_DIR.is_dir():
-        application.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="static")
-
-        @application.get("/{full_path:path}")
-        async def serve_spa(full_path: str) -> FileResponse:
-            """Serve index.html for all non-API routes (SPA catch-all)."""
-            if full_path.startswith(("api/", "health")):
-                raise HTTPException(status_code=404, detail="Not found")
-            file_path = FRONTEND_DIR / full_path
-            if file_path.is_file():
-                return FileResponse(file_path)
-            return FileResponse(FRONTEND_DIR / "index.html")
+    # Serve frontend static build (must be LAST — catch-all mount)
+    static_dir = Path(settings.static_dir) if settings.static_dir else FRONTEND_DIR
+    if static_dir.is_dir():
+        application.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+        logger.info("Serving frontend static files from %s", static_dir)
 
     return application
 
