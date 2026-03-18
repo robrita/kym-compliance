@@ -32,7 +32,6 @@
     "UPLOAD_APP_URL": "http://localhost:3000",
     "UPLOAD_EXPIRY_DAYS": "7",
     "BLOB_STORAGE_ACCOUNT_URL": "https://<your-account>.blob.core.windows.net/",
-    "UPLOAD_BLOB_CONTAINER_NAME": "upload-files",
-    "STATIC_DIR": "frontend/dist"
+    "UPLOAD_BLOB_CONTAINER_NAME": "upload-files"
   }
 }

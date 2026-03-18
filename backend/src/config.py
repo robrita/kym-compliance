@@ -241,14 +241,6 @@ class Settings(BaseSettings):
         description="Name of the blob container used for uploaded partner files",
     )
 
-    # =========================================================================
-    # Static Files
-    # =========================================================================
-    static_dir: str = Field(
-        default="",
-        description="Path to frontend static build directory (empty = disabled)",
-    )
-
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, v: object) -> object:
