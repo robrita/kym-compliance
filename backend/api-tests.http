@@ -625,7 +625,8 @@ Content-Type: application/json
 ###############################################################################
 # UPLOAD CHECKS ENDPOINTS — /api/v1/upload-checks
 # Route file: backend/src/routes/upload_checks.py
-# Required capabilities: partners:view
+# GET: requires partners:view capability (user auth)
+# POST: requires either user auth (partners:view) OR X-Service-Key header
 ###############################################################################
 
 ### Upload Checks — get validation report
@@ -637,13 +638,28 @@ X-User-Type: {{userType}}
 
 ###
 
-### Upload Checks — trigger validation (batch)
+### Upload Checks — trigger validation (batch) via user auth
 POST {{baseUrl}}/api/v1/upload-checks
 Accept: application/json
 Content-Type: application/json
 X-User-Id: {{userId}}
 X-User-Roles: {{userRoles}}
 X-User-Type: {{userType}}
+
+{
+  "partnerIds": [
+    "{{partnerId}}"
+  ]
+}
+
+###
+
+### Upload Checks — trigger validation (batch) via service key
+# Logic Apps and other machine callers use X-Service-Key (matches SCHEDULER_STATIC_KEY)
+POST {{baseUrl}}/api/v1/upload-checks
+Accept: application/json
+Content-Type: application/json
+X-Service-Key: dev-service-key-change-me
 
 {
   "partnerIds": [

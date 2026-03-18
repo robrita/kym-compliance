@@ -16,7 +16,7 @@
     "APP_ENV": "development",
     "APP_DEBUG": "true",
     "APP_PUBLIC_URL": "http://localhost:5173",
-    "SCHEDULER_STATIC_KEY": "",
+    "SCHEDULER_STATIC_KEY": "dev-service-key-change-me",
     "CORS_ORIGINS": "[\"http://localhost:5173\"]",
     "LOG_LEVEL": "INFO",
     "LOG_JSON": "true",
