@@ -188,7 +188,7 @@ class PartnerRepository(BaseRepository):
         tracker_returned_q = (
             "SELECT VALUE COUNT(1) FROM c WHERE c.trackerStatus = 'returnedForMaker'"
         )
-        reviewed_q = "SELECT VALUE COUNT(1) FROM c WHERE c.trackerStatus = 'reviewed'"
+        reviewed_q = "SELECT VALUE COUNT(1) FROM c WHERE c.trackerStatus = 'approved'"
 
         (
             total,
@@ -222,7 +222,7 @@ class PartnerRepository(BaseRepository):
             "trackerOpen": total - tracker_pending - tracker_returned - tracker_reviewed,
             "trackerPendingReview": tracker_pending,
             "trackerReturnedForMaker": tracker_returned,
-            "trackerReviewed": tracker_reviewed,
+            "trackerApproved": tracker_reviewed,
         }
 
     async def get_by_confirmation_task_id(self, task_id: str) -> dict[str, Any] | None:

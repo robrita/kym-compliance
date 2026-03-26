@@ -6,19 +6,31 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 TrackerStatus = Literal[
-    "pendingCheckerReview",
-    "returnedForMaker",
-    "reviewed",
     "emailSent",
     "emailReceived",
+    "pendingCheckerReview",
+    "returnedForMaker",
+    "approved",
 ]
 EmailDirection = Literal["sent", "received"]
 TrackerSeverity = Literal["critical", "high", "normal"]
-CheckerDecision = Literal["needsCorrection", "resolve"]
+CheckerDecision = Literal["needsCorrection", "approve"]
 
 
-class TrackerMakerSendRequest(BaseModel):
-    """Maker payload to submit tracker review for a partner."""
+class TrackerMakerSendReviewRequest(BaseModel):
+    """Maker payload to submit tracker review for checker approval."""
+
+    task_id: str = Field(alias="taskId")
+    attention_severity: TrackerSeverity = Field(alias="attentionSeverity")
+    secondary_tags: list[str] = Field(default_factory=list, alias="secondaryTags")
+    risk_tags: list[str] = Field(default_factory=list, alias="riskTags")
+    document_validation_comment: str = Field(alias="documentValidationComment", min_length=1)
+
+    model_config = {"populate_by_name": True}
+
+
+class TrackerMakerDirectReviewRequest(BaseModel):
+    """Maker payload to create a task and submit directly for checker review (skip email)."""
 
     partner_id: str = Field(alias="partnerId")
     year_created: str = Field(alias="yearCreated")
@@ -31,7 +43,7 @@ class TrackerMakerSendRequest(BaseModel):
 
 
 class TrackerCheckerFeedbackRequest(BaseModel):
-    """Checker payload for tracker review response."""
+    """Checker payload for final review decision."""
 
     decision: CheckerDecision
     severity_override: TrackerSeverity | None = Field(default=None, alias="severityOverride")
@@ -73,17 +85,16 @@ class TrackerTaskSummaryResponse(BaseModel):
     created_at: datetime = Field(alias="createdAt")
     updated_at: datetime = Field(alias="updatedAt")
     email_thread: list[TrackerEmailThreadEntry] = Field(default_factory=list, alias="emailThread")
-    email_ref_code: str | None = Field(default=None, alias="emailRefCode")
 
     model_config = {"populate_by_name": True}
 
 
 class TrackerSendNoticeRequest(BaseModel):
-    """Checker payload to send email notice to a partner."""
+    """Maker payload to send email notice to a partner."""
 
     partner_id: str = Field(alias="partnerId")
     year_created: str = Field(alias="yearCreated")
-    task_id: str = Field(alias="taskId")
+    task_id: str | None = Field(default=None, alias="taskId")
     to_email: str = Field(alias="toEmail", min_length=1)
     subject: str = Field(min_length=1)
     body: str = Field(min_length=1)

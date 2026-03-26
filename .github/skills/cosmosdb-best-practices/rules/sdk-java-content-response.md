@@ -42,7 +42,7 @@ CosmosItemRequestOptions options = new CosmosItemRequestOptions();
 options.setContentResponseOnWriteEnabled(true);
 
 CosmosItemResponse<Order> response = container.createItem(
-    order, 
+    order,
     new PartitionKey(order.getCustomerId()),
     options
 );

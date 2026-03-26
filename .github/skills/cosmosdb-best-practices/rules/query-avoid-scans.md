@@ -48,14 +48,14 @@ var query = "SELECT * FROM c WHERE c.emailLower = 'john@example.com'";
 
 // Use range operators that leverage indexes
 var query2 = @"
-    SELECT * FROM c 
-    WHERE c.createdAt >= @start 
+    SELECT * FROM c
+    WHERE c.createdAt >= @start
     AND c.createdAt < @end";
 // Range index on createdAt
 
 // Prefer equality and range over NOT
 var query3 = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.status IN ('pending', 'processing', 'shipped')";
 // Instead of NOT = 'completed'
 

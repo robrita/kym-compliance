@@ -28,8 +28,4 @@ export interface AuditFilterOptions {
   yearsCreated: number[];
 }
 
-export type {
-  Partner,
-  PartnerListItem,
-  PartnerSearchParams,
-} from "./partner";
+export type { Partner, PartnerListItem, PartnerSearchParams } from "./partner";

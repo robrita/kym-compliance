@@ -23,7 +23,7 @@ ORDER BY VectorDistance(c.vectorPath, @embedding)
 ```csharp
 // .NET - Not parameterized, no ORDER BY
 var query = "SELECT c.title FROM c WHERE VectorDistance(c.embedding, [0.1, 0.2, ...]) < 0.5";
-// Issues: 
+// Issues:
 // 1. Hard-coded embedding array (query plan cache misses)
 // 2. No ORDER BY (doesn't return most similar first)
 // 3. Using WHERE instead of ORDER BY (less efficient)
@@ -50,7 +50,7 @@ using FeedIterator<SearchResult> feed = container.GetItemQueryIterator<SearchRes
     queryDefinition: queryDef
 );
 
-while (feed.HasMoreResults) 
+while (feed.HasMoreResults)
 {
     FeedResponse<SearchResult> response = await feed.ReadNextAsync();
     foreach (var item in response)
@@ -64,12 +64,12 @@ while (feed.HasMoreResults)
 # Python
 query_embedding = get_embedding("search query")  # Returns list of floats
 
-for item in container.query_items( 
+for item in container.query_items(
     query='SELECT TOP 10 c.title, VectorDistance(c.embedding, @embedding) AS SimilarityScore ' +
-          'FROM c ORDER BY VectorDistance(c.embedding, @embedding)', 
+          'FROM c ORDER BY VectorDistance(c.embedding, @embedding)',
     parameters=[
         {"name": "@embedding", "value": query_embedding}
-    ], 
+    ],
     enable_cross_partition_query=True
 ):
     print(f"{item['title']}: {item['SimilarityScore']}")
@@ -101,13 +101,13 @@ paramList.add(new SqlParameter("@embedding", queryEmbedding));
 
 SqlQuerySpec querySpec = new SqlQuerySpec(
     "SELECT TOP 10 c.title, VectorDistance(c.embedding, @embedding) AS SimilarityScore " +
-    "FROM c ORDER BY VectorDistance(c.embedding, @embedding)", 
+    "FROM c ORDER BY VectorDistance(c.embedding, @embedding)",
     paramList
 );
 
 CosmosPagedIterable<SearchResult> results = container.queryItems(
-    querySpec, 
-    new CosmosQueryRequestOptions(), 
+    querySpec,
+    new CosmosQueryRequestOptions(),
     SearchResult.class
 );
 

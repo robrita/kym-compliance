@@ -17,9 +17,9 @@ public Order GetOrder(string orderId, string customerId)
 {
     // .Result blocks the calling thread!
     var response = _container.ReadItemAsync<Order>(
-        orderId, 
+        orderId,
         new PartitionKey(customerId)).Result;
-    
+
     return response.Resource;
 }
 
@@ -42,9 +42,9 @@ public void UpdateOrder(Order order)
 public async Task<Order> GetOrderAsync(string orderId, string customerId)
 {
     var response = await _container.ReadItemAsync<Order>(
-        orderId, 
+        orderId,
         new PartitionKey(customerId));
-    
+
     return response.Resource;
 }
 
@@ -68,16 +68,16 @@ public async Task<OrderWithItems> GetOrderWithItemsAsync(string orderId, string 
     // Start both operations concurrently
     var orderTask = _container.ReadItemAsync<Order>(
         orderId, new PartitionKey(customerId));
-    
+
     var itemsTask = _container.GetItemQueryIterator<OrderItem>(
         new QueryDefinition("SELECT * FROM c WHERE c.orderId = @orderId")
             .WithParameter("@orderId", orderId),
         requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(customerId) }
     ).ReadNextAsync();
-    
+
     // Wait for both to complete
     await Task.WhenAll(orderTask, itemsTask);
-    
+
     return new OrderWithItems
     {
         Order = orderTask.Result.Resource,
@@ -93,12 +93,12 @@ public async Task<int> ImportProductsAsync(IAsyncEnumerable<Product> products)
 {
     var count = 0;
     var tasks = new List<Task>();
-    
+
     await foreach (var product in products)
     {
         tasks.Add(_container.UpsertItemAsync(product, new PartitionKey(product.CategoryId)));
         count++;
-        
+
         // Limit concurrent operations to avoid overwhelming the client
         if (tasks.Count >= 100)
         {
@@ -106,7 +106,7 @@ public async Task<int> ImportProductsAsync(IAsyncEnumerable<Product> products)
             tasks.Clear();
         }
     }
-    
+
     await Task.WhenAll(tasks);  // Complete remaining
     return count;
 }

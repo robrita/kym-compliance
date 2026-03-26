@@ -40,30 +40,30 @@
 /* ---- CSS Custom Properties (GCash Official) ---- */
 :root {
   /* Brand */
-  --color-primary: #007CFF;
-  --color-primary-hover: #005CE5;
-  --color-primary-dark: #0A2FB2;
+  --color-primary: #007cff;
+  --color-primary-hover: #005ce5;
+  --color-primary-dark: #0a2fb2;
 
   /* Surfaces (GCash blue-tinted neutrals) */
-  --color-surface: #F6F9FD;
-  --color-surface-alt: #EEF2F9;
-  --color-surface-card: #FFFFFF;
+  --color-surface: #f6f9fd;
+  --color-surface-alt: #eef2f9;
+  --color-surface-card: #ffffff;
 
   /* Borders (GCash slate scale) */
-  --color-border: #E0E8F3;
-  --color-border-light: #D7E0EF;
+  --color-border: #e0e8f3;
+  --color-border-light: #d7e0ef;
 
   /* Text (GCash navy-based, NOT gray) */
-  --color-text: #0A2757;
-  --color-text-secondary: #445C85;
-  --color-text-tertiary: #6780A9;
-  --color-text-muted: #7E96BE;
+  --color-text: #0a2757;
+  --color-text-secondary: #445c85;
+  --color-text-tertiary: #6780a9;
+  --color-text-muted: #7e96be;
 
   /* Semantic */
-  --color-success: #27C990;
-  --color-warning: #F9A60B;
-  --color-error: #D61B2C;
-  --color-info: #10BCB4;
+  --color-success: #27c990;
+  --color-warning: #f9a60b;
+  --color-error: #d61b2c;
+  --color-info: #10bcb4;
 
   /* Effects */
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -71,8 +71,11 @@
   --radius-card: 0.75rem;
 
   /* Typography — Proxima Soft body, Gilroy display */
-  font-family: "Proxima Soft", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
-  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-family:
+    "Proxima Soft", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-feature-settings:
+    "tnum" 1,
+    "lnum" 1;
   line-height: 1.5;
   font-weight: 400;
   color-scheme: light;
@@ -85,30 +88,30 @@
 /* ---- Dark Mode Overrides ---- */
 :root.dark {
   /* Brand (same primary, slightly brighter for contrast) */
-  --color-primary: #3B9CFF;
-  --color-primary-hover: #007CFF;
-  --color-primary-dark: #69A6FC;
+  --color-primary: #3b9cff;
+  --color-primary-hover: #007cff;
+  --color-primary-dark: #69a6fc;
 
   /* Surfaces (navy-based darks) */
-  --color-surface: #0B1929;
-  --color-surface-alt: #0F2137;
-  --color-surface-card: #132D4A;
+  --color-surface: #0b1929;
+  --color-surface-alt: #0f2137;
+  --color-surface-card: #132d4a;
 
   /* Borders */
-  --color-border: #1E3A5F;
-  --color-border-light: #1A3250;
+  --color-border: #1e3a5f;
+  --color-border-light: #1a3250;
 
   /* Text */
-  --color-text: #E0E8F3;
-  --color-text-secondary: #ADBDDC;
-  --color-text-tertiary: #7E96BE;
-  --color-text-muted: #6780A9;
+  --color-text: #e0e8f3;
+  --color-text-secondary: #adbddc;
+  --color-text-tertiary: #7e96be;
+  --color-text-muted: #6780a9;
 
   /* Semantic */
-  --color-success: #34D89E;
-  --color-warning: #FABC3C;
-  --color-error: #F87171;
-  --color-info: #2DD4C8;
+  --color-success: #34d89e;
+  --color-warning: #fabc3c;
+  --color-error: #f87171;
+  --color-info: #2dd4c8;
 
   /* Effects */
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -127,16 +130,32 @@
   }
 
   /* Headings use Gilroy display font with tight tracking */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: Gilroy, "Proxima Soft", Inter, system-ui, sans-serif;
     @apply text-navy-900 dark:text-[var(--color-text)];
   }
 
-  h1 { @apply tracking-gcash-h1; }
-  h2 { @apply tracking-gcash-h2; }
-  h3 { @apply tracking-gcash-h3; }
-  h4 { @apply tracking-gcash-h4; }
-  h5, h6 { @apply tracking-gcash-h5; }
+  h1 {
+    @apply tracking-gcash-h1;
+  }
+  h2 {
+    @apply tracking-gcash-h2;
+  }
+  h3 {
+    @apply tracking-gcash-h3;
+  }
+  h4 {
+    @apply tracking-gcash-h4;
+  }
+  h5,
+  h6 {
+    @apply tracking-gcash-h5;
+  }
 
   a {
     @apply text-primary-600 transition-colors hover:text-primary-700 dark:text-primary-300 dark:hover:text-primary-200;

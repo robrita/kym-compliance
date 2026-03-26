@@ -80,13 +80,14 @@ export function PartnerConfirmationPanel({
 
   function updateDraft(partnerId: string, updates: Partial<FeedbackDraft>) {
     setDrafts((prev) => {
-      const existing = prev[partnerId] ?? currentDrafts[partnerId] ?? {
-        pocName: "",
-        pocEmail: "",
-        feedbackType: "confirmed",
-        comment: "",
-        hasSubmitted: false,
-      };
+      const existing = prev[partnerId] ??
+        currentDrafts[partnerId] ?? {
+          pocName: "",
+          pocEmail: "",
+          feedbackType: "confirmed",
+          comment: "",
+          hasSubmitted: false,
+        };
       return {
         ...prev,
         [partnerId]: { ...existing, ...updates },
@@ -131,7 +132,11 @@ export function PartnerConfirmationPanel({
     if (!effectiveToken || selectedPartnerIds.length === 0 || !question) {
       return;
     }
-    await complianceReturn.mutateAsync({ token: effectiveToken, partnerIds: selectedPartnerIds, question });
+    await complianceReturn.mutateAsync({
+      token: effectiveToken,
+      partnerIds: selectedPartnerIds,
+      question,
+    });
     setQuestion("");
   }
 
@@ -279,7 +284,9 @@ export function PartnerConfirmationPanel({
               Submit feedback
             </Button>
           )}
-          {submitFeedback.error && <div className="alert-danger">{submitFeedback.error.message}</div>}
+          {submitFeedback.error && (
+            <div className="alert-danger">{submitFeedback.error.message}</div>
+          )}
           {submitFeedback.isSuccess && (
             <div className="alert-success">Feedback submitted successfully.</div>
           )}
@@ -311,7 +318,8 @@ export function PartnerConfirmationPanel({
           ) : (
             <>
               <p className="text-xs text-navy-600 dark:text-[var(--color-text-secondary)]">
-                Select partner rows above, then return for clarification or confirm and apply updates.
+                Select partner rows above, then return for clarification or confirm and apply
+                updates.
               </p>
               <input
                 type="text"

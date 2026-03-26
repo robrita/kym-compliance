@@ -16,15 +16,15 @@ Ensure writes distribute evenly across partitions. A hot partition limits throug
 public class Event
 {
     public string Id { get; set; }
-    
+
     // All events for "today" go to same partition!
     public string Date { get; set; }  // ❌ "2026-01-21" - HOT!
 }
 
 // All current writes bottleneck on today's partition
 // Yesterday's partition sits idle
-await container.CreateItemAsync(new Event 
-{ 
+await container.CreateItemAsync(new Event
+{
     Id = Guid.NewGuid().ToString(),
     Date = DateTime.UtcNow.ToString("yyyy-MM-dd")  // All writes here!
 });
@@ -47,7 +47,7 @@ public class Config
 public class Event
 {
     public string Id { get; set; }
-    
+
     // Combine date with hash suffix for distribution
     public string PartitionKey { get; set; }  // "2026-01-21_shard3"
 }
@@ -60,8 +60,8 @@ public static string CreateTimeShardedKey(DateTime timestamp, int shardCount = 1
 }
 
 // Writes distribute across 10 partitions per day
-await container.CreateItemAsync(new Event 
-{ 
+await container.CreateItemAsync(new Event
+{
     Id = Guid.NewGuid().ToString(),
     PartitionKey = CreateTimeShardedKey(DateTime.UtcNow)
 });

@@ -85,7 +85,7 @@ function resolveConflict(incomingItem, existingItem, isTombstone, conflictingIte
         // Delete wins
         return existingItem;
     }
-    
+
     // For inventory: lower quantity wins (conservative)
     if (existingItem.quantity < incomingItem.quantity) {
         return existingItem;
@@ -108,13 +108,13 @@ while (conflictsFeed.HasMoreResults)
         // Read conflicting versions
         var conflictContent = await container.Conflicts.ReadCurrentAsync<Order>(
             conflict, new PartitionKey(conflict.PartitionKey));
-        
+
         // Apply custom resolution logic
         var resolvedOrder = ResolveOrderConflict(conflictContent.Resource);
-        
+
         // Write resolved version
         await container.UpsertItemAsync(resolvedOrder);
-        
+
         // Delete conflict record
         await container.Conflicts.DeleteAsync(conflict, new PartitionKey(conflict.PartitionKey));
     }

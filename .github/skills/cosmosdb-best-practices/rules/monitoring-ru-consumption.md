@@ -27,22 +27,22 @@ public async Task<Order> GetOrder(string orderId, string customerId)
 public async Task<Order> GetOrder(string orderId, string customerId)
 {
     var response = await _container.ReadItemAsync<Order>(orderId, new PartitionKey(customerId));
-    
+
     // Log RU consumption
     _logger.LogDebug(
         "Read order {OrderId}: {RU} RU, {Latency}ms",
         orderId,
         response.RequestCharge,
         response.Diagnostics.GetClientElapsedTime().TotalMilliseconds);
-    
+
     // Track in metrics/telemetry
-    _telemetry.TrackMetric("CosmosDB.ReadItem.RU", response.RequestCharge, 
-        new Dictionary<string, string> 
-        { 
+    _telemetry.TrackMetric("CosmosDB.ReadItem.RU", response.RequestCharge,
+        new Dictionary<string, string>
+        {
             { "Operation", "ReadItem" },
             { "Container", "orders" }
         });
-    
+
     return response.Resource;
 }
 ```
@@ -53,24 +53,24 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
 {
     var query = new QueryDefinition("SELECT * FROM c WHERE c.status = @status")
         .WithParameter("@status", "active");
-    
+
     var totalRU = 0.0;
     var results = new List<Order>();
-    
+
     var iterator = _container.GetItemQueryIterator<Order>(
         query,
-        requestOptions: new QueryRequestOptions 
-        { 
+        requestOptions: new QueryRequestOptions
+        {
             PartitionKey = new PartitionKey(customerId),
             PopulateIndexMetrics = true  // Also get index metrics
         });
-    
+
     while (iterator.HasMoreResults)
     {
         var response = await iterator.ReadNextAsync();
         results.AddRange(response);
         totalRU += response.RequestCharge;
-        
+
         // Log per-page RU
         _logger.LogDebug(
             "Query page: {Count} items, {RU} RU, Index: {IndexMetrics}",
@@ -78,13 +78,13 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
             response.RequestCharge,
             response.IndexMetrics);
     }
-    
+
     // Log total query cost
     _logger.LogInformation(
         "GetCustomerOrders: {Total} items, {TotalRU} total RU",
         results.Count,
         totalRU);
-    
+
     // Alert on expensive queries
     if (totalRU > 100)
     {
@@ -92,7 +92,7 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
             "Expensive query detected: {TotalRU} RU for {Count} items",
             totalRU, results.Count);
     }
-    
+
     return results;
 }
 ```
@@ -102,15 +102,15 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
 public class CosmosDbMetricsHandler : RequestHandler
 {
     private readonly IMetricTracker _metrics;
-    
+
     public override async Task<ResponseMessage> SendAsync(
-        RequestMessage request, 
+        RequestMessage request,
         CancellationToken cancellationToken)
     {
         var sw = Stopwatch.StartNew();
         var response = await base.SendAsync(request, cancellationToken);
         sw.Stop();
-        
+
         _metrics.TrackDependency(
             "CosmosDB",
             request.RequestUri.ToString(),
@@ -121,7 +121,7 @@ public class CosmosDbMetricsHandler : RequestHandler
                 { "RU", response.Headers.RequestCharge.ToString() },
                 { "StatusCode", response.StatusCode.ToString() }
             });
-        
+
         return response;
     }
 }

@@ -16,7 +16,7 @@ Select partition keys with many unique values to ensure even data distribution. 
 public class Order
 {
     public string Id { get; set; }
-    
+
     // Only 5-10 unique values: "pending", "processing", "shipped", "delivered", "cancelled"
     public string Status { get; set; }  // ❌ BAD partition key!
 }
@@ -30,7 +30,7 @@ public class Order
 public class User
 {
     public string Id { get; set; }
-    
+
     // Only ~195 countries, uneven distribution
     public string Country { get; set; }  // ❌ BAD - US/India will be hot
 }
@@ -43,10 +43,10 @@ public class User
 public class Order
 {
     public string Id { get; set; }
-    
+
     // Millions of unique customers = even distribution
     public string CustomerId { get; set; }  // ✅ GOOD partition key
-    
+
     public string Status { get; set; }  // Just a regular property now
 }
 
@@ -54,7 +54,7 @@ public class Order
 public class Document
 {
     public string Id { get; set; }
-    
+
     // Each tenant gets their own partition(s)
     public string TenantId { get; set; }  // ✅ GOOD - natural isolation
 }
@@ -63,10 +63,10 @@ public class Document
 public class Telemetry
 {
     public string Id { get; set; }
-    
+
     // Thousands/millions of devices
     public string DeviceId { get; set; }  // ✅ GOOD partition key
-    
+
     public DateTime Timestamp { get; set; }
     public double Temperature { get; set; }
 }

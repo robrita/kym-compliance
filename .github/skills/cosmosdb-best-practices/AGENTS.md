@@ -1,11 +1,11 @@
 # Azure Cosmos DB Best Practices
 
-**Version 1.0.0**  
-CosmosDB Agent Kit  
+**Version 1.0.0**
+CosmosDB Agent Kit
 January 2026
 
-> **Note:**  
-> This document is primarily for agents and LLMs to follow when maintaining,  
+> **Note:**
+> This document is primarily for agents and LLMs to follow when maintaining,
 > generating, or refactoring Azure Cosmos DB application code.
 
 ---
@@ -104,10 +104,10 @@ public class Document
 {
     public string Id { get; set; }
     public string Name { get; set; }
-    
+
     // Large base64-encoded file content - DANGER!
     public string FileContent { get; set; }  // Could be megabytes
-    
+
     // Or large arrays that grow
     public List<AuditEntry> AuditLog { get; set; }  // Unbounded
 }
@@ -127,10 +127,10 @@ public class Document
     public string Name { get; set; }
     public long FileSizeBytes { get; set; }
     public string ContentType { get; set; }
-    
+
     // Reference to blob storage instead of inline content
     public string BlobUri { get; set; }
-    
+
     // Keep only recent/relevant audit entries
     public List<AuditEntry> RecentAuditEntries { get; set; }  // Max 10-20 items
 }
@@ -200,11 +200,11 @@ public class Product
     public string Id { get; set; }
     public string Name { get; set; }
     public string CategoryId { get; set; }
-    
+
     // Denormalized category info for display
     public string CategoryName { get; set; }
     public string CategorySlug { get; set; }
-    
+
     public decimal Price { get; set; }
 }
 
@@ -260,13 +260,13 @@ public class Order
 {
     public string Id { get; set; }
     public string CustomerId { get; set; }
-    
+
     // Embedded customer summary (not full customer document)
     public CustomerSummary Customer { get; set; }
-    
+
     // Embedded order items
     public List<OrderItem> Items { get; set; }
-    
+
     public decimal Total { get; set; }
     public DateTime OrderDate { get; set; }
 }
@@ -300,7 +300,7 @@ public class BlogPost
     public string Id { get; set; }
     public string Title { get; set; }
     public string Content { get; set; }
-    
+
     // This array can grow forever - will eventually hit 2MB limit!
     public List<Comment> Comments { get; set; } // Could be thousands
 }
@@ -407,7 +407,7 @@ public async Task<User> GetUserAsync(string id, string partitionKey)
     var response = await container.ReadItemStreamAsync(id, new PartitionKey(partitionKey));
     using var doc = await JsonDocument.ParseAsync(response.Content);
     var version = doc.RootElement.GetProperty("schemaVersion").GetInt32();
-    
+
     return version switch
     {
         1 => MigrateV1ToV2(JsonSerializer.Deserialize<UserV1>(doc)),
@@ -463,10 +463,10 @@ public abstract class BaseEntity
 {
     [JsonPropertyName("id")]
     public string Id { get; set; }
-    
+
     [JsonPropertyName("type")]
     public abstract string Type { get; }
-    
+
     [JsonPropertyName("partitionKey")]
     public string PartitionKey { get; set; }
 }
@@ -560,7 +560,7 @@ public class AuditLog
     public string Id { get; set; }
     public string SystemId { get; set; }
     public DateTime Timestamp { get; set; }
-    
+
     // Partition by system + month
     public string PartitionKey => $"{SystemId}_{Timestamp:yyyy-MM}";
 }
@@ -574,8 +574,8 @@ public class AuditLog
 var containerProperties = new ContainerProperties
 {
     Id = "audit-logs",
-    PartitionKeyPaths = new List<string> 
-    { 
+    PartitionKeyPaths = new List<string>
+    {
         "/systemId",
         "/yearMonth"  // Secondary level prevents 20GB limit
     }
@@ -595,17 +595,17 @@ public class AuditLog
 public async Task CheckPartitionSizes()
 {
     var partitionKeyRanges = container.GetFeedRanges();
-    
+
     foreach (var range in await partitionKeyRanges)
     {
         var iterator = container.GetItemQueryIterator<dynamic>(
             "SELECT * FROM c",
             requestOptions: new QueryRequestOptions { FeedRange = range });
-        
+
         // Check size via metrics or diagnostic headers
         var response = await iterator.ReadNextAsync();
         _logger.LogInformation(
-            "Partition {Range}: {Count} items, {RU} RU", 
+            "Partition {Range}: {Count} items, {RU} RU",
             range, response.Count, response.RequestCharge);
     }
 }
@@ -637,15 +637,15 @@ Ensure writes distribute evenly across partitions. A hot partition limits throug
 public class Event
 {
     public string Id { get; set; }
-    
+
     // All events for "today" go to same partition!
     public string Date { get; set; }  // ❌ "2026-01-21" - HOT!
 }
 
 // All current writes bottleneck on today's partition
 // Yesterday's partition sits idle
-await container.CreateItemAsync(new Event 
-{ 
+await container.CreateItemAsync(new Event
+{
     Id = Guid.NewGuid().ToString(),
     Date = DateTime.UtcNow.ToString("yyyy-MM-dd")  // All writes here!
 });
@@ -668,7 +668,7 @@ public class Config
 public class Event
 {
     public string Id { get; set; }
-    
+
     // Combine date with hash suffix for distribution
     public string PartitionKey { get; set; }  // "2026-01-21_shard3"
 }
@@ -681,8 +681,8 @@ public static string CreateTimeShardedKey(DateTime timestamp, int shardCount = 1
 }
 
 // Writes distribute across 10 partitions per day
-await container.CreateItemAsync(new Event 
-{ 
+await container.CreateItemAsync(new Event
+{
     Id = Guid.NewGuid().ToString(),
     PartitionKey = CreateTimeShardedKey(DateTime.UtcNow)
 });
@@ -738,10 +738,10 @@ public class Document
 var containerProperties = new ContainerProperties
 {
     Id = "documents",
-    PartitionKeyPaths = new List<string> 
-    { 
+    PartitionKeyPaths = new List<string>
+    {
         "/tenantId",   // Level 1: Tenant
-        "/year",       // Level 2: Year  
+        "/year",       // Level 2: Year
         "/month"       // Level 3: Month (optional)
     }
 };
@@ -809,7 +809,7 @@ Select partition keys with many unique values to ensure even data distribution. 
 public class Order
 {
     public string Id { get; set; }
-    
+
     // Only 5-10 unique values: "pending", "processing", "shipped", "delivered", "cancelled"
     public string Status { get; set; }  // ❌ BAD partition key!
 }
@@ -823,7 +823,7 @@ public class Order
 public class User
 {
     public string Id { get; set; }
-    
+
     // Only ~195 countries, uneven distribution
     public string Country { get; set; }  // ❌ BAD - US/India will be hot
 }
@@ -836,10 +836,10 @@ public class User
 public class Order
 {
     public string Id { get; set; }
-    
+
     // Millions of unique customers = even distribution
     public string CustomerId { get; set; }  // ✅ GOOD partition key
-    
+
     public string Status { get; set; }  // Just a regular property now
 }
 
@@ -847,7 +847,7 @@ public class Order
 public class Document
 {
     public string Id { get; set; }
-    
+
     // Each tenant gets their own partition(s)
     public string TenantId { get; set; }  // ✅ GOOD - natural isolation
 }
@@ -856,10 +856,10 @@ public class Document
 public class Telemetry
 {
     public string Id { get; set; }
-    
+
     // Thousands/millions of devices
     public string DeviceId { get; set; }  // ✅ GOOD partition key
-    
+
     public DateTime Timestamp { get; set; }
     public double Temperature { get; set; }
 }
@@ -919,8 +919,8 @@ public class Product
 var sellerProducts = container.GetItemQueryIterator<Product>(
     new QueryDefinition("SELECT * FROM c WHERE c.sellerId = @seller")
         .WithParameter("@seller", sellerId),
-    requestOptions: new QueryRequestOptions 
-    { 
+    requestOptions: new QueryRequestOptions
+    {
         PartitionKey = new PartitionKey(sellerId)  // Single partition!
     });
 // Fast, low RU
@@ -994,7 +994,7 @@ public class Telemetry
     public string DeviceId { get; set; }
     public DateTime Timestamp { get; set; }
     public double Value { get; set; }
-    
+
     // Synthetic key combining device + time bucket
     public string PartitionKey => $"{DeviceId}_{Timestamp:yyyy-MM}";
 }
@@ -1022,7 +1022,7 @@ public class UserDocument
     public string Id { get; set; }
     public string TenantId { get; set; }
     public string UserId { get; set; }
-    
+
     // Synthetic key for tenant + user isolation
     public string PartitionKey => $"{TenantId}:{UserId}";
 }
@@ -1039,7 +1039,7 @@ public class Order
     public string Id { get; set; }
     public string CustomerId { get; set; }
     public DateTime OrderDate { get; set; }
-    
+
     // Combine customer + year for bounded partition growth
     public string PartitionKey => $"{CustomerId}_{OrderDate:yyyy}";
 }
@@ -1116,9 +1116,9 @@ await foreach (var item in iterator)
 ```csharp
 // Use GetItemLinqQueryable with partition key
 var results = container.GetItemLinqQueryable<Order>(
-    requestOptions: new QueryRequestOptions 
-    { 
-        PartitionKey = new PartitionKey(customerId) 
+    requestOptions: new QueryRequestOptions
+    {
+        PartitionKey = new PartitionKey(customerId)
     })
     .Where(o => o.Status == "active")
     .ToFeedIterator();
@@ -1178,14 +1178,14 @@ var query = "SELECT * FROM c WHERE c.emailLower = 'john@example.com'";
 
 // Use range operators that leverage indexes
 var query2 = @"
-    SELECT * FROM c 
-    WHERE c.createdAt >= @start 
+    SELECT * FROM c
+    WHERE c.createdAt >= @start
     AND c.createdAt < @end";
 // Range index on createdAt
 
 // Prefer equality and range over NOT
 var query3 = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.status IN ('pending', 'processing', 'shipped')";
 // Instead of NOT = 'completed'
 
@@ -1229,7 +1229,7 @@ Place most selective filters first in WHERE clauses. The query engine processes 
 // Status has low selectivity (few unique values)
 // Filters 1M items to 300K, then to 100
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.status = 'active'        -- 30% of items match
     AND c.type = 'order'             -- 10% of items match
     AND c.customerId = @customerId"; -- 0.01% match (highly selective)
@@ -1243,7 +1243,7 @@ var query = @"
 ```csharp
 // CustomerId is highly selective (unique per customer)
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.customerId = @customerId  -- 0.01% match (filter first!)
     AND c.type = 'order'              -- Then narrow by type
     AND c.status = 'active'";         -- Finally by status
@@ -1263,7 +1263,7 @@ var query = @"
 
 // Example: Combining timestamp with status
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.customerId = @customerId
     AND c.orderDate >= @startDate
     AND c.orderDate < @endDate
@@ -1275,7 +1275,7 @@ var query = @"
 ```csharp
 // Use BETWEEN with high selectivity values
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.orderId >= @startId AND c.orderId <= @endId  -- Very selective range
     AND c.status = 'active'";
 
@@ -1306,13 +1306,13 @@ public async Task<List<Product>> GetProductsPage(int page, int pageSize)
 {
     // Page 1: Skip 0, Page 100: Skip 9900
     var offset = (page - 1) * pageSize;
-    
+
     // OFFSET must scan and discard all previous items!
     var query = $"SELECT * FROM c ORDER BY c.name OFFSET {offset} LIMIT {pageSize}";
-    
+
     var results = await container.GetItemQueryIterator<Product>(query).ReadNextAsync();
     return results.ToList();
-    
+
     // Page 1: Scans 100 items
     // Page 100: Scans 10,000 items, returns 100
     // RU cost grows linearly with page depth!
@@ -1330,29 +1330,29 @@ public class PagedResult<T>
 }
 
 public async Task<PagedResult<Product>> GetProductsPage(
-    int pageSize, 
+    int pageSize,
     string continuationToken = null)
 {
     var query = new QueryDefinition("SELECT * FROM c ORDER BY c.name");
-    
+
     var options = new QueryRequestOptions
     {
         MaxItemCount = pageSize  // Items per page
     };
-    
+
     var iterator = container.GetItemQueryIterator<Product>(
         query,
         continuationToken: continuationToken,  // Resume from last position
         requestOptions: options);
-    
+
     var response = await iterator.ReadNextAsync();
-    
+
     return new PagedResult<Product>
     {
         Items = response.ToList(),
         ContinuationToken = response.ContinuationToken  // For next page
     };
-    
+
     // Every page costs the same RU regardless of depth!
 }
 
@@ -1363,17 +1363,17 @@ public async Task<IActionResult> GetProducts(
     [FromQuery] string continuationToken = null)
 {
     // Decode token if passed as query param (URL-safe encoding)
-    var token = continuationToken != null 
+    var token = continuationToken != null
         ? Encoding.UTF8.GetString(Convert.FromBase64String(continuationToken))
         : null;
-    
+
     var result = await GetProductsPage(pageSize, token);
-    
+
     // Encode token for URL safety
     var nextToken = result.ContinuationToken != null
         ? Convert.ToBase64String(Encoding.UTF8.GetBytes(result.ContinuationToken))
         : null;
-    
+
     return Ok(new { result.Items, NextPage = nextToken });
 }
 ```
@@ -1383,16 +1383,16 @@ public async Task<IActionResult> GetProducts(
 public async IAsyncEnumerable<Product> GetAllProducts()
 {
     string continuationToken = null;
-    
+
     do
     {
         var page = await GetProductsPage(100, continuationToken);
-        
+
         foreach (var product in page.Items)
         {
             yield return product;
         }
-        
+
         continuationToken = page.ContinuationToken;
     }
     while (continuationToken != null);
@@ -1417,11 +1417,11 @@ public async Task<User> GetUser(string userId)
 {
     // NEVER DO THIS - vulnerable to injection
     var query = $"SELECT * FROM c WHERE c.userId = '{userId}'";
-    
+
     // Attacker input: "' OR '1'='1"
     // Results in: SELECT * FROM c WHERE c.userId = '' OR '1'='1'
     // Returns ALL users!
-    
+
     var iterator = container.GetItemQueryIterator<User>(query);
     return (await iterator.ReadNextAsync()).FirstOrDefault();
 }
@@ -1440,10 +1440,10 @@ public async Task<User> GetUser(string userId)
 {
     var query = new QueryDefinition("SELECT * FROM c WHERE c.userId = @userId")
         .WithParameter("@userId", userId);
-    
+
     // Injection attempt becomes literal string comparison
     // Attacker input "' OR '1'='1" just searches for that literal value
-    
+
     var iterator = container.GetItemQueryIterator<User>(query);
     return (await iterator.ReadNextAsync()).FirstOrDefault();
 }
@@ -1459,8 +1459,8 @@ var query2 = new QueryDefinition("SELECT * FROM c WHERE c.userId = @userId")
 ```csharp
 // Multiple parameters
 var query = new QueryDefinition(@"
-    SELECT * FROM c 
-    WHERE c.customerId = @customerId 
+    SELECT * FROM c
+    WHERE c.customerId = @customerId
     AND c.status = @status
     AND c.orderDate >= @startDate")
     .WithParameter("@customerId", customerId)
@@ -1521,12 +1521,12 @@ var orders = await container.GetItemQueryIterator<Order>(
 ```csharp
 // Project only what's needed
 var query = @"
-    SELECT 
+    SELECT
         c.id,
         c.orderDate,
         c.total,
         c.status
-    FROM c 
+    FROM c
     WHERE c.customerId = @customerId";
 
 public class OrderSummary
@@ -1548,7 +1548,7 @@ var orders = await container.GetItemQueryIterator<OrderSummary>(
 ```csharp
 // For nested objects, project specific paths
 var query = @"
-    SELECT 
+    SELECT
         c.id,
         c.customer.name AS customerName,
         c.items[0].productName AS firstProduct,
@@ -1563,9 +1563,9 @@ var emails = await container.GetItemQueryIterator<string>(query2).ReadNextAsync(
 ```csharp
 // LINQ projection
 var orderSummaries = container.GetItemLinqQueryable<Order>(
-    requestOptions: new QueryRequestOptions 
-    { 
-        PartitionKey = new PartitionKey(customerId) 
+    requestOptions: new QueryRequestOptions
+    {
+        PartitionKey = new PartitionKey(customerId)
     })
     .Where(o => o.CustomerId == customerId)
     .Select(o => new OrderSummary
@@ -1607,9 +1607,9 @@ public Order GetOrder(string orderId, string customerId)
 {
     // .Result blocks the calling thread!
     var response = _container.ReadItemAsync<Order>(
-        orderId, 
+        orderId,
         new PartitionKey(customerId)).Result;
-    
+
     return response.Resource;
 }
 
@@ -1632,9 +1632,9 @@ public void UpdateOrder(Order order)
 public async Task<Order> GetOrderAsync(string orderId, string customerId)
 {
     var response = await _container.ReadItemAsync<Order>(
-        orderId, 
+        orderId,
         new PartitionKey(customerId));
-    
+
     return response.Resource;
 }
 
@@ -1658,16 +1658,16 @@ public async Task<OrderWithItems> GetOrderWithItemsAsync(string orderId, string 
     // Start both operations concurrently
     var orderTask = _container.ReadItemAsync<Order>(
         orderId, new PartitionKey(customerId));
-    
+
     var itemsTask = _container.GetItemQueryIterator<OrderItem>(
         new QueryDefinition("SELECT * FROM c WHERE c.orderId = @orderId")
             .WithParameter("@orderId", orderId),
         requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(customerId) }
     ).ReadNextAsync();
-    
+
     // Wait for both to complete
     await Task.WhenAll(orderTask, itemsTask);
-    
+
     return new OrderWithItems
     {
         Order = orderTask.Result.Resource,
@@ -1683,12 +1683,12 @@ public async Task<int> ImportProductsAsync(IAsyncEnumerable<Product> products)
 {
     var count = 0;
     var tasks = new List<Task>();
-    
+
     await foreach (var product in products)
     {
         tasks.Add(_container.UpsertItemAsync(product, new PartitionKey(product.CategoryId)));
         count++;
-        
+
         // Limit concurrent operations to avoid overwhelming the client
         if (tasks.Count >= 100)
         {
@@ -1696,7 +1696,7 @@ public async Task<int> ImportProductsAsync(IAsyncEnumerable<Product> products)
             tasks.Clear();
         }
     }
-    
+
     await Task.WhenAll(tasks);  // Complete remaining
     return count;
 }
@@ -1792,10 +1792,10 @@ CosmosAsyncClient client = new CosmosClientBuilder()
 int threshold = 500;
 int thresholdStep = 100;
 
-CosmosEndToEndOperationLatencyPolicyConfig config = 
+CosmosEndToEndOperationLatencyPolicyConfig config =
     new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(3))
         .availabilityStrategy(new ThresholdBasedAvailabilityStrategy(
-            Duration.ofMillis(threshold), 
+            Duration.ofMillis(threshold),
             Duration.ofMillis(thresholdStep)))
         .build();
 
@@ -2047,17 +2047,17 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
 {
     // Direct mode connects straight to backend partitions
     ConnectionMode = ConnectionMode.Direct,
-    
+
     // Protocol.Tcp for best performance (default in Direct mode)
     // Uses persistent connections
-    
+
     // Configure connection limits for high throughput
     MaxRequestsPerTcpConnection = 30,
     MaxTcpConnectionsPerEndpoint = 65535,
-    
+
     // Idle connection timeout
     IdleTcpConnectionTimeout = TimeSpan.FromMinutes(10),
-    
+
     // Enable connection recovery
     EnableTcpConnectionEndpointRediscovery = true
 });
@@ -2085,23 +2085,23 @@ var productionClient = new CosmosClient(connectionString, new CosmosClientOption
 {
     ApplicationName = "MyProductionApp",
     ConnectionMode = ConnectionMode.Direct,
-    
+
     // Retry configuration
     MaxRetryAttemptsOnRateLimitedRequests = 9,
     MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30),
-    
+
     // Connection management
     MaxRequestsPerTcpConnection = 30,
     MaxTcpConnectionsPerEndpoint = 65535,
     PortReuseMode = PortReuseMode.PrivatePortPool,
-    
+
     // Serialization (optional optimization)
     SerializerOptions = new CosmosSerializationOptions
     {
         PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase,
         IgnoreNullValues = true
     },
-    
+
     // Consistency (if different from account default)
     ConsistencyLevel = ConsistencyLevel.Session
 });
@@ -2146,7 +2146,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
 public async Task<Order> GetOrder(string orderId, string customerId)
 {
     var response = await _container.ReadItemAsync<Order>(orderId, new PartitionKey(customerId));
-    
+
     // Log diagnostics for slow operations
     if (response.Diagnostics.GetClientElapsedTime() > TimeSpan.FromMilliseconds(100))
     {
@@ -2156,7 +2156,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
             response.RequestCharge,
             response.Diagnostics.ToString());
     }
-    
+
     return response.Resource;
 }
 
@@ -2166,19 +2166,19 @@ public async Task<T> ExecuteWithDiagnostics<T>(
     string operationName)
 {
     var stopwatch = Stopwatch.StartNew();
-    
+
     try
     {
         var response = await operation();
         stopwatch.Stop();
-        
+
         // Always log RU for cost tracking
         _logger.LogDebug(
             "{Operation} completed: {ElapsedMs}ms, {RU} RU",
             operationName,
             stopwatch.ElapsedMilliseconds,
             response.RequestCharge);
-        
+
         // Log full diagnostics if slow or high RU
         if (stopwatch.ElapsedMilliseconds > 100 || response.RequestCharge > 10)
         {
@@ -2187,7 +2187,7 @@ public async Task<T> ExecuteWithDiagnostics<T>(
                 operationName,
                 response.Diagnostics.ToString());
         }
-        
+
         return response.Resource;
     }
     catch (CosmosException ex)
@@ -2264,7 +2264,7 @@ var options = new CosmosClientOptions
         new HttpClientHandler
         {
             // Accept self-signed certificate from emulator
-            ServerCertificateCustomValidationCallback = 
+            ServerCertificateCustomValidationCallback =
                 HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
         })
 };
@@ -2325,7 +2325,7 @@ When using the Azure Cosmos DB Emulator with the Java SDK, you must import the e
 ```java
 // Without certificate import, you'll see errors like:
 // javax.net.ssl.SSLHandshakeException: PKIX path building failed
-// sun.security.provider.certpath.SunCertPathBuilderException: 
+// sun.security.provider.certpath.SunCertPathBuilderException:
 //   unable to find valid certification path to requested target
 
 // Direct mode fails even after certificate import:
@@ -2593,7 +2593,7 @@ CosmosItemRequestOptions options = new CosmosItemRequestOptions();
 options.setContentResponseOnWriteEnabled(true);
 
 CosmosItemResponse<Order> response = container.createItem(
-    order, 
+    order,
     new PartitionKey(order.getCustomerId()),
     options
 );
@@ -2832,7 +2832,7 @@ load_dotenv(override=True)  # ✅ .env values take precedence
 # Or use explicit defaults for emulator
 COSMOS_ENDPOINT = os.getenv("COSMOS_ENDPOINT", "https://localhost:8081")
 COSMOS_KEY = os.getenv(
-    "COSMOS_KEY", 
+    "COSMOS_KEY",
     "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw=="
 )
 ```
@@ -2845,7 +2845,7 @@ require('dotenv').config({ override: true });
 
 // Or with explicit defaults
 const endpoint = process.env.COSMOS_ENDPOINT || 'https://localhost:8081';
-const key = process.env.COSMOS_KEY || 
+const key = process.env.COSMOS_KEY ||
     'C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==';
 ```
 
@@ -2872,20 +2872,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Or use explicit emulator detection
 public static class CosmosConfig
 {
-    public static bool IsEmulator(string endpoint) => 
+    public static bool IsEmulator(string endpoint) =>
         endpoint.Contains("localhost") || endpoint.Contains("127.0.0.1");
-    
+
     public static CosmosClientOptions GetClientOptions(string endpoint)
     {
         var options = new CosmosClientOptions();
-        
+
         if (IsEmulator(endpoint))
         {
             options.ConnectionMode = ConnectionMode.Gateway;  // Required for emulator
             options.HttpClientFactory = () => new HttpClient(
                 new HttpClientHandler
                 {
-                    ServerCertificateCustomValidationCallback = 
+                    ServerCertificateCustomValidationCallback =
                         HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
                 });
         }
@@ -2893,7 +2893,7 @@ public static class CosmosConfig
         {
             options.ConnectionMode = ConnectionMode.Direct;  // Production
         }
-        
+
         return options;
     }
 }
@@ -2952,7 +2952,7 @@ azure:
    # PowerShell - temporarily clear for this session
    $env:COSMOS_ENDPOINT = $null
    $env:COSMOS_KEY = $null
-   
+
    # Or unset permanently
    [Environment]::SetEnvironmentVariable("COSMOS_ENDPOINT", $null, "User")
    ```
@@ -2993,7 +2993,7 @@ var client = new CosmosClient(connectionString);
 var client = new CosmosClient(connectionString, new CosmosClientOptions
 {
     ApplicationName = "MyApp",
-    
+
     // SDK tries regions in order until one succeeds
     ApplicationPreferredRegions = new List<string>
     {
@@ -3020,7 +3020,7 @@ public static CosmosClient CreateClient(string connectionString, string deployme
         "europe" => new List<string> { Regions.WestEurope, Regions.NorthEurope, Regions.EastUS2 },
         _ => new List<string> { Regions.WestUS2 }
     };
-    
+
     return new CosmosClient(connectionString, new CosmosClientOptions
     {
         ApplicationPreferredRegions = preferredRegions
@@ -3037,10 +3037,10 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
         Regions.WestUS2,
         Regions.EastUS2
     },
-    
+
     // Enable endpoint discovery for multi-region accounts
     EnableTcpConnectionEndpointRediscovery = true,
-    
+
     // For multi-region writes, writes can go to any region
     // SDK handles routing automatically
 });
@@ -3113,10 +3113,10 @@ var cosmosClient = new CosmosClient(connectionString, new CosmosClientOptions
 {
     // SDK automatically retries 429s up to this many times
     MaxRetryAttemptsOnRateLimitedRequests = 9,
-    
+
     // Maximum total wait time for retries
     MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30),
-    
+
     // Enable automatic retry (on by default)
     EnableTcpConnectionEndpointRediscovery = true
 });
@@ -3127,7 +3127,7 @@ public async Task<Order> GetOrderAsync(string orderId, string customerId)
 {
     // No manual retry logic needed!
     return await _container.ReadItemAsync<Order>(
-        orderId, 
+        orderId,
         new PartitionKey(customerId));
 }
 ```
@@ -3139,12 +3139,12 @@ public async Task<Order> GetOrderWithDiagnostics(string orderId, string customer
     try
     {
         var response = await _container.ReadItemAsync<Order>(
-            orderId, 
+            orderId,
             new PartitionKey(customerId));
-        
+
         // Log RU consumption for capacity planning
         _logger.LogDebug("Read order {OrderId}: {RU} RU", orderId, response.RequestCharge);
-        
+
         return response.Resource;
     }
     catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
@@ -3154,7 +3154,7 @@ public async Task<Order> GetOrderWithDiagnostics(string orderId, string customer
             "Throttled after all retries. RetryAfter: {RetryAfter}, Diagnostics: {Diagnostics}",
             ex.RetryAfter,
             ex.Diagnostics);
-        
+
         throw;  // Let it bubble up - caller should handle
     }
 }
@@ -3172,7 +3172,7 @@ var bulkOptions = new CosmosClientOptions
 var bulkClient = new CosmosClient(connectionString, bulkOptions);
 
 // Bulk upsert handles throttling automatically
-var tasks = items.Select(item => 
+var tasks = items.Select(item =>
     container.UpsertItemAsync(item, new PartitionKey(item.PartitionKey)));
 await Task.WhenAll(tasks);
 ```
@@ -3321,7 +3321,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<CosmosClient>(sp =>
         {
             var connectionString = configuration["CosmosDb:ConnectionString"];
-            
+
             return new CosmosClient(connectionString, new CosmosClientOptions
             {
                 ApplicationName = "MyApp",
@@ -3330,9 +3330,9 @@ public static class ServiceCollectionExtensions
                 MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30)
             });
         });
-        
+
         services.AddSingleton<IOrderRepository, OrderRepository>();
-        
+
         return services;
     }
 }
@@ -3341,16 +3341,16 @@ public static class ServiceCollectionExtensions
 public class OrderRepository : IOrderRepository
 {
     private readonly Container _container;
-    
+
     public OrderRepository(CosmosClient cosmosClient)
     {
         _container = cosmosClient.GetContainer("db", "orders");
     }
-    
+
     public async Task<Order> GetOrder(string orderId, string customerId)
     {
         return await _container.ReadItemAsync<Order>(
-            orderId, 
+            orderId,
             new PartitionKey(customerId));
     }
 }
@@ -3365,9 +3365,9 @@ public static class CosmosDbFunction
         var connectionString = Environment.GetEnvironmentVariable("CosmosDbConnection");
         return new CosmosClient(connectionString);
     });
-    
+
     private static CosmosClient Client => _lazyClient.Value;
-    
+
     [FunctionName("GetOrder")]
     public static async Task<IActionResult> GetOrder(
         [HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequest req)
@@ -3383,11 +3383,11 @@ public static class CosmosDbFunction
 public class CosmosDbHostedService : IHostedService
 {
     private readonly CosmosClient _client;
-    
+
     public CosmosDbHostedService(CosmosClient client) => _client = client;
-    
+
     public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-    
+
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _client.Dispose();
@@ -3416,8 +3416,8 @@ Create composite indexes for queries with ORDER BY on multiple properties. Witho
 ```csharp
 // Query with multi-property ORDER BY
 var query = @"
-    SELECT * FROM c 
-    WHERE c.status = 'active' 
+    SELECT * FROM c
+    WHERE c.status = 'active'
     ORDER BY c.createdAt DESC, c.priority ASC";
 
 // Without composite index, this may:
@@ -3432,7 +3432,7 @@ var query = @"
 var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
-    
+
     CompositeIndexes =
     {
         // Must match ORDER BY exactly (properties and sort order)
@@ -3441,14 +3441,14 @@ var indexingPolicy = new IndexingPolicy
             new CompositePath { Path = "/createdAt", Order = CompositePathSortOrder.Descending },
             new CompositePath { Path = "/priority", Order = CompositePathSortOrder.Ascending }
         },
-        
+
         // Add reverse order for flexibility
         new Collection<CompositePath>
         {
             new CompositePath { Path = "/createdAt", Order = CompositePathSortOrder.Ascending },
             new CompositePath { Path = "/priority", Order = CompositePathSortOrder.Descending }
         },
-        
+
         // Common filter + sort pattern
         new Collection<CompositePath>
         {
@@ -3567,7 +3567,7 @@ var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
     Automatic = true,
-    
+
     // Only include paths you actually query
     IncludedPaths =
     {
@@ -3576,7 +3576,7 @@ var indexingPolicy = new IndexingPolicy
         new IncludedPath { Path = "/orderDate/?" },
         new IncludedPath { Path = "/total/?" }
     },
-    
+
     // Exclude everything else (especially large arrays)
     ExcludedPaths =
     {
@@ -3618,10 +3618,10 @@ var containerProperties = new ContainerProperties
 var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
-    
+
     // Start with exclude all
     ExcludedPaths = { new ExcludedPath { Path = "/*" } },
-    
+
     // Explicitly include only what you query
     IncludedPaths =
     {
@@ -3714,7 +3714,7 @@ var telemetryContainer = new ContainerProperties
     Id = "telemetry",
     PartitionKeyPath = "/deviceId",
     IndexingPolicy = telemetryPolicy,
-    
+
     // Enable analytical store for querying via Synapse
     AnalyticalStorageTimeToLiveInSeconds = -1
 };
@@ -3733,7 +3733,7 @@ var hybridPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
     Automatic = true,
-    
+
     // Only index fields you query
     IncludedPaths =
     {
@@ -3800,7 +3800,7 @@ var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
     Automatic = true,
-    
+
     // Just specify paths - Cosmos DB handles index types
     IncludedPaths =
     {
@@ -3809,7 +3809,7 @@ var indexingPolicy = new IndexingPolicy
         new IncludedPath { Path = "/createdAt/?" },   // ORDER BY
         new IncludedPath { Path = "/tags/*" }         // Array elements
     },
-    
+
     ExcludedPaths =
     {
         new ExcludedPath { Path = "/description/?" },  // Large text, not queried
@@ -3828,7 +3828,7 @@ var indexingPolicy = new IndexingPolicy
     {
         new IncludedPath { Path = "/*" }  // Index everything by default
     },
-    
+
     // Composite indexes for multi-property ORDER BY
     CompositeIndexes =
     {
@@ -3838,7 +3838,7 @@ var indexingPolicy = new IndexingPolicy
             new CompositePath { Path = "/price", Order = CompositePathSortOrder.Descending }
         }
     },
-    
+
     // Spatial indexes for geo queries
     SpatialIndexes =
     {
@@ -3908,7 +3908,7 @@ Create spatial indexes for properties that store geographic data when you need t
 
 // Query without spatial index - expensive full scan!
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE ST_DISTANCE(c.location, {'type':'Point','coordinates':[-122.4,37.7]}) < 5000";
 ```
 
@@ -3919,7 +3919,7 @@ var query = @"
 var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
-    
+
     // Include path with spatial index
     SpatialIndexes =
     {
@@ -3977,9 +3977,9 @@ var indexingPolicyMulti = new IndexingPolicy
 
 // Find stores within 5km of user
 var nearbyQuery = @"
-    SELECT c.name, c.address, 
+    SELECT c.name, c.address,
            ST_DISTANCE(c.location, @userLocation) AS distanceMeters
-    FROM c 
+    FROM c
     WHERE ST_DISTANCE(c.location, @userLocation) < 5000
     ORDER BY ST_DISTANCE(c.location, @userLocation)";
 
@@ -3996,12 +3996,12 @@ var stores = await container.GetItemQueryIterator<Store>(
 
 // Check if point is within polygon (delivery zone)
 var withinQuery = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE ST_WITHIN(@orderLocation, c.deliveryArea)";
 
 // Find intersecting regions
 var intersectQuery = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE ST_INTERSECTS(c.boundaries, @searchArea)";
 ```
 
@@ -4301,7 +4301,7 @@ await database.CreateContainerAsync(containerProperties, throughput: 10000);
 // Step 1: Calculate RU requirements
 
 // Point read (by id + partition key): ~1 RU for 1KB item
-// Point write: ~5 RU for 1KB item  
+// Point write: ~5 RU for 1KB item
 // Query: 2.5-10+ RU depending on complexity
 
 // Example calculation:
@@ -4337,10 +4337,10 @@ public async Task AdjustThroughputAsync(Container container)
 {
     // Get current throughput
     var current = await container.ReadThroughputAsync();
-    
+
     // Check metrics (would come from Azure Monitor in production)
     var avgUtilization = await GetAverageRUUtilization(container);
-    
+
     if (avgUtilization > 80)
     {
         // Scale up to reduce throttling risk
@@ -4551,7 +4551,7 @@ function resolveConflict(incomingItem, existingItem, isTombstone, conflictingIte
         // Delete wins
         return existingItem;
     }
-    
+
     // For inventory: lower quantity wins (conservative)
     if (existingItem.quantity < incomingItem.quantity) {
         return existingItem;
@@ -4574,13 +4574,13 @@ while (conflictsFeed.HasMoreResults)
         // Read conflicting versions
         var conflictContent = await container.Conflicts.ReadCurrentAsync<Order>(
             conflict, new PartitionKey(conflict.PartitionKey));
-        
+
         // Apply custom resolution logic
         var resolvedOrder = ResolveOrderConflict(conflictContent.Resource);
-        
+
         // Write resolved version
         await container.UpsertItemAsync(resolvedOrder);
-        
+
         // Delete conflict record
         await container.Conflicts.DeleteAsync(conflict, new PartitionKey(conflict.PartitionKey));
     }
@@ -4744,20 +4744,20 @@ Enable automatic failover for high availability. Without it, regional outages re
     "name": "my-cosmos-account",
     "properties": {
         "enableAutomaticFailover": true,  // Enable automatic failover!
-        
+
         // Define failover priority order
         "locations": [
-            { 
-                "locationName": "West US 2", 
+            {
+                "locationName": "West US 2",
                 "failoverPriority": 0,  // Primary
                 "isZoneRedundant": true  // Zone redundancy for HA
             },
-            { 
-                "locationName": "East US 2", 
+            {
+                "locationName": "East US 2",
                 "failoverPriority": 1   // First failover target
             },
-            { 
-                "locationName": "West Europe", 
+            {
+                "locationName": "West Europe",
                 "failoverPriority": 2   // Second failover target
             }
         ]
@@ -4770,10 +4770,10 @@ Enable automatic failover for high availability. Without it, regional outages re
 var client = new CosmosClient(connectionString, new CosmosClientOptions
 {
     ApplicationName = "MyApp",
-    
+
     // SDK will automatically discover new endpoints after failover
     EnableTcpConnectionEndpointRediscovery = true,
-    
+
     // Preferred regions in priority order
     ApplicationPreferredRegions = new List<string>
     {
@@ -4781,7 +4781,7 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
         Regions.EastUS2,     // Failover 1
         Regions.WestEurope   // Failover 2
     },
-    
+
     // Connection will retry and discover new primary
     MaxRetryAttemptsOnRateLimitedRequests = 9,
     MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30)
@@ -4796,9 +4796,9 @@ await container.CreateItemAsync(order, new PartitionKey(order.CustomerId));
 // Monitor failover status
 var accountProperties = await client.ReadAccountAsync();
 
-Console.WriteLine($"Write regions: {string.Join(", ", 
+Console.WriteLine($"Write regions: {string.Join(", ",
     accountProperties.WritableRegions.Select(r => r.Name))}");
-Console.WriteLine($"Read regions: {string.Join(", ", 
+Console.WriteLine($"Read regions: {string.Join(", ",
     accountProperties.ReadableRegions.Select(r => r.Name))}");
 
 // Set up Azure Monitor alerts for:
@@ -4915,7 +4915,7 @@ var containerWithCustomLWW = new ContainerProperties
 // Verify multi-region write is working
 var accountProperties = await client.ReadAccountAsync();
 Console.WriteLine($"Multi-region writes: {accountProperties.EnableMultipleWriteLocations}");
-Console.WriteLine($"Write regions: {string.Join(", ", 
+Console.WriteLine($"Write regions: {string.Join(", ",
     accountProperties.WritableRegions.Select(r => r.Name))}");
 ```
 
@@ -4965,24 +4965,24 @@ Add read regions in geographic locations close to your users. Reads can be serve
     "properties": {
         "locations": [
             // Primary write region
-            { 
-                "locationName": "West US 2", 
-                "failoverPriority": 0 
+            {
+                "locationName": "West US 2",
+                "failoverPriority": 0
             },
             // Read replica for European users
-            { 
-                "locationName": "West Europe", 
-                "failoverPriority": 1 
+            {
+                "locationName": "West Europe",
+                "failoverPriority": 1
             },
             // Read replica for Asian users
-            { 
-                "locationName": "Southeast Asia", 
-                "failoverPriority": 2 
+            {
+                "locationName": "Southeast Asia",
+                "failoverPriority": 2
             },
             // Read replica for Australian users
-            { 
-                "locationName": "Australia East", 
-                "failoverPriority": 3 
+            {
+                "locationName": "Australia East",
+                "failoverPriority": 3
             }
         ]
     }
@@ -5018,9 +5018,9 @@ var asiaClient = new CosmosClient(connectionString, new CosmosClientOptions
 // Dynamic region selection based on deployment
 public static CosmosClient CreateRegionalClient(string connectionString)
 {
-    var deploymentRegion = Environment.GetEnvironmentVariable("AZURE_REGION") 
+    var deploymentRegion = Environment.GetEnvironmentVariable("AZURE_REGION")
         ?? "westus2";
-    
+
     var preferredRegions = deploymentRegion.ToLower() switch
     {
         "westeurope" or "northeurope" => new List<string>
@@ -5040,7 +5040,7 @@ public static CosmosClient CreateRegionalClient(string connectionString)
             Regions.WestUS2, Regions.EastUS2
         }
     };
-    
+
     return new CosmosClient(connectionString, new CosmosClientOptions
     {
         ApplicationPreferredRegions = preferredRegions
@@ -5260,7 +5260,7 @@ Enable Azure Monitor integration for comprehensive visibility into Cosmos DB per
 public static class CosmosDbTelemetry
 {
     public static void ConfigureWithAppInsights(
-        CosmosClientOptions options, 
+        CosmosClientOptions options,
         TelemetryClient telemetry)
     {
         // Track all operations as dependencies
@@ -5268,7 +5268,7 @@ public static class CosmosDbTelemetry
         {
             DisableDistributedTracing = false  // Enable distributed tracing
         };
-        
+
         // Custom handler for detailed telemetry
         options.CustomHandlers.Add(new AppInsightsHandler(telemetry));
     }
@@ -5277,24 +5277,24 @@ public static class CosmosDbTelemetry
 public class AppInsightsHandler : RequestHandler
 {
     private readonly TelemetryClient _telemetry;
-    
+
     public override async Task<ResponseMessage> SendAsync(
-        RequestMessage request, 
+        RequestMessage request,
         CancellationToken cancellationToken)
     {
         using var operation = _telemetry.StartOperation<DependencyTelemetry>(
-            "CosmosDB", 
+            "CosmosDB",
             request.RequestUri.ToString());
-        
+
         operation.Telemetry.Type = "Azure DocumentDB";
         operation.Telemetry.Target = request.RequestUri.Host;
-        
+
         var response = await base.SendAsync(request, cancellationToken);
-        
+
         operation.Telemetry.Success = response.IsSuccessStatusCode;
         operation.Telemetry.ResultCode = ((int)response.StatusCode).ToString();
         operation.Telemetry.Properties["RU"] = response.Headers.RequestCharge.ToString();
-        
+
         return response;
     }
 }
@@ -5306,7 +5306,7 @@ public class AppInsightsHandler : RequestHandler
 // RU consumption by operation
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
-| summarize TotalRU = sum(requestCharge_s), 
+| summarize TotalRU = sum(requestCharge_s),
             AvgRU = avg(requestCharge_s),
             Count = count()
     by OperationName
@@ -5316,7 +5316,7 @@ AzureDiagnostics
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
 | where duration_s > 100  // > 100ms
-| project TimeGenerated, OperationName, duration_s, 
+| project TimeGenerated, OperationName, duration_s,
           requestCharge_s, partitionKey_s, querytext_s
 
 // Storage growth trend
@@ -5391,17 +5391,17 @@ public class DiagnosticLoggingRepository
 {
     private readonly Container _container;
     private readonly ILogger _logger;
-    
+
     public async Task<T> ExecuteWithDiagnostics<T>(
         string operationName,
         Func<Task<Response<T>>> operation)
     {
         var correlationId = Activity.Current?.Id ?? Guid.NewGuid().ToString();
-        
+
         try
         {
             var response = await operation();
-            
+
             // Always log basic info
             _logger.LogDebug(
                 "[{CorrelationId}] {Operation}: {RU} RU, {LatencyMs}ms, Status: {Status}",
@@ -5410,7 +5410,7 @@ public class DiagnosticLoggingRepository
                 response.RequestCharge,
                 response.Diagnostics.GetClientElapsedTime().TotalMilliseconds,
                 "Success");
-            
+
             // Log full diagnostics for slow operations
             if (response.Diagnostics.GetClientElapsedTime() > TimeSpan.FromMilliseconds(100))
             {
@@ -5420,7 +5420,7 @@ public class DiagnosticLoggingRepository
                     operationName,
                     response.Diagnostics.ToString());
             }
-            
+
             return response.Resource;
         }
         catch (CosmosException ex)
@@ -5436,7 +5436,7 @@ public class DiagnosticLoggingRepository
                 ex.RetryAfter,
                 ex.ActivityId,
                 ex.Diagnostics?.ToString());
-            
+
             throw;
         }
     }
@@ -5452,20 +5452,20 @@ public async Task<List<T>> ExecuteQueryWithDiagnostics<T>(
 {
     options ??= new QueryRequestOptions();
     options.PopulateIndexMetrics = true;  // Get index usage info
-    
+
     var results = new List<T>();
     var totalRU = 0.0;
     var pageCount = 0;
-    
+
     var iterator = _container.GetItemQueryIterator<T>(query, requestOptions: options);
-    
+
     while (iterator.HasMoreResults)
     {
         var response = await iterator.ReadNextAsync();
         results.AddRange(response);
         totalRU += response.RequestCharge;
         pageCount++;
-        
+
         // Log index metrics (helps identify missing indexes)
         if (!string.IsNullOrEmpty(response.IndexMetrics))
         {
@@ -5474,11 +5474,11 @@ public async Task<List<T>> ExecuteQueryWithDiagnostics<T>(
                 queryName, pageCount, response.IndexMetrics);
         }
     }
-    
+
     _logger.LogInformation(
         "Query '{QueryName}': {Count} results, {TotalRU} RU, {Pages} pages",
         queryName, results.Count, totalRU, pageCount);
-    
+
     return results;
 }
 ```
@@ -5512,11 +5512,11 @@ public async Task<Order> GetOrder(string orderId, string customerId)
     var sw = Stopwatch.StartNew();
     var result = await _container.ReadItemAsync<Order>(orderId, pk);
     sw.Stop();
-    
+
     // Only tracking average is misleading
     _metrics.TrackAverage("CosmosDB.Latency", sw.ElapsedMilliseconds);
     // Average: 5ms (hides that some requests take 500ms)
-    
+
     return result.Resource;
 }
 ```
@@ -5529,14 +5529,14 @@ public async Task<Order> GetOrder(string orderId, string customerId)
     var sw = Stopwatch.StartNew();
     var response = await _container.ReadItemAsync<Order>(orderId, new PartitionKey(customerId));
     sw.Stop();
-    
+
     var clientLatency = sw.ElapsedMilliseconds;
     var serverLatency = response.Diagnostics.GetClientElapsedTime().TotalMilliseconds;
-    
+
     // Track as histogram (enables percentile calculations)
     _metrics.TrackHistogram("CosmosDB.Latency.Client", clientLatency);
     _metrics.TrackHistogram("CosmosDB.Latency.Server", serverLatency);
-    
+
     // Alert on slow requests
     if (clientLatency > 100)  // 100ms threshold
     {
@@ -5545,7 +5545,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
             clientLatency,
             response.Diagnostics.ToString());
     }
-    
+
     return response.Resource;
 }
 ```
@@ -5557,44 +5557,44 @@ public class LatencyTracker
     private readonly TelemetryClient _telemetry;
     private readonly ConcurrentBag<double> _recentLatencies = new();
     private readonly Timer _reportTimer;
-    
+
     public LatencyTracker(TelemetryClient telemetry)
     {
         _telemetry = telemetry;
-        _reportTimer = new Timer(ReportPercentiles, null, 
+        _reportTimer = new Timer(ReportPercentiles, null,
             TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
     }
-    
+
     public void RecordLatency(double latencyMs)
     {
         _recentLatencies.Add(latencyMs);
     }
-    
+
     private void ReportPercentiles(object state)
     {
         var latencies = _recentLatencies.ToArray();
         _recentLatencies.Clear();
-        
+
         if (latencies.Length == 0) return;
-        
+
         Array.Sort(latencies);
-        
+
         var p50 = GetPercentile(latencies, 50);
         var p90 = GetPercentile(latencies, 90);
         var p99 = GetPercentile(latencies, 99);
-        
+
         _telemetry.TrackMetric("CosmosDB.Latency.P50", p50);
         _telemetry.TrackMetric("CosmosDB.Latency.P90", p90);
         _telemetry.TrackMetric("CosmosDB.Latency.P99", p99);
-        
+
         // Alert if P99 exceeds threshold
         if (p99 > 100)
         {
-            _telemetry.TrackEvent("HighP99Latency", 
+            _telemetry.TrackEvent("HighP99Latency",
                 new Dictionary<string, string> { { "P99", p99.ToString() } });
         }
     }
-    
+
     private static double GetPercentile(double[] sorted, int percentile)
     {
         var index = (int)Math.Ceiling(percentile / 100.0 * sorted.Length) - 1;
@@ -5610,7 +5610,7 @@ public class LatencyTracker
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
 | where TimeGenerated > ago(1h)
-| summarize 
+| summarize
     P50 = percentile(duration_s, 50),
     P90 = percentile(duration_s, 90),
     P99 = percentile(duration_s, 99),
@@ -5660,22 +5660,22 @@ public async Task<Order> GetOrder(string orderId, string customerId)
 public async Task<Order> GetOrder(string orderId, string customerId)
 {
     var response = await _container.ReadItemAsync<Order>(orderId, new PartitionKey(customerId));
-    
+
     // Log RU consumption
     _logger.LogDebug(
         "Read order {OrderId}: {RU} RU, {Latency}ms",
         orderId,
         response.RequestCharge,
         response.Diagnostics.GetClientElapsedTime().TotalMilliseconds);
-    
+
     // Track in metrics/telemetry
-    _telemetry.TrackMetric("CosmosDB.ReadItem.RU", response.RequestCharge, 
-        new Dictionary<string, string> 
-        { 
+    _telemetry.TrackMetric("CosmosDB.ReadItem.RU", response.RequestCharge,
+        new Dictionary<string, string>
+        {
             { "Operation", "ReadItem" },
             { "Container", "orders" }
         });
-    
+
     return response.Resource;
 }
 ```
@@ -5686,24 +5686,24 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
 {
     var query = new QueryDefinition("SELECT * FROM c WHERE c.status = @status")
         .WithParameter("@status", "active");
-    
+
     var totalRU = 0.0;
     var results = new List<Order>();
-    
+
     var iterator = _container.GetItemQueryIterator<Order>(
         query,
-        requestOptions: new QueryRequestOptions 
-        { 
+        requestOptions: new QueryRequestOptions
+        {
             PartitionKey = new PartitionKey(customerId),
             PopulateIndexMetrics = true  // Also get index metrics
         });
-    
+
     while (iterator.HasMoreResults)
     {
         var response = await iterator.ReadNextAsync();
         results.AddRange(response);
         totalRU += response.RequestCharge;
-        
+
         // Log per-page RU
         _logger.LogDebug(
             "Query page: {Count} items, {RU} RU, Index: {IndexMetrics}",
@@ -5711,13 +5711,13 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
             response.RequestCharge,
             response.IndexMetrics);
     }
-    
+
     // Log total query cost
     _logger.LogInformation(
         "GetCustomerOrders: {Total} items, {TotalRU} total RU",
         results.Count,
         totalRU);
-    
+
     // Alert on expensive queries
     if (totalRU > 100)
     {
@@ -5725,7 +5725,7 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
             "Expensive query detected: {TotalRU} RU for {Count} items",
             totalRU, results.Count);
     }
-    
+
     return results;
 }
 ```
@@ -5735,15 +5735,15 @@ public async Task<List<Order>> GetCustomerOrders(string customerId)
 public class CosmosDbMetricsHandler : RequestHandler
 {
     private readonly IMetricTracker _metrics;
-    
+
     public override async Task<ResponseMessage> SendAsync(
-        RequestMessage request, 
+        RequestMessage request,
         CancellationToken cancellationToken)
     {
         var sw = Stopwatch.StartNew();
         var response = await base.SendAsync(request, cancellationToken);
         sw.Stop();
-        
+
         _metrics.TrackDependency(
             "CosmosDB",
             request.RequestUri.ToString(),
@@ -5754,7 +5754,7 @@ public class CosmosDbMetricsHandler : RequestHandler
                 { "RU", response.Headers.RequestCharge.ToString() },
                 { "StatusCode", response.StatusCode.ToString() }
             });
-        
+
         return response;
     }
 }
@@ -5822,7 +5822,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
             "Throttled after max retries! RetryAfter: {RetryAfter}s, Diagnostics: {Diagnostics}",
             ex.RetryAfter?.TotalSeconds,
             ex.Diagnostics?.ToString());
-        
+
         _metrics.IncrementCounter("CosmosDB.ThrottledRequests");
         throw;
     }
@@ -5833,23 +5833,23 @@ public class ThrottlingTracker : RequestHandler
 {
     private readonly ILogger _logger;
     private readonly IMetricTracker _metrics;
-    
+
     public override async Task<ResponseMessage> SendAsync(
-        RequestMessage request, 
+        RequestMessage request,
         CancellationToken cancellationToken)
     {
         var response = await base.SendAsync(request, cancellationToken);
-        
+
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
         {
             _logger.LogWarning(
                 "429 Throttled: {Uri}, RetryAfter: {RetryAfter}",
                 request.RequestUri,
                 response.Headers.RetryAfter);
-            
+
             _metrics.IncrementCounter("CosmosDB.429.Total");
         }
-        
+
         return response;
     }
 }
@@ -5903,7 +5903,7 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
 | where statusCode_s == "429"
-| summarize ThrottledCount = count() by 
+| summarize ThrottledCount = count() by
     bin(TimeGenerated, 5m),
     partitionKeyRangeId_s,
     OperationName
@@ -5920,7 +5920,7 @@ AzureDiagnostics
 Response to throttling:
 1. **Immediate**: SDK retries automatically
 2. **Short-term**: Scale up throughput (manual or autoscale)
-3. **Long-term**: 
+3. **Long-term**:
    - Optimize queries to use less RU
    - Review partition key for hot partitions
    - Consider autoscale for variable workloads
@@ -5966,7 +5966,7 @@ Container 1: "orders" (partitioned by /customerId)
 ├── Efficient for: customer order history, point reads
 └── Pattern: Single-partition queries
 
-Container 2: "orders-by-status" (partitioned by /status)  
+Container 2: "orders-by-status" (partitioned by /status)
 ├── Efficient for: admin status queries
 ├── Pattern: Single-partition queries within status
 └── Populated by: Change Feed processor
@@ -5988,7 +5988,7 @@ ChangeFeedProcessor processor = ordersContainer
     .Build();
 
 async Task HandleChangesAsync(
-    IReadOnlyCollection<Order> changes, 
+    IReadOnlyCollection<Order> changes,
     CancellationToken cancellationToken)
 {
     foreach (Order order in changes)
@@ -6002,7 +6002,7 @@ async Task HandleChangesAsync(
             CreatedAt = order.CreatedAt,
             Total = order.Total
         };
-        
+
         await ordersByStatusContainer.UpsertItemAsync(
             statusView,
             new PartitionKey(order.Status.ToString()),
@@ -6020,33 +6020,33 @@ await processor.StartAsync();
 // Change Feed processor with Spring Boot
 @Component
 public class OrderStatusViewProcessor {
-    
+
     @Autowired
     private CosmosAsyncContainer ordersByStatusContainer;
-    
-    public void startProcessor(CosmosAsyncContainer ordersContainer, 
+
+    public void startProcessor(CosmosAsyncContainer ordersContainer,
                                CosmosAsyncContainer leaseContainer) {
-        
+
         ChangeFeedProcessor processor = new ChangeFeedProcessorBuilder<Order>()
             .hostName("processor-1")
             .feedContainer(ordersContainer)
             .leaseContainer(leaseContainer)
             .handleChanges(this::handleChanges)
             .buildChangeFeedProcessor();
-            
+
         processor.start().block();
     }
-    
+
     private void handleChanges(List<Order> changes, ChangeFeedProcessorContext context) {
         for (Order order : changes) {
             OrderStatusView view = new OrderStatusView(
                 order.getId(),
-                order.getCustomerId(), 
+                order.getCustomerId(),
                 order.getStatus(),
                 order.getCreatedAt(),
                 order.getTotal()
             );
-            
+
             ordersByStatusContainer.upsertItem(
                 view,
                 new PartitionKey(order.getStatus().getValue()),
@@ -6066,11 +6066,11 @@ import asyncio
 
 async def process_change_feed():
     """Process changes and update materialized view"""
-    
+
     async with AsyncCosmosClient(endpoint, credential=key) as client:
         orders_container = client.get_database_client(db).get_container_client("orders")
         status_container = client.get_database_client(db).get_container_client("orders-by-status")
-        
+
         # Read change feed
         async for changes in orders_container.query_items_change_feed():
             for order in changes:
@@ -6082,7 +6082,7 @@ async def process_change_feed():
                     "createdAt": order["createdAt"],
                     "total": order["total"]
                 }
-                
+
                 await status_container.upsert_item(
                     body=status_view,
                     partition_key=order["status"]

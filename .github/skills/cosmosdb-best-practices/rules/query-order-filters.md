@@ -15,7 +15,7 @@ Place most selective filters first in WHERE clauses. The query engine processes 
 // Status has low selectivity (few unique values)
 // Filters 1M items to 300K, then to 100
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.status = 'active'        -- 30% of items match
     AND c.type = 'order'             -- 10% of items match
     AND c.customerId = @customerId"; -- 0.01% match (highly selective)
@@ -29,7 +29,7 @@ var query = @"
 ```csharp
 // CustomerId is highly selective (unique per customer)
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.customerId = @customerId  -- 0.01% match (filter first!)
     AND c.type = 'order'              -- Then narrow by type
     AND c.status = 'active'";         -- Finally by status
@@ -49,7 +49,7 @@ var query = @"
 
 // Example: Combining timestamp with status
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.customerId = @customerId
     AND c.orderDate >= @startDate
     AND c.orderDate < @endDate
@@ -61,7 +61,7 @@ var query = @"
 ```csharp
 // Use BETWEEN with high selectivity values
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE c.orderId >= @startId AND c.orderId <= @endId  -- Very selective range
     AND c.status = 'active'";
 

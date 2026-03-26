@@ -17,11 +17,11 @@ public async Task<User> GetUser(string userId)
 {
     // NEVER DO THIS - vulnerable to injection
     var query = $"SELECT * FROM c WHERE c.userId = '{userId}'";
-    
+
     // Attacker input: "' OR '1'='1"
     // Results in: SELECT * FROM c WHERE c.userId = '' OR '1'='1'
     // Returns ALL users!
-    
+
     var iterator = container.GetItemQueryIterator<User>(query);
     return (await iterator.ReadNextAsync()).FirstOrDefault();
 }
@@ -40,10 +40,10 @@ public async Task<User> GetUser(string userId)
 {
     var query = new QueryDefinition("SELECT * FROM c WHERE c.userId = @userId")
         .WithParameter("@userId", userId);
-    
+
     // Injection attempt becomes literal string comparison
     // Attacker input "' OR '1'='1" just searches for that literal value
-    
+
     var iterator = container.GetItemQueryIterator<User>(query);
     return (await iterator.ReadNextAsync()).FirstOrDefault();
 }
@@ -59,8 +59,8 @@ var query2 = new QueryDefinition("SELECT * FROM c WHERE c.userId = @userId")
 ```csharp
 // Multiple parameters
 var query = new QueryDefinition(@"
-    SELECT * FROM c 
-    WHERE c.customerId = @customerId 
+    SELECT * FROM c
+    WHERE c.customerId = @customerId
     AND c.status = @status
     AND c.orderDate >= @startDate")
     .WithParameter("@customerId", customerId)

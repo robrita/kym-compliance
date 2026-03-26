@@ -31,19 +31,47 @@ _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 SYSTEM_PROMPT = (
     "You are a document verification expert. Your task is to cross-validate "
     "fields extracted from multiple documents belonging to the same partner.\n\n"
+    "CRITICAL ASSUMPTION: All documents belong to the SAME partner or merchant. "
+    "Every field that describes the same attribute of that partner (name, "
+    "address, tax ID, registration number, date, amount, etc.) MUST be "
+    "compared across documents. If they differ, that is an inconsistency — "
+    "do NOT dismiss differences by speculating they 'refer to different "
+    "entities'.\n\n"
     "Instructions:\n"
-    "- Semantically group related fields across documents (names, addresses, "
-    "tax IDs, dates, amounts, etc.).\n"
-    "- Only compare fields that belong to the SAME entity type and functional "
-    "role. A business/entity name (BusinessName, TradeName, TaxpayerName from "
-    "a registration certificate) is categorically different from a personal "
-    "name (FullName, AccountHolderName) — NEVER compare them against each other.\n"
-    "- Only compare personal names that serve the SAME functional role. An "
-    "account holder name identifies the partner's bank account owner. "
-    "Government officials (RevenueDistrictOfficer, AssistantRevenueDistrictOfficer), "
-    "form signatories (SignatoryName on a DTI or BIR certificate), and notarizing "
-    "officers are institutional/administrative roles — do NOT compare them with "
-    "the partner's identity fields (FullName, AccountHolderName) or with each other.\n"
+    "- Identify ALL semantically related fields across documents and group "
+    "them into categories. Common categories include (but are not limited to): "
+    "business/entity names, personal identity names, business/registered "
+    "addresses, personal/residential addresses, tax IDs (TIN), registration "
+    "numbers, dates of registration, contact information (phone, email), "
+    "line of business / industry, and any other field that appears in two or "
+    "more documents with comparable meaning. Do NOT limit your analysis to "
+    "only names and addresses — compare EVERY field that has a counterpart "
+    "in another document.\n\n"
+    "SPECIAL RULES for names and addresses (these require sub-grouping):\n"
+    "- NAMES — create separate findings for each of these sub-groups:\n"
+    "  (a) Business / Entity Name: BusinessName, TradeName, TaxpayerName, "
+    "RegisteredName, etc. All refer to the same partner's business.\n"
+    "  (b) Partner Personal Identity: FullName, AccountHolderName, "
+    "RegistrantName. All refer to the partner as an individual.\n"
+    "  NEVER compare a business name against a personal name.\n"
+    "  Government officials (RevenueDistrictOfficer, "
+    "AssistantRevenueDistrictOfficer), form signatories (SignatoryName), "
+    "and notarizing officers are administrative roles — EXCLUDE them from "
+    "both identity sub-groups entirely.\n"
+    "- ADDRESSES — create separate findings for each of these sub-groups:\n"
+    "  (a) Business / Registered Address: BusinessAddress, RegisteredAddress, "
+    "TaxpayerAddress, OfficeAddress, etc. All refer to the same partner's "
+    "business location(s) and MUST be compared against each other.\n"
+    "  (b) Personal / Residential Address: Address (from a valid ID or "
+    "personal document), ResidentialAddress, HomeAddress, etc.\n"
+    "  NEVER group a personal/residential address with a business/registered "
+    "address in the same finding. They are different sub-groups. If only one "
+    "document contributes a sub-group, still emit the finding as 'consistent' "
+    "with a note that only one source is available.\n\n"
+    "GENERAL RULES:\n"
+    "- For ALL other field types (tax IDs, registration numbers, dates, "
+    "contact info, line of business, amounts, etc.), group comparable fields "
+    "into their own category and produce a finding.\n"
     "- Documents may list multiple individuals (owner, signatory, authorized "
     "representative, etc.) — only flag an inconsistency when the SAME role "
     "appears in two or more documents with conflicting values.\n"
@@ -60,7 +88,8 @@ SYSTEM_PROMPT = (
 # Few-shot examples to anchor correct entity-type / role separation
 # ---------------------------------------------------------------------------
 
-_FEW_SHOT_USER = (
+# Example 1 — positive: names differ across docs → inconsistent
+_FEW_SHOT_1_USER = (
     "Document 1:\n"
     "  File: DTI.pdf\n"
     "  Fields:\n"
@@ -82,7 +111,7 @@ _FEW_SHOT_USER = (
     "    - FullName: LOLITA PALAD PURIO"
 )
 
-_FEW_SHOT_ASSISTANT = json.dumps(
+_FEW_SHOT_1_ASSISTANT = json.dumps(
     {
         "overall_verdict": "inconsistent",
         "findings": [
@@ -90,10 +119,11 @@ _FEW_SHOT_ASSISTANT = json.dumps(
                 "category": "Business / Entity Name",
                 "verdict": "inconsistent",
                 "explanation": (
-                    "The DTI registration lists the business as GREENBITE DELIGHTS "
-                    "while the BIR certificate lists the taxpayer as HANNAN "
-                    "INTERNATIONAL MANPOWER CORPORATION. These are both entity-level "
-                    "names and they differ."
+                    "All documents belong to the same partner. The DTI registration "
+                    "lists the business as GREENBITE DELIGHTS while the BIR "
+                    "certificate lists the taxpayer as HANNAN INTERNATIONAL MANPOWER "
+                    "CORPORATION. These are both entity-level names for the same "
+                    "partner and they differ."
                 ),
                 "references": [
                     {
@@ -114,7 +144,7 @@ _FEW_SHOT_ASSISTANT = json.dumps(
                 "explanation": (
                     "The bank account holder is ISAAC JOHN ELLIS while the "
                     "personal ID shows LOLITA PALAD PURIO. Both represent the "
-                    "partner's personal identity but they do not match."
+                    "same partner's personal identity but they do not match."
                 ),
                 "references": [
                     {
@@ -139,20 +169,156 @@ _FEW_SHOT_ASSISTANT = json.dumps(
             "Two inconsistencies were found. First, the business-level entity "
             "name on the DTI certificate (GREENBITE DELIGHTS) does not match "
             "the taxpayer name on the BIR form (HANNAN INTERNATIONAL MANPOWER "
-            "CORPORATION). Second, the bank account holder (ISAAC JOHN ELLIS) "
-            "does not match the name on the personal ID (LOLITA PALAD PURIO). "
-            "Note: SignatoryName (MA. THERESA L. PELAYO) and "
+            "CORPORATION). All documents belong to the same partner, so these "
+            "entity names must agree. Second, the bank account holder (ISAAC "
+            "JOHN ELLIS) does not match the name on the personal ID (LOLITA "
+            "PALAD PURIO). Note: SignatoryName (MA. THERESA L. PELAYO) and "
             "RevenueDistrictOfficer (FREDERICOSO. PILARGA) are administrative "
             "roles and were correctly excluded from identity comparisons. "
-            "Likewise, the business name was not compared against any personal "
-            "name fields."
+            "The business name was not compared against any personal name "
+            "fields."
+        ),
+    }
+)
+
+# Example 2 — negative: (addresses + business names) correct sub-grouping
+# Mirrors real failure where LLM wrongly lumped all addresses into one
+# finding and marked different business names as "consistent".
+_FEW_SHOT_2_USER = (
+    "Document 1:\n"
+    "  File: valid_id10.png\n"
+    "  Fields:\n"
+    "    - FullName: MARIA SANTOS\n"
+    "    - Address: INMACULADA VILL ISABANG LUCENA CITY QUEZON PROVINCE PHL 4301\n\n"
+    "Document 2:\n"
+    "  File: DTI.pdf\n"
+    "  Fields:\n"
+    "    - BusinessName: GREENBITE DELIGHTS\n"
+    "    - RegistrantName: MARIA SANTOS\n"
+    "    - BusinessAddress: BRGY. PACIANO RIZAL, CALAMBA CITY, LAGUNA\n\n"
+    "Document 3:\n"
+    "  File: bir2303-true-29.png\n"
+    "  Fields:\n"
+    "    - TaxpayerName: ACTIVASIA INC.\n"
+    "    - RegisteredAddress: 291 SAINT JOSEPH STREET ORANBO DRIVE ORANBO "
+    "1603 CITY OF PASIG NCR, SECOND DISTRICT PHILIPPINES"
+)
+
+_FEW_SHOT_2_ASSISTANT = json.dumps(
+    {
+        "overall_verdict": "inconsistent",
+        "findings": [
+            {
+                "category": "Business / Entity Name",
+                "verdict": "inconsistent",
+                "explanation": (
+                    "All documents belong to the same partner. The DTI lists "
+                    "the business as GREENBITE DELIGHTS while the BIR 2303 "
+                    "lists the taxpayer as ACTIVASIA INC. Both are entity-level "
+                    "names for the same partner and they do not match."
+                ),
+                "references": [
+                    {
+                        "file_name": "DTI.pdf",
+                        "field_name": "BusinessName",
+                        "field_value": "GREENBITE DELIGHTS",
+                    },
+                    {
+                        "file_name": "bir2303-true-29.png",
+                        "field_name": "TaxpayerName",
+                        "field_value": "ACTIVASIA INC.",
+                    },
+                ],
+            },
+            {
+                "category": "Business / Registered Address",
+                "verdict": "inconsistent",
+                "explanation": (
+                    "The DTI business address is in CALAMBA CITY, LAGUNA while "
+                    "the BIR registered address is in CITY OF PASIG NCR. Both "
+                    "are official business addresses for the same partner and "
+                    "they differ."
+                ),
+                "references": [
+                    {
+                        "file_name": "DTI.pdf",
+                        "field_name": "BusinessAddress",
+                        "field_value": "BRGY. PACIANO RIZAL, CALAMBA CITY, LAGUNA",
+                    },
+                    {
+                        "file_name": "bir2303-true-29.png",
+                        "field_name": "RegisteredAddress",
+                        "field_value": (
+                            "291 SAINT JOSEPH STREET ORANBO DRIVE ORANBO "
+                            "1603 CITY OF PASIG NCR, SECOND DISTRICT PHILIPPINES"
+                        ),
+                    },
+                ],
+            },
+            {
+                "category": "Personal / Residential Address",
+                "verdict": "consistent",
+                "explanation": (
+                    "Only the valid ID provides a personal/residential address "
+                    "(INMACULADA VILL ISABANG LUCENA CITY QUEZON PROVINCE). "
+                    "No other document has a personal address to compare, so "
+                    "this is consistent by default. This address was NOT grouped "
+                    "with business addresses."
+                ),
+                "references": [
+                    {
+                        "file_name": "valid_id10.png",
+                        "field_name": "Address",
+                        "field_value": (
+                            "INMACULADA VILL ISABANG LUCENA CITY QUEZON PROVINCE PHL 4301"
+                        ),
+                    },
+                ],
+            },
+            {
+                "category": "Partner Personal Identity",
+                "verdict": "consistent",
+                "explanation": (
+                    "The valid ID shows MARIA SANTOS and the DTI RegistrantName "
+                    "is also MARIA SANTOS. These match."
+                ),
+                "references": [
+                    {
+                        "file_name": "valid_id10.png",
+                        "field_name": "FullName",
+                        "field_value": "MARIA SANTOS",
+                    },
+                    {
+                        "file_name": "DTI.pdf",
+                        "field_name": "RegistrantName",
+                        "field_value": "MARIA SANTOS",
+                    },
+                ],
+            },
+        ],
+        "summary": (
+            "The business name and business address are inconsistent between "
+            "DTI and BIR documents. Personal identity is consistent."
+        ),
+        "detailed_analysis": (
+            "Two inconsistencies were found. The DTI business name (GREENBITE "
+            "DELIGHTS) does not match the BIR taxpayer name (ACTIVASIA INC.); "
+            "both are entity-level names for the same partner. The DTI business "
+            "address (CALAMBA CITY, LAGUNA) does not match the BIR registered "
+            "address (CITY OF PASIG NCR); both are official business addresses. "
+            "The personal/residential address from the valid ID (LUCENA CITY, "
+            "QUEZON) was correctly kept in a separate sub-group and not compared "
+            "with business addresses. The partner's personal name (MARIA SANTOS) "
+            "is consistent across the valid ID and DTI RegistrantName."
         ),
     }
 )
 
 FEW_SHOT_MESSAGES: list[dict[str, str]] = [
-    {"role": "user", "content": _FEW_SHOT_USER},
-    {"role": "assistant", "content": _FEW_SHOT_ASSISTANT},
+    {"role": "user", "content": _FEW_SHOT_1_USER},
+    {"role": "assistant", "content": _FEW_SHOT_1_ASSISTANT},
+    {"role": "user", "content": _FEW_SHOT_2_USER},
+    {"role": "assistant", "content": _FEW_SHOT_2_ASSISTANT},
 ]
 
 RESPONSE_SCHEMA: dict[str, Any] = {

@@ -32,7 +32,7 @@ var options = new CosmosClientOptions
         new HttpClientHandler
         {
             // Accept self-signed certificate from emulator
-            ServerCertificateCustomValidationCallback = 
+            ServerCertificateCustomValidationCallback =
                 HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
         })
 };
@@ -93,7 +93,7 @@ When using the Azure Cosmos DB Emulator with the Java SDK, you must import the e
 ```java
 // Without certificate import, you'll see errors like:
 // javax.net.ssl.SSLHandshakeException: PKIX path building failed
-// sun.security.provider.certpath.SunCertPathBuilderException: 
+// sun.security.provider.certpath.SunCertPathBuilderException:
 //   unable to find valid certification path to requested target
 
 // Direct mode fails even after certificate import:

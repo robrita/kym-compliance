@@ -39,7 +39,7 @@ public class Telemetry
     public string DeviceId { get; set; }
     public DateTime Timestamp { get; set; }
     public double Value { get; set; }
-    
+
     // Synthetic key combining device + time bucket
     public string PartitionKey => $"{DeviceId}_{Timestamp:yyyy-MM}";
 }
@@ -67,7 +67,7 @@ public class UserDocument
     public string Id { get; set; }
     public string TenantId { get; set; }
     public string UserId { get; set; }
-    
+
     // Synthetic key for tenant + user isolation
     public string PartitionKey => $"{TenantId}:{UserId}";
 }
@@ -84,7 +84,7 @@ public class Order
     public string Id { get; set; }
     public string CustomerId { get; set; }
     public DateTime OrderDate { get; set; }
-    
+
     // Combine customer + year for bounded partition growth
     public string PartitionKey => $"{CustomerId}_{OrderDate:yyyy}";
 }

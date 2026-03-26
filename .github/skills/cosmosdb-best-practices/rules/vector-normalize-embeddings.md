@@ -63,13 +63,13 @@ def generate_mock_embedding(text: str, dimensions: int = 1536) -> list:
     # Use text hash as seed for deterministic results
     seed = hash(text) % (2**32)
     np.random.seed(seed)
-    
+
     # Generate random vector
     vector = np.random.randn(dimensions).astype(np.float32)
-    
+
     # Normalize to unit length (critical for cosine similarity)
     vector = vector / np.linalg.norm(vector)
-    
+
     return vector.tolist()
 
 # Verify normalization
@@ -99,7 +99,7 @@ public class EmbeddingHelper
         // Use text hash as seed for reproducibility
         var seed = Math.Abs(text.GetHashCode());
         var random = new Random(seed);
-        
+
         // Generate random vector
         var vector = new float[dimensions];
         for (int i = 0; i < dimensions; i++)
@@ -109,17 +109,17 @@ public class EmbeddingHelper
             double u2 = random.NextDouble();
             vector[i] = (float)(Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2));
         }
-        
+
         // Normalize to unit length (L2 norm = 1)
         var magnitude = Math.Sqrt(vector.Sum(x => x * x));
         for (int i = 0; i < dimensions; i++)
         {
             vector[i] /= (float)magnitude;
         }
-        
+
         return vector;
     }
-    
+
     public static double CalculateMagnitude(float[] vector)
     {
         return Math.Sqrt(vector.Sum(x => x * x));
@@ -148,7 +148,7 @@ function generateMockEmbedding(text, dimensions = 1536) {
         seed = ((seed << 5) - seed) + text.charCodeAt(i);
         seed = seed & seed; // Convert to 32-bit integer
     }
-    
+
     // Seeded random number generator
     const random = (function(seed) {
         let state = seed;
@@ -157,7 +157,7 @@ function generateMockEmbedding(text, dimensions = 1536) {
             return state / 0x7fffffff;
         };
     })(Math.abs(seed));
-    
+
     // Generate random vector with normal distribution (Box-Muller)
     const vector = [];
     for (let i = 0; i < dimensions; i++) {
@@ -166,7 +166,7 @@ function generateMockEmbedding(text, dimensions = 1536) {
         const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
         vector.push(z);
     }
-    
+
     // Normalize to unit length
     const magnitude = Math.sqrt(vector.reduce((sum, x) => sum + x * x, 0));
     return vector.map(x => x / magnitude);
@@ -193,27 +193,27 @@ public class EmbeddingHelper {
         // Use text hash as seed for reproducibility
         int seed = Math.abs(text.hashCode());
         Random random = new Random(seed);
-        
+
         // Generate random vector with normal distribution
         float[] vector = new float[dimensions];
         for (int i = 0; i < dimensions; i++) {
             vector[i] = (float) random.nextGaussian();
         }
-        
+
         // Normalize to unit length
         double magnitude = 0.0;
         for (float v : vector) {
             magnitude += v * v;
         }
         magnitude = Math.sqrt(magnitude);
-        
+
         for (int i = 0; i < dimensions; i++) {
             vector[i] /= magnitude;
         }
-        
+
         return vector;
     }
-    
+
     public static double calculateMagnitude(float[] vector) {
         double sum = 0.0;
         for (float v : vector) {

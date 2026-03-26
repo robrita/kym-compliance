@@ -14,9 +14,11 @@ import {
   fetchPartnerWorkflowConfig,
   fetchLatestTrackerTask,
   nominatePartners,
+  prepareUploadLink,
   resendTaskEmail,
   setPartnersPageLock,
   sendTrackerReview,
+  sendTrackerReviewDirect,
   sendTrackerNotice,
   submitPartnerTaskFeedback,
   submitTrackerCheckerFeedback,
@@ -30,8 +32,8 @@ import type {
   PartnerSearchParams,
   PartnerTaskFeedbackItem,
   PartnerWorkflowConfig,
-
   TrackerCheckerFeedbackRequest,
+  TrackerMakerDirectReviewRequest,
   TrackerMakerSendRequest,
   TrackerSendNoticeRequest,
 } from "../types/partner";
@@ -163,8 +165,13 @@ export function usePartnerTask(taskId: string | undefined, token?: string) {
 export function useSubmitPartnerTaskFeedback(taskId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ token, feedbackItems }: { token: string; feedbackItems: PartnerTaskFeedbackItem[] }) =>
-      submitPartnerTaskFeedback(taskId, token, feedbackItems),
+    mutationFn: ({
+      token,
+      feedbackItems,
+    }: {
+      token: string;
+      feedbackItems: PartnerTaskFeedbackItem[];
+    }) => submitPartnerTaskFeedback(taskId, token, feedbackItems),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["partnerTask", taskId] });
       queryClient.invalidateQueries({ queryKey: ["partners"] });
@@ -175,8 +182,15 @@ export function useSubmitPartnerTaskFeedback(taskId: string) {
 export function useComplianceReturn(taskId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ token, partnerIds, question }: { token: string; partnerIds: string[]; question: string }) =>
-      complianceReturnTask(taskId, token, partnerIds, question),
+    mutationFn: ({
+      token,
+      partnerIds,
+      question,
+    }: {
+      token: string;
+      partnerIds: string[];
+      question: string;
+    }) => complianceReturnTask(taskId, token, partnerIds, question),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["partnerTask", taskId] });
       queryClient.invalidateQueries({ queryKey: ["partners"] });
@@ -206,8 +220,6 @@ export function useResendTaskEmail(taskId: string) {
   });
 }
 
-
-
 export function useLatestTrackerTask(
   partnerId: string | undefined,
   yearCreated: string | undefined,
@@ -227,7 +239,22 @@ export function useSendTrackerReview() {
     mutationFn: (body: TrackerMakerSendRequest) => sendTrackerReview(body),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["partners"] });
-      queryClient.invalidateQueries({ queryKey: ["trackerTask", result.partnerId, result.yearCreated] });
+      queryClient.invalidateQueries({
+        queryKey: ["trackerTask", result.partnerId, result.yearCreated],
+      });
+    },
+  });
+}
+
+export function useSendTrackerReviewDirect() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TrackerMakerDirectReviewRequest) => sendTrackerReviewDirect(body),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["partners"] });
+      queryClient.invalidateQueries({
+        queryKey: ["trackerTask", result.partnerId, result.yearCreated],
+      });
     },
   });
 }
@@ -239,7 +266,9 @@ export function useSubmitTrackerCheckerFeedback() {
       submitTrackerCheckerFeedback(taskId, body),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["partners"] });
-      queryClient.invalidateQueries({ queryKey: ["trackerTask", result.partnerId, result.yearCreated] });
+      queryClient.invalidateQueries({
+        queryKey: ["trackerTask", result.partnerId, result.yearCreated],
+      });
     },
   });
 }
@@ -247,12 +276,26 @@ export function useSubmitTrackerCheckerFeedback() {
 export function useSendTrackerNotice() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ taskId, body }: { taskId: string; body: TrackerSendNoticeRequest }) =>
+    mutationFn: ({ taskId, body }: { taskId: string | null; body: TrackerSendNoticeRequest }) =>
       sendTrackerNotice(taskId, body),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["partners"] });
-      queryClient.invalidateQueries({ queryKey: ["trackerTask", result.partnerId, result.yearCreated] });
+      queryClient.invalidateQueries({
+        queryKey: ["trackerTask", result.partnerId, result.yearCreated],
+      });
     },
   });
 }
 
+export function usePrepareUploadLink(
+  partnerId: string | undefined,
+  yearCreated: string | undefined,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["prepareUploadLink", partnerId, yearCreated],
+    queryFn: () => prepareUploadLink(partnerId!, yearCreated!),
+    enabled: enabled && Boolean(partnerId && yearCreated),
+    staleTime: 5 * 60 * 1000,
+  });
+}

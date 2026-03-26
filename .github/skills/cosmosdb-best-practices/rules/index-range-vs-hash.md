@@ -45,7 +45,7 @@ var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
     Automatic = true,
-    
+
     // Just specify paths - Cosmos DB handles index types
     IncludedPaths =
     {
@@ -54,7 +54,7 @@ var indexingPolicy = new IndexingPolicy
         new IncludedPath { Path = "/createdAt/?" },   // ORDER BY
         new IncludedPath { Path = "/tags/*" }         // Array elements
     },
-    
+
     ExcludedPaths =
     {
         new ExcludedPath { Path = "/description/?" },  // Large text, not queried
@@ -73,7 +73,7 @@ var indexingPolicy = new IndexingPolicy
     {
         new IncludedPath { Path = "/*" }  // Index everything by default
     },
-    
+
     // Composite indexes for multi-property ORDER BY
     CompositeIndexes =
     {
@@ -83,7 +83,7 @@ var indexingPolicy = new IndexingPolicy
             new CompositePath { Path = "/price", Order = CompositePathSortOrder.Descending }
         }
     },
-    
+
     // Spatial indexes for geo queries
     SpatialIndexes =
     {

@@ -36,7 +36,7 @@ public class AuditLog
     public string Id { get; set; }
     public string SystemId { get; set; }
     public DateTime Timestamp { get; set; }
-    
+
     // Partition by system + month
     public string PartitionKey => $"{SystemId}_{Timestamp:yyyy-MM}";
 }
@@ -50,8 +50,8 @@ public class AuditLog
 var containerProperties = new ContainerProperties
 {
     Id = "audit-logs",
-    PartitionKeyPaths = new List<string> 
-    { 
+    PartitionKeyPaths = new List<string>
+    {
         "/systemId",
         "/yearMonth"  // Secondary level prevents 20GB limit
     }
@@ -71,17 +71,17 @@ public class AuditLog
 public async Task CheckPartitionSizes()
 {
     var partitionKeyRanges = container.GetFeedRanges();
-    
+
     foreach (var range in await partitionKeyRanges)
     {
         var iterator = container.GetItemQueryIterator<dynamic>(
             "SELECT * FROM c",
             requestOptions: new QueryRequestOptions { FeedRange = range });
-        
+
         // Check size via metrics or diagnostic headers
         var response = await iterator.ReadNextAsync();
         _logger.LogInformation(
-            "Partition {Range}: {Count} items, {RU} RU", 
+            "Partition {Range}: {Count} items, {RU} RU",
             range, response.Count, response.RequestCharge);
     }
 }

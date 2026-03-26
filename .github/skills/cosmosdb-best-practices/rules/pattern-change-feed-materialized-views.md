@@ -34,7 +34,7 @@ Container 1: "orders" (partitioned by /customerId)
 ├── Efficient for: customer order history, point reads
 └── Pattern: Single-partition queries
 
-Container 2: "orders-by-status" (partitioned by /status)  
+Container 2: "orders-by-status" (partitioned by /status)
 ├── Efficient for: admin status queries
 ├── Pattern: Single-partition queries within status
 └── Populated by: Change Feed processor
@@ -56,7 +56,7 @@ ChangeFeedProcessor processor = ordersContainer
     .Build();
 
 async Task HandleChangesAsync(
-    IReadOnlyCollection<Order> changes, 
+    IReadOnlyCollection<Order> changes,
     CancellationToken cancellationToken)
 {
     foreach (Order order in changes)
@@ -70,7 +70,7 @@ async Task HandleChangesAsync(
             CreatedAt = order.CreatedAt,
             Total = order.Total
         };
-        
+
         await ordersByStatusContainer.UpsertItemAsync(
             statusView,
             new PartitionKey(order.Status.ToString()),
@@ -88,33 +88,33 @@ await processor.StartAsync();
 // Change Feed processor with Spring Boot
 @Component
 public class OrderStatusViewProcessor {
-    
+
     @Autowired
     private CosmosAsyncContainer ordersByStatusContainer;
-    
-    public void startProcessor(CosmosAsyncContainer ordersContainer, 
+
+    public void startProcessor(CosmosAsyncContainer ordersContainer,
                                CosmosAsyncContainer leaseContainer) {
-        
+
         ChangeFeedProcessor processor = new ChangeFeedProcessorBuilder<Order>()
             .hostName("processor-1")
             .feedContainer(ordersContainer)
             .leaseContainer(leaseContainer)
             .handleChanges(this::handleChanges)
             .buildChangeFeedProcessor();
-            
+
         processor.start().block();
     }
-    
+
     private void handleChanges(List<Order> changes, ChangeFeedProcessorContext context) {
         for (Order order : changes) {
             OrderStatusView view = new OrderStatusView(
                 order.getId(),
-                order.getCustomerId(), 
+                order.getCustomerId(),
                 order.getStatus(),
                 order.getCreatedAt(),
                 order.getTotal()
             );
-            
+
             ordersByStatusContainer.upsertItem(
                 view,
                 new PartitionKey(order.getStatus().getValue()),
@@ -134,11 +134,11 @@ import asyncio
 
 async def process_change_feed():
     """Process changes and update materialized view"""
-    
+
     async with AsyncCosmosClient(endpoint, credential=key) as client:
         orders_container = client.get_database_client(db).get_container_client("orders")
         status_container = client.get_database_client(db).get_container_client("orders-by-status")
-        
+
         # Read change feed
         async for changes in orders_container.query_items_change_feed():
             for order in changes:
@@ -150,7 +150,7 @@ async def process_change_feed():
                     "createdAt": order["createdAt"],
                     "total": order["total"]
                 }
-                
+
                 await status_container.upsert_item(
                     body=status_view,
                     partition_key=order["status"]

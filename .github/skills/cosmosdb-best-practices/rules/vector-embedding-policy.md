@@ -50,29 +50,29 @@ List<Embedding> embeddings = new List<Embedding>()
 
 Collection<Embedding> collection = new Collection<Embedding>(embeddings);
 ContainerProperties properties = new ContainerProperties(
-    id: "documents", 
+    id: "documents",
     partitionKeyPath: "/category")
-{   
+{
     VectorEmbeddingPolicy = new(collection)
 };
 ```
 
 ```python
 # Python
-vector_embedding_policy = { 
-    "vectorEmbeddings": [ 
-        { 
-            "path": "/embedding", 
-            "dataType": "float32", 
-            "distanceFunction": "cosine", 
+vector_embedding_policy = {
+    "vectorEmbeddings": [
+        {
+            "path": "/embedding",
+            "dataType": "float32",
+            "distanceFunction": "cosine",
             "dimensions": 1536
         }
-    ]    
+    ]
 }
 
-container = db.create_container_if_not_exists( 
-    id="documents", 
-    partition_key=PartitionKey(path='/category'), 
+container = db.create_container_if_not_exists(
+    id="documents",
+    partition_key=PartitionKey(path='/category'),
     vector_embedding_policy=vector_embedding_policy
 )
 ```

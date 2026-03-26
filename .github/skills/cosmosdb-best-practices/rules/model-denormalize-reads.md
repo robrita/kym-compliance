@@ -41,11 +41,11 @@ public class Product
     public string Id { get; set; }
     public string Name { get; set; }
     public string CategoryId { get; set; }
-    
+
     // Denormalized category info for display
     public string CategoryName { get; set; }
     public string CategorySlug { get; set; }
-    
+
     public decimal Price { get; set; }
 }
 

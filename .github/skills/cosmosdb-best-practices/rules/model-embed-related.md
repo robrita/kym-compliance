@@ -29,13 +29,13 @@ public class Order
 {
     public string Id { get; set; }
     public string CustomerId { get; set; }
-    
+
     // Embedded customer summary (not full customer document)
     public CustomerSummary Customer { get; set; }
-    
+
     // Embedded order items
     public List<OrderItem> Items { get; set; }
-    
+
     public decimal Total { get; set; }
     public DateTime OrderDate { get; set; }
 }

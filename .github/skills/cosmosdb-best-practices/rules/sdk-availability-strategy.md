@@ -89,10 +89,10 @@ CosmosAsyncClient client = new CosmosClientBuilder()
 int threshold = 500;
 int thresholdStep = 100;
 
-CosmosEndToEndOperationLatencyPolicyConfig config = 
+CosmosEndToEndOperationLatencyPolicyConfig config =
     new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(3))
         .availabilityStrategy(new ThresholdBasedAvailabilityStrategy(
-            Duration.ofMillis(threshold), 
+            Duration.ofMillis(threshold),
             Duration.ofMillis(thresholdStep)))
         .build();
 

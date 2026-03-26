@@ -1,0 +1,74 @@
+repos:
+  # ── General file hygiene ──────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+        exclude: \.vscode/
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: no-commit-to-branch
+        args: ["--branch", "main"]
+
+  # ── Backend: lint + format (Ruff) ─────────────────────────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.2
+    hooks:
+      - id: ruff
+        args: [--fix, --config, pyproject.toml]
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  # ── Backend: type check (mypy strict) ─────────────────────────────────
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.19.1
+    hooks:
+      - id: mypy
+        args: [--config-file, pyproject.toml]
+        files: ^backend/src/
+        additional_dependencies:
+          - fastapi==0.129.2
+          - pydantic==2.12.5
+          - pydantic-settings==2.13.1
+          - azure-cosmos==4.14.6
+          - azure-identity==1.25.1
+          - azure-storage-blob==12.26.0
+          - azure-monitor-opentelemetry==1.8.6
+          - aiohttp==3.13.3
+          - openai==1.82.0
+          - email-validator==2.3.0
+          - uvicorn==0.41.0
+
+  # ── Backend: security scan (Bandit) ───────────────────────────────────
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.8.3
+    hooks:
+      - id: bandit
+        args: [-r, -c, pyproject.toml]
+        files: ^backend/src/
+
+  # ── Frontend: lint (ESLint) ───────────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint
+        entry: npx --prefix frontend eslint
+        language: system
+        files: ^frontend/src/.*\.(ts|tsx)$
+        types: [file]
+
+  # ── Frontend: format check (Prettier) ─────────────────────────────────
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: npx --prefix frontend prettier --check
+        language: system
+        files: ^frontend/src/.*\.(ts|tsx|css)$
+        types: [file]

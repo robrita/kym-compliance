@@ -58,7 +58,7 @@ public async Task<User> GetUserAsync(string id, string partitionKey)
     var response = await container.ReadItemStreamAsync(id, new PartitionKey(partitionKey));
     using var doc = await JsonDocument.ParseAsync(response.Content);
     var version = doc.RootElement.GetProperty("schemaVersion").GetInt32();
-    
+
     return version switch
     {
         1 => MigrateV1ToV2(JsonSerializer.Deserialize<UserV1>(doc)),

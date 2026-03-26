@@ -38,7 +38,7 @@ load_dotenv(override=True)  # ✅ .env values take precedence
 # Or use explicit defaults for emulator
 COSMOS_ENDPOINT = os.getenv("COSMOS_ENDPOINT", "https://localhost:8081")
 COSMOS_KEY = os.getenv(
-    "COSMOS_KEY", 
+    "COSMOS_KEY",
     "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw=="
 )
 ```
@@ -51,7 +51,7 @@ require('dotenv').config({ override: true });
 
 // Or with explicit defaults
 const endpoint = process.env.COSMOS_ENDPOINT || 'https://localhost:8081';
-const key = process.env.COSMOS_KEY || 
+const key = process.env.COSMOS_KEY ||
     'C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==';
 ```
 
@@ -78,20 +78,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Or use explicit emulator detection
 public static class CosmosConfig
 {
-    public static bool IsEmulator(string endpoint) => 
+    public static bool IsEmulator(string endpoint) =>
         endpoint.Contains("localhost") || endpoint.Contains("127.0.0.1");
-    
+
     public static CosmosClientOptions GetClientOptions(string endpoint)
     {
         var options = new CosmosClientOptions();
-        
+
         if (IsEmulator(endpoint))
         {
             options.ConnectionMode = ConnectionMode.Gateway;  // Required for emulator
             options.HttpClientFactory = () => new HttpClient(
                 new HttpClientHandler
                 {
-                    ServerCertificateCustomValidationCallback = 
+                    ServerCertificateCustomValidationCallback =
                         HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
                 });
         }
@@ -99,7 +99,7 @@ public static class CosmosConfig
         {
             options.ConnectionMode = ConnectionMode.Direct;  // Production
         }
-        
+
         return options;
     }
 }
@@ -158,7 +158,7 @@ azure:
    # PowerShell - temporarily clear for this session
    $env:COSMOS_ENDPOINT = $null
    $env:COSMOS_KEY = $null
-   
+
    # Or unset permanently
    [Environment]::SetEnvironmentVariable("COSMOS_ENDPOINT", $null, "User")
    ```

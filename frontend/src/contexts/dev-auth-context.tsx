@@ -1,25 +1,13 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  DevAuthContext,
+  STORAGE_KEY,
+  type DevAuthContextValue,
+  type DevPersona,
+} from "./use-dev-auth";
 
-const STORAGE_KEY = "dev-auth-persona";
-
-export type DevPersona =
-  | "admin"
-  | "compliance_officer"
-  | "account_manager"
-  | "maker"
-  | "checker"
-  | "supervisor"
-  | "scheduler";
-
-interface DevAuthContextValue {
-  persona: DevPersona | null;
-  isAuthenticated: boolean;
-  login: (role: DevPersona) => void;
-  logout: () => void;
-}
-
-const DevAuthContext = createContext<DevAuthContextValue | null>(null);
+export type { DevPersona } from "./use-dev-auth";
 
 export function DevAuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -54,21 +42,4 @@ export function DevAuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <DevAuthContext.Provider value={value}>{children}</DevAuthContext.Provider>;
-}
-
-const NOOP_VALUE: DevAuthContextValue = {
-  persona: null,
-  isAuthenticated: false,
-  login: () => {},
-  logout: () => {},
-};
-
-export function useDevAuth(): DevAuthContextValue {
-  const ctx = useContext(DevAuthContext);
-  return ctx ?? NOOP_VALUE;
-}
-
-/** Read the active persona directly from sessionStorage (works outside React). */
-export function getActivePersona(): DevPersona | null {
-  return sessionStorage.getItem(STORAGE_KEY) as DevPersona | null;
 }

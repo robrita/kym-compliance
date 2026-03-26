@@ -34,7 +34,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
 public async Task<Order> GetOrder(string orderId, string customerId)
 {
     var response = await _container.ReadItemAsync<Order>(orderId, new PartitionKey(customerId));
-    
+
     // Log diagnostics for slow operations
     if (response.Diagnostics.GetClientElapsedTime() > TimeSpan.FromMilliseconds(100))
     {
@@ -44,7 +44,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
             response.RequestCharge,
             response.Diagnostics.ToString());
     }
-    
+
     return response.Resource;
 }
 
@@ -54,19 +54,19 @@ public async Task<T> ExecuteWithDiagnostics<T>(
     string operationName)
 {
     var stopwatch = Stopwatch.StartNew();
-    
+
     try
     {
         var response = await operation();
         stopwatch.Stop();
-        
+
         // Always log RU for cost tracking
         _logger.LogDebug(
             "{Operation} completed: {ElapsedMs}ms, {RU} RU",
             operationName,
             stopwatch.ElapsedMilliseconds,
             response.RequestCharge);
-        
+
         // Log full diagnostics if slow or high RU
         if (stopwatch.ElapsedMilliseconds > 100 || response.RequestCharge > 10)
         {
@@ -75,7 +75,7 @@ public async Task<T> ExecuteWithDiagnostics<T>(
                 operationName,
                 response.Diagnostics.ToString());
         }
-        
+
         return response.Resource;
     }
     catch (CosmosException ex)

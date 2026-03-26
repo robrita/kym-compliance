@@ -5,6 +5,32 @@ import { Card, CardBody } from "../../../components";
 import type { PartnerDocument } from "../../../types/upload-content";
 import type { UploadCheck, ValidationFinding } from "../../../types/upload-check";
 
+/** Build a CSV string from a document's extracted fields and trigger download. */
+function downloadFieldsAsCsv(doc: PartnerDocument) {
+  const rows: string[][] = [["Field Name", "Value", "Confidence", "Type"]];
+  for (const [name, field] of Object.entries(doc.fields)) {
+    rows.push([
+      name,
+      field.value != null ? String(field.value) : "",
+      field.confidence != null ? String(field.confidence) : "",
+      field.type,
+    ]);
+  }
+
+  const csvContent = rows
+    .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(","))
+    .join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const baseName = doc.originalFileName.replace(/\.[^.]+$/, "");
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${baseName}-fields.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 interface Props {
   partnerId: string;
 }
@@ -61,22 +87,21 @@ function DocumentCardList({
     });
   }, []);
 
-  const scrollToDoc = useCallback(
-    (fileMetadataId: string) => {
-      // expand + scroll
-      setExpandedIds((prev) => new Set(prev).add(fileMetadataId));
-      setTimeout(() => {
-        cardRefs.current.get(fileMetadataId)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 50);
-    },
-    [],
-  );
+  const scrollToDoc = useCallback((fileMetadataId: string) => {
+    // expand + scroll
+    setExpandedIds((prev) => new Set(prev).add(fileMetadataId));
+    setTimeout(() => {
+      cardRefs.current.get(fileMetadataId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+  }, []);
 
   if (isLoading) {
     return (
       <section>
         <SectionHeading>Extracted Documents</SectionHeading>
-        <div className="flex items-center justify-center py-8"><div className="spinner" /></div>
+        <div className="flex items-center justify-center py-8">
+          <div className="spinner" />
+        </div>
       </section>
     );
   }
@@ -142,11 +167,14 @@ const DocumentCardListContext = createContext<{
 /* Document Card                                                            */
 /* ======================================================================== */
 
-const DocumentCard = forwardRef<HTMLDivElement, {
-  doc: PartnerDocument;
-  isExpanded: boolean;
-  onToggle: () => void;
-}>(function DocumentCard({ doc, isExpanded, onToggle }, ref) {
+const DocumentCard = forwardRef<
+  HTMLDivElement,
+  {
+    doc: PartnerDocument;
+    isExpanded: boolean;
+    onToggle: () => void;
+  }
+>(function DocumentCard({ doc, isExpanded, onToggle }, ref) {
   const canPreview = Boolean(doc.blobUrl);
 
   return (
@@ -162,19 +190,20 @@ const DocumentCard = forwardRef<HTMLDivElement, {
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px]">
                 {doc.fileType && <span className="badge-neutral">{doc.fileType}</span>}
                 {doc.pageCount != null && (
-                  <span className="text-navy-400 dark:text-white/40">{doc.pageCount} page{doc.pageCount !== 1 ? "s" : ""}</span>
+                  <span className="text-navy-400 dark:text-white/40">
+                    {doc.pageCount} page{doc.pageCount !== 1 ? "s" : ""}
+                  </span>
                 )}
               </div>
             </div>
-            {doc.blobUrl && (
-              <a
-                href={doc.blobUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+            {Object.keys(doc.fields).length > 0 && (
+              <button
+                type="button"
+                onClick={() => downloadFieldsAsCsv(doc)}
                 className="shrink-0 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
               >
                 Download
-              </a>
+              </button>
             )}
           </div>
 
@@ -183,7 +212,8 @@ const DocumentCard = forwardRef<HTMLDivElement, {
             <div className="flex flex-wrap gap-1">
               {Object.entries(doc.fields).map(([name, field]) => {
                 const val = field.value;
-                if (val == null || val === "" || (Array.isArray(val) && val.length === 0)) return null;
+                if (val == null || val === "" || (Array.isArray(val) && val.length === 0))
+                  return null;
                 return <FieldChip key={name} name={name} value={String(val)} />;
               })}
             </div>
@@ -204,7 +234,11 @@ const DocumentCard = forwardRef<HTMLDivElement, {
           {/* Expanded preview — always use actual file, never markdown */}
           {isExpanded && canPreview && (
             <div className="border-t border-navy-100 pt-2 dark:border-[var(--color-border)]">
-              <FilePreview blobUrl={doc.blobUrl!} contentType={doc.contentType} fileName={doc.originalFileName} />
+              <FilePreview
+                blobUrl={doc.blobUrl!}
+                contentType={doc.contentType}
+                fileName={doc.originalFileName}
+              />
             </div>
           )}
         </CardBody>
@@ -219,14 +253,26 @@ function isImageFile(contentType: string, fileName: string): boolean {
   return ["jpg", "jpeg", "png", "gif", "webp", "bmp", "svg"].includes(ext);
 }
 
-function FilePreview({ blobUrl, contentType, fileName }: { blobUrl: string; contentType: string; fileName: string }) {
+function FilePreview({
+  blobUrl,
+  contentType,
+  fileName,
+}: {
+  blobUrl: string;
+  contentType: string;
+  fileName: string;
+}) {
   const [fullscreen, setFullscreen] = useState(false);
 
   // Images get an <img> tag with fullscreen lightbox
   if (isImageFile(contentType, fileName)) {
     return (
       <>
-        <button type="button" className="block w-full cursor-zoom-in" onClick={() => setFullscreen(true)}>
+        <button
+          type="button"
+          className="block w-full cursor-zoom-in"
+          onClick={() => setFullscreen(true)}
+        >
           <img
             src={blobUrl}
             alt={fileName}
@@ -237,7 +283,9 @@ function FilePreview({ blobUrl, contentType, fileName }: { blobUrl: string; cont
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
             onClick={() => setFullscreen(false)}
-            onKeyDown={(e) => { if (e.key === "Escape") setFullscreen(false); }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setFullscreen(false);
+            }}
             role="button"
             tabIndex={0}
           >
@@ -252,7 +300,13 @@ function FilePreview({ blobUrl, contentType, fileName }: { blobUrl: string; cont
               onClick={() => setFullscreen(false)}
               aria-label="Close preview"
             >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -323,14 +377,20 @@ function ValidationReportPanel({
       <div className="flex items-center justify-between">
         <SectionHeading noPad>Document Validation Report</SectionHeading>
         {!showReport && (
-          <button type="button" className="btn-tertiary text-xs" onClick={() => setShowReport(true)}>
+          <button
+            type="button"
+            className="btn-tertiary text-xs"
+            onClick={() => setShowReport(true)}
+          >
             View Report
           </button>
         )}
       </div>
 
       {showReport && reportQuery.isLoading && (
-        <div className="flex items-center justify-center py-6"><div className="spinner" /></div>
+        <div className="flex items-center justify-center py-6">
+          <div className="spinner" />
+        </div>
       )}
 
       {showReport && reportQuery.isError && (
@@ -407,7 +467,9 @@ function ValidationReportPanel({
           </div>
 
           {report.summary && (
-            <p className="text-sm text-navy-700 dark:text-[var(--color-text-secondary)]">{report.summary}</p>
+            <p className="text-sm text-navy-700 dark:text-[var(--color-text-secondary)]">
+              {report.summary}
+            </p>
           )}
 
           {report.findings.length > 0 && (
@@ -430,7 +492,9 @@ function ValidationReportPanel({
 
           {report.detailedAnalysis && (
             <div className="space-y-1">
-              <h4 className="text-xs font-semibold text-navy-400 dark:text-white/50">Detailed Analysis</h4>
+              <h4 className="text-xs font-semibold text-navy-400 dark:text-white/50">
+                Detailed Analysis
+              </h4>
               <p className="whitespace-pre-wrap text-xs leading-relaxed text-navy-600 dark:text-[var(--color-text-secondary)]">
                 {report.detailedAnalysis}
               </p>
@@ -448,8 +512,12 @@ function ValidationReportPanel({
                     key={d.fileMetadataId}
                     className="flex items-center justify-between rounded-md border border-navy-100 px-2 py-1 text-xs dark:border-[var(--color-border)]"
                   >
-                    <span className="truncate text-navy-700 dark:text-[var(--color-text-secondary)]">{d.fileName}</span>
-                    <span className="ml-2 shrink-0 badge-neutral">{d.fieldCount} field{d.fieldCount !== 1 ? "s" : ""}</span>
+                    <span className="truncate text-navy-700 dark:text-[var(--color-text-secondary)]">
+                      {d.fileName}
+                    </span>
+                    <span className="ml-2 shrink-0 badge-neutral">
+                      {d.fieldCount} field{d.fieldCount !== 1 ? "s" : ""}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -576,8 +644,18 @@ function ChevronIcon({ rotated }: { rotated: boolean }) {
 
 function EmptyDocIcon() {
   return (
-    <svg className="h-10 w-10 text-navy-300 dark:text-white/20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+    <svg
+      className="h-10 w-10 text-navy-300 dark:text-white/20"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={1.5}
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
+      />
     </svg>
   );
 }

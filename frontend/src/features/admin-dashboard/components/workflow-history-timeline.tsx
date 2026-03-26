@@ -16,7 +16,9 @@ function getActionColor(action: string): string {
 export function WorkflowHistoryTimeline({ events }: Props) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold dark:text-[var(--color-text)]">Activity History ({events.length} events)</h2>
+      <h2 className="text-lg font-semibold dark:text-[var(--color-text)]">
+        Activity History ({events.length} events)
+      </h2>
 
       <div className="relative border-l-2 border-navy-200 dark:border-[var(--color-border)] ml-4">
         {events.map((event) => (
@@ -38,20 +40,27 @@ export function WorkflowHistoryTimeline({ events }: Props) {
 
                 <div className="text-sm space-y-1">
                   <p>
-                    <span className="text-navy-600 dark:text-[var(--color-text-tertiary)]">Actor:</span> {event.actorId} ({event.actorType}
-                    )
+                    <span className="text-navy-600 dark:text-[var(--color-text-tertiary)]">
+                      Actor:
+                    </span>{" "}
+                    {event.actorId} ({event.actorType})
                   </p>
 
                   {event.fromState && event.toState && (
                     <p>
-                      <span className="text-navy-600 dark:text-[var(--color-text-tertiary)]">Transition:</span> {event.fromState} →{" "}
-                      {event.toState}
+                      <span className="text-navy-600 dark:text-[var(--color-text-tertiary)]">
+                        Transition:
+                      </span>{" "}
+                      {event.fromState} → {event.toState}
                     </p>
                   )}
 
                   {event.reason && (
                     <p>
-                      <span className="text-navy-600 dark:text-[var(--color-text-tertiary)]">Reason:</span> {event.reason}
+                      <span className="text-navy-600 dark:text-[var(--color-text-tertiary)]">
+                        Reason:
+                      </span>{" "}
+                      {event.reason}
                     </p>
                   )}
                 </div>

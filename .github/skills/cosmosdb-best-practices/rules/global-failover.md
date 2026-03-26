@@ -40,20 +40,20 @@ Enable automatic failover for high availability. Without it, regional outages re
     "name": "my-cosmos-account",
     "properties": {
         "enableAutomaticFailover": true,  // Enable automatic failover!
-        
+
         // Define failover priority order
         "locations": [
-            { 
-                "locationName": "West US 2", 
+            {
+                "locationName": "West US 2",
                 "failoverPriority": 0,  // Primary
                 "isZoneRedundant": true  // Zone redundancy for HA
             },
-            { 
-                "locationName": "East US 2", 
+            {
+                "locationName": "East US 2",
                 "failoverPriority": 1   // First failover target
             },
-            { 
-                "locationName": "West Europe", 
+            {
+                "locationName": "West Europe",
                 "failoverPriority": 2   // Second failover target
             }
         ]
@@ -66,10 +66,10 @@ Enable automatic failover for high availability. Without it, regional outages re
 var client = new CosmosClient(connectionString, new CosmosClientOptions
 {
     ApplicationName = "MyApp",
-    
+
     // SDK will automatically discover new endpoints after failover
     EnableTcpConnectionEndpointRediscovery = true,
-    
+
     // Preferred regions in priority order
     ApplicationPreferredRegions = new List<string>
     {
@@ -77,7 +77,7 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
         Regions.EastUS2,     // Failover 1
         Regions.WestEurope   // Failover 2
     },
-    
+
     // Connection will retry and discover new primary
     MaxRetryAttemptsOnRateLimitedRequests = 9,
     MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30)
@@ -92,9 +92,9 @@ await container.CreateItemAsync(order, new PartitionKey(order.CustomerId));
 // Monitor failover status
 var accountProperties = await client.ReadAccountAsync();
 
-Console.WriteLine($"Write regions: {string.Join(", ", 
+Console.WriteLine($"Write regions: {string.Join(", ",
     accountProperties.WritableRegions.Select(r => r.Name))}");
-Console.WriteLine($"Read regions: {string.Join(", ", 
+Console.WriteLine($"Read regions: {string.Join(", ",
     accountProperties.ReadableRegions.Select(r => r.Name))}");
 
 // Set up Azure Monitor alerts for:

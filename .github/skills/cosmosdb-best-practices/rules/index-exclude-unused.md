@@ -45,7 +45,7 @@ var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
     Automatic = true,
-    
+
     // Only include paths you actually query
     IncludedPaths =
     {
@@ -54,7 +54,7 @@ var indexingPolicy = new IndexingPolicy
         new IncludedPath { Path = "/orderDate/?" },
         new IncludedPath { Path = "/total/?" }
     },
-    
+
     // Exclude everything else (especially large arrays)
     ExcludedPaths =
     {
@@ -96,10 +96,10 @@ var containerProperties = new ContainerProperties
 var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
-    
+
     // Start with exclude all
     ExcludedPaths = { new ExcludedPath { Path = "/*" } },
-    
+
     // Explicitly include only what you query
     IncludedPaths =
     {

@@ -54,7 +54,8 @@ async def main() -> None:
     credential = DefaultAzureCredential()
     try:
         token = await credential.get_token("https://storage.azure.com/.default")
-        print(f"[OK] Token acquired (expires {datetime.fromtimestamp(token.expires_on, tz=UTC):%H:%M:%S UTC})")
+        expires = datetime.fromtimestamp(token.expires_on, tz=UTC)
+        print(f"[OK] Token acquired (expires {expires:%H:%M:%S UTC})")
     except Exception as exc:
         print(f"[FAIL] Could not get token: {exc}")
         await credential.close()
@@ -102,16 +103,24 @@ async def main() -> None:
     except Exception as exc:
         print(f"[FAIL] get_user_delegation_key failed: {exc}")
         print()
-        print("[DIAGNOSIS] Your identity does NOT have the 'Storage Blob Delegator' role on this storage account.")
+        print(
+            "[DIAGNOSIS] Your identity does NOT have the"
+            " 'Storage Blob Delegator' role on this storage account."
+        )
         print(f"  Account URL : {ACCOUNT_URL}")
         account_name = ACCOUNT_URL.split("//")[1].split(".")[0]
         print(f"  Account name: {account_name}")
         print()
         print("  To fix, run:")
-        print(f'  az role assignment create \\')
-        print(f'    --assignee "<your-principal-id>" \\')
-        print(f'    --role "Storage Blob Delegator" \\')
-        print(f'    --scope "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/{account_name}"')
+        print("  az role assignment create \\")
+        print('    --assignee "<your-principal-id>" \\')
+        print('    --role "Storage Blob Delegator" \\')
+        scope = (
+            '"/subscriptions/<sub-id>/resourceGroups/<rg>'
+            "/providers/Microsoft.Storage"
+            f'/storageAccounts/{account_name}"'
+        )
+        print(f"    --scope {scope}")
         print()
         print("  Also ensure you have 'Storage Blob Data Reader' (or Contributor) for read access.")
         await service_client.close()
@@ -146,7 +155,7 @@ async def main() -> None:
     # Step 5: Verify a SAS URL actually works (HTTP GET)
     # ------------------------------------------------------------------
     if blob_names:
-        print(f"\n--- Step 5: Verify SAS URL with HTTP GET (first blob) ---")
+        print("\n--- Step 5: Verify SAS URL with HTTP GET (first blob) ---")
         from azure.storage.blob import BlobSasPermissions, generate_blob_sas
 
         account_name = ACCOUNT_URL.split("//")[1].split(".")[0]

@@ -1,7 +1,22 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeAll } from "vitest";
 import { apiFetch } from "../../src/services/api-client";
 import { captureClientError } from "../../src/services/telemetry-client";
 import { GlobalErrorBoundary } from "../../src/components/global-error-boundary";
+
+beforeAll(() => {
+  // Stub sessionStorage for Node environment (used by dev-auth-context)
+  if (typeof globalThis.sessionStorage === "undefined") {
+    const store: Record<string, string> = {};
+    globalThis.sessionStorage = {
+      getItem: (key: string) => store[key] ?? null,
+      setItem: (key: string, value: string) => { store[key] = value; },
+      removeItem: (key: string) => { delete store[key]; },
+      clear: () => { for (const k in store) delete store[k]; },
+      get length() { return Object.keys(store).length; },
+      key: (index: number) => Object.keys(store)[index] ?? null,
+    };
+  }
+});
 
 describe("frontend smoke", () => {
   it("runs vitest successfully", () => {

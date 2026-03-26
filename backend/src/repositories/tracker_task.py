@@ -63,11 +63,11 @@ class TrackerTaskRepository(BaseRepository):
         )
         return results[0] if results else None
 
-    async def get_by_email_ref_code(self, ref_code: str) -> dict[str, Any] | None:
-        """Get one task by email ref code across partitions."""
+    async def get_by_upload_id(self, upload_id: str) -> dict[str, Any] | None:
+        """Get one task by upload ID across partitions (used by email webhook)."""
         results = await self.query(
-            "SELECT * FROM c WHERE c.emailRefCode = @refCode",
-            parameters=[{"name": "@refCode", "value": ref_code}],
+            "SELECT * FROM c WHERE c.uploadId = @uploadId",
+            parameters=[{"name": "@uploadId", "value": upload_id}],
         )
         return results[0] if results else None
 

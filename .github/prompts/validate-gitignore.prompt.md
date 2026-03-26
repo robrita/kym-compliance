@@ -2,7 +2,7 @@
 name: Validate Gitignore
 description: Scans the codebase to identify missing or incorrect entries in the .gitignore file.
 ---
-Scan the codebase and analyze the current project stack (e.g., frontend frameworks, backend languages, IDEs, testing tools). 
+Scan the codebase and analyze the current project stack (e.g., frontend frameworks, backend languages, IDEs, testing tools).
 
 Then, review the `.gitignore` file and determine if there are any necessary updates. Specifically, look for:
 1. **Missing entries** that are standard for the detected stack (e.g., `node_modules`, `__pycache__`, coverage reports, IDE folders like `.vscode` or `.idea`).

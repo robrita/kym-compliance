@@ -6,12 +6,67 @@ GCash Re-KYM centralized compliance platform. Maker-Checker workflow for merchan
 
 This platform provides:
 - **Case management** — trigger, assign, and track Re-KYM verification cases
-- **Maker-Checker review** — dual-control workflow for compliance decisions
+- **Maker-Checker review** — Maker-first outreach with dual-control Checker approval
 - **Document handling** — upload links, validation, and version history
 - **Notifications** — initial notices and configurable reminder scheduling
 - **Audit trail** — replayable timeline and compliance CSV export
 - **Exception recovery** — propose and approve exception resolutions
 - **Internal operations** — internal-only personas for compliance workflows
+
+## User Personas & Permissions
+
+The platform defines **7 internal user personas** with capability-based access control. The Maker-Checker workflow enforces separation of duties — a Maker cannot approve their own review.
+
+### Persona Descriptions
+
+| Persona | Description |
+|---------|-------------|
+| **Admin** | Full platform access — manages configuration, users, partners, audit, and all workflow actions |
+| **Compliance Officer** | Compliance team lead — manages partners, nominates for review, views configuration |
+| **Account Manager** | Partner management (limited) — views partner data, responds to review tasks via token links |
+| **Maker** | Initiates partner outreach (sends email), collects documents, and submits reviews for Checker approval |
+| **Checker** | Final reviewer — approves or returns Maker reviews (cannot approve own submissions) |
+| **Supervisor** | Oversight role — views audit logs, locks/unlocks partner pages, views configuration |
+| **Scheduler** | Operations scheduling — minimal access to dashboard and tracker |
+
+### Capability × Role Matrix
+
+| Capability | Admin | Compliance Officer | Account Manager | Maker | Checker | Supervisor | Scheduler |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Configuration** | | | | | | | |
+| `configuration:view` | ✅ | ✅ | | | | ✅ | |
+| `configuration:manage` | ✅ | | | | | | |
+| **Partners** | | | | | | | |
+| `partners:view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| `partners:manage` | ✅ | ✅ | | | | | |
+| `partners:lock` | ✅ | | | | | ✅ | |
+| **Tracker / Workflow** | | | | | | | |
+| `tracker:send-review` | ✅ | | | ✅ | | | |
+| `tracker:checker-action` | ✅ | | | | ✅ | | |
+| **Audit & Compliance** | | | | | | | |
+| `audit:view` | ✅ | | | | | ✅ | |
+| `audit:export` | ✅ | | | | | | |
+
+### Page Access × Role Matrix
+
+| Page / Route | Admin | Compliance Officer | Account Manager | Maker | Checker | Supervisor | Scheduler |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Dashboard (`/`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Partners (`/partners`) | ✅ | ✅ | | ✅ | ✅ | ✅ | |
+| Tracker (`/tracker`) | ✅ | ✅ | | ✅ | ✅ | ✅ | ✅ |
+| Configuration (`/configuration`) | ✅ | ✅ | | | | ✅ | |
+| Audit Log (`/audit`) | ✅ | | | | | ✅ | |
+
+### Key Business Rules
+
+| Rule | Enforcement |
+|------|-------------|
+| **Separation of duties** | Checker cannot approve a review submitted by themselves (self-approval blocked at service layer) |
+| **Dual control** | Every partner review requires both a Maker submission and a Checker decision |
+| **Maker-first outreach** | Maker sends the initial email to the partner requesting documents; Checker acts only as final reviewer |
+| **Audit immutability** | All state transitions produce hash-chained audit events; export restricted to Admin |
+| **Partner page locking** | Only Supervisor and Admin can lock/unlock the Partners page for editing |
+| **Configuration changes** | Only Admin can modify workflow configuration and manage account managers |
 
 ## Tech Stack
 
@@ -150,9 +205,15 @@ make ci
 - `POST /cases/{case_id}/documents/upload-link` — Generate upload link
 - `GET /cases/{case_id}/documents` — List documents for a case
 
-### Review (Maker-Checker)
-- `POST /cases/{case_id}/maker-review` — Submit maker review
-- `POST /cases/{case_id}/checker-decision` — Submit checker decision
+### Tracker / Review (Maker-Checker)
+- `GET /tracker/tasks` — List tracker tasks (with status/partner filters)
+- `GET /tracker/tasks/latest` — Get latest task per partner
+- `POST /tracker/tasks/send-notice` — Maker creates task and sends initial email to partner
+- `POST /tracker/tasks/{task_id}/send-notice` — Maker sends follow-up email on existing task
+- `POST /tracker/tasks/send-review` — Maker submits review on existing task for Checker
+- `POST /tracker/tasks/send-review-direct` — Maker creates task and submits review directly (skip email)
+- `POST /tracker/tasks/{task_id}/checker-feedback` — Checker approves or returns task to Maker
+- `POST /tracker/tasks/email-webhook` — Inbound email webhook (partner replies)
 
 ### Completion & Exceptions
 - `POST /cases/{case_id}/complete` — Complete a case
@@ -270,14 +331,39 @@ Request → Route → Service → Repository → Cosmos DB
 
 All handlers are async. Layers must not be skipped. See `AGENTS.md` and `.rules/ARCHITECTURE.md` for details.
 
+### Tracker Workflow (Maker-Checker)
+
+The tracker implements a Maker-first workflow with two paths:
+
+**Path A — Email first (default):**
+```
+(no task) → emailSent → emailReceived → pendingCheckerReview → approved
+                                                              → returnedForMaker → (re-email or re-submit)
+```
+
+**Path B — Skip email (documents already complete):**
+```
+(no task) → pendingCheckerReview → approved
+                                 → returnedForMaker → (email or re-submit)
+```
+
+| Status | Description |
+|--------|-------------|
+| `emailSent` | Maker sent email to partner requesting documents |
+| `emailReceived` | Partner replied or submitted documents via upload portal |
+| `pendingCheckerReview` | Maker submitted review; awaiting Checker decision |
+| `approved` | Checker approved the review |
+| `returnedForMaker` | Checker returned task to Maker for corrections |
+
 ### Domain Models
 
 | Model | Purpose |
 |-------|---------|
 | Case | Re-KYM verification case lifecycle |
 | Document | Uploaded merchant documents with validation |
+| Tracker Task | Maker-initiated partner outreach and review task |
 | Review | Maker review records |
-| Approval Decision | Checker approve/reject decisions |
+| Approval Decision | Checker approve/return decisions |
 | Audit Event | Immutable compliance audit trail |
 | Communication | Email/notification records |
 | Exception Resolution | Exception handling and recovery |

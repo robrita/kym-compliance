@@ -40,7 +40,7 @@ public async Task<Order> GetOrder(string orderId, string customerId)
             "Throttled after max retries! RetryAfter: {RetryAfter}s, Diagnostics: {Diagnostics}",
             ex.RetryAfter?.TotalSeconds,
             ex.Diagnostics?.ToString());
-        
+
         _metrics.IncrementCounter("CosmosDB.ThrottledRequests");
         throw;
     }
@@ -51,23 +51,23 @@ public class ThrottlingTracker : RequestHandler
 {
     private readonly ILogger _logger;
     private readonly IMetricTracker _metrics;
-    
+
     public override async Task<ResponseMessage> SendAsync(
-        RequestMessage request, 
+        RequestMessage request,
         CancellationToken cancellationToken)
     {
         var response = await base.SendAsync(request, cancellationToken);
-        
+
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
         {
             _logger.LogWarning(
                 "429 Throttled: {Uri}, RetryAfter: {RetryAfter}",
                 request.RequestUri,
                 response.Headers.RetryAfter);
-            
+
             _metrics.IncrementCounter("CosmosDB.429.Total");
         }
-        
+
         return response;
     }
 }
@@ -121,7 +121,7 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
 | where statusCode_s == "429"
-| summarize ThrottledCount = count() by 
+| summarize ThrottledCount = count() by
     bin(TimeGenerated, 5m),
     partitionKeyRangeId_s,
     OperationName
@@ -138,7 +138,7 @@ AzureDiagnostics
 Response to throttling:
 1. **Immediate**: SDK retries automatically
 2. **Short-term**: Scale up throughput (manual or autoscale)
-3. **Long-term**: 
+3. **Long-term**:
    - Optimize queries to use less RU
    - Review partition key for hot partitions
    - Consider autoscale for variable workloads

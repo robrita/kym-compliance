@@ -46,7 +46,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<CosmosClient>(sp =>
         {
             var connectionString = configuration["CosmosDb:ConnectionString"];
-            
+
             return new CosmosClient(connectionString, new CosmosClientOptions
             {
                 ApplicationName = "MyApp",
@@ -55,9 +55,9 @@ public static class ServiceCollectionExtensions
                 MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30)
             });
         });
-        
+
         services.AddSingleton<IOrderRepository, OrderRepository>();
-        
+
         return services;
     }
 }
@@ -66,16 +66,16 @@ public static class ServiceCollectionExtensions
 public class OrderRepository : IOrderRepository
 {
     private readonly Container _container;
-    
+
     public OrderRepository(CosmosClient cosmosClient)
     {
         _container = cosmosClient.GetContainer("db", "orders");
     }
-    
+
     public async Task<Order> GetOrder(string orderId, string customerId)
     {
         return await _container.ReadItemAsync<Order>(
-            orderId, 
+            orderId,
             new PartitionKey(customerId));
     }
 }
@@ -90,9 +90,9 @@ public static class CosmosDbFunction
         var connectionString = Environment.GetEnvironmentVariable("CosmosDbConnection");
         return new CosmosClient(connectionString);
     });
-    
+
     private static CosmosClient Client => _lazyClient.Value;
-    
+
     [FunctionName("GetOrder")]
     public static async Task<IActionResult> GetOrder(
         [HttpTrigger(AuthorizationLevel.Function, "get")] HttpRequest req)
@@ -108,11 +108,11 @@ public static class CosmosDbFunction
 public class CosmosDbHostedService : IHostedService
 {
     private readonly CosmosClient _client;
-    
+
     public CosmosDbHostedService(CosmosClient client) => _client = client;
-    
+
     public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-    
+
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _client.Dispose();

@@ -31,10 +31,10 @@ public class Document
 var containerProperties = new ContainerProperties
 {
     Id = "documents",
-    PartitionKeyPaths = new List<string> 
-    { 
+    PartitionKeyPaths = new List<string>
+    {
         "/tenantId",   // Level 1: Tenant
-        "/year",       // Level 2: Year  
+        "/year",       // Level 2: Year
         "/month"       // Level 3: Month (optional)
     }
 };

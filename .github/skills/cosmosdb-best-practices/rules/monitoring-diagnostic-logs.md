@@ -56,17 +56,17 @@ public class DiagnosticLoggingRepository
 {
     private readonly Container _container;
     private readonly ILogger _logger;
-    
+
     public async Task<T> ExecuteWithDiagnostics<T>(
         string operationName,
         Func<Task<Response<T>>> operation)
     {
         var correlationId = Activity.Current?.Id ?? Guid.NewGuid().ToString();
-        
+
         try
         {
             var response = await operation();
-            
+
             // Always log basic info
             _logger.LogDebug(
                 "[{CorrelationId}] {Operation}: {RU} RU, {LatencyMs}ms, Status: {Status}",
@@ -75,7 +75,7 @@ public class DiagnosticLoggingRepository
                 response.RequestCharge,
                 response.Diagnostics.GetClientElapsedTime().TotalMilliseconds,
                 "Success");
-            
+
             // Log full diagnostics for slow operations
             if (response.Diagnostics.GetClientElapsedTime() > TimeSpan.FromMilliseconds(100))
             {
@@ -85,7 +85,7 @@ public class DiagnosticLoggingRepository
                     operationName,
                     response.Diagnostics.ToString());
             }
-            
+
             return response.Resource;
         }
         catch (CosmosException ex)
@@ -101,7 +101,7 @@ public class DiagnosticLoggingRepository
                 ex.RetryAfter,
                 ex.ActivityId,
                 ex.Diagnostics?.ToString());
-            
+
             throw;
         }
     }
@@ -117,20 +117,20 @@ public async Task<List<T>> ExecuteQueryWithDiagnostics<T>(
 {
     options ??= new QueryRequestOptions();
     options.PopulateIndexMetrics = true;  // Get index usage info
-    
+
     var results = new List<T>();
     var totalRU = 0.0;
     var pageCount = 0;
-    
+
     var iterator = _container.GetItemQueryIterator<T>(query, requestOptions: options);
-    
+
     while (iterator.HasMoreResults)
     {
         var response = await iterator.ReadNextAsync();
         results.AddRange(response);
         totalRU += response.RequestCharge;
         pageCount++;
-        
+
         // Log index metrics (helps identify missing indexes)
         if (!string.IsNullOrEmpty(response.IndexMetrics))
         {
@@ -139,11 +139,11 @@ public async Task<List<T>> ExecuteQueryWithDiagnostics<T>(
                 queryName, pageCount, response.IndexMetrics);
         }
     }
-    
+
     _logger.LogInformation(
         "Query '{QueryName}': {Count} results, {TotalRU} RU, {Pages} pages",
         queryName, results.Count, totalRU, pageCount);
-    
+
     return results;
 }
 ```

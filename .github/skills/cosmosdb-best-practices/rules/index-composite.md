@@ -14,8 +14,8 @@ Create composite indexes for queries with ORDER BY on multiple properties. Witho
 ```csharp
 // Query with multi-property ORDER BY
 var query = @"
-    SELECT * FROM c 
-    WHERE c.status = 'active' 
+    SELECT * FROM c
+    WHERE c.status = 'active'
     ORDER BY c.createdAt DESC, c.priority ASC";
 
 // Without composite index, this may:
@@ -30,7 +30,7 @@ var query = @"
 var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
-    
+
     CompositeIndexes =
     {
         // Must match ORDER BY exactly (properties and sort order)
@@ -39,14 +39,14 @@ var indexingPolicy = new IndexingPolicy
             new CompositePath { Path = "/createdAt", Order = CompositePathSortOrder.Descending },
             new CompositePath { Path = "/priority", Order = CompositePathSortOrder.Ascending }
         },
-        
+
         // Add reverse order for flexibility
         new Collection<CompositePath>
         {
             new CompositePath { Path = "/createdAt", Order = CompositePathSortOrder.Ascending },
             new CompositePath { Path = "/priority", Order = CompositePathSortOrder.Descending }
         },
-        
+
         // Common filter + sort pattern
         new Collection<CompositePath>
         {

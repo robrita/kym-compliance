@@ -48,8 +48,8 @@ public class Product
 var sellerProducts = container.GetItemQueryIterator<Product>(
     new QueryDefinition("SELECT * FROM c WHERE c.sellerId = @seller")
         .WithParameter("@seller", sellerId),
-    requestOptions: new QueryRequestOptions 
-    { 
+    requestOptions: new QueryRequestOptions
+    {
         PartitionKey = new PartitionKey(sellerId)  // Single partition!
     });
 // Fast, low RU

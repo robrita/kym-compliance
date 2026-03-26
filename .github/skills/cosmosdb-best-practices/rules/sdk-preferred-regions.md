@@ -28,7 +28,7 @@ var client = new CosmosClient(connectionString);
 var client = new CosmosClient(connectionString, new CosmosClientOptions
 {
     ApplicationName = "MyApp",
-    
+
     // SDK tries regions in order until one succeeds
     ApplicationPreferredRegions = new List<string>
     {
@@ -55,7 +55,7 @@ public static CosmosClient CreateClient(string connectionString, string deployme
         "europe" => new List<string> { Regions.WestEurope, Regions.NorthEurope, Regions.EastUS2 },
         _ => new List<string> { Regions.WestUS2 }
     };
-    
+
     return new CosmosClient(connectionString, new CosmosClientOptions
     {
         ApplicationPreferredRegions = preferredRegions
@@ -72,10 +72,10 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
         Regions.WestUS2,
         Regions.EastUS2
     },
-    
+
     // Enable endpoint discovery for multi-region accounts
     EnableTcpConnectionEndpointRediscovery = true,
-    
+
     // For multi-region writes, writes can go to any region
     // SDK handles routing automatically
 });

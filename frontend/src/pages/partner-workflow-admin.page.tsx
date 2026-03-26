@@ -31,7 +31,6 @@ export function ConfigurationPage() {
   const [defaultDueDays, setDefaultDueDays] = useState(7);
   const [nudgeIntervalDays, setNudgeIntervalDays] = useState(1);
 
-
   async function handleCreateManager() {
     if (!name || !email || !team) {
       return;
@@ -67,40 +66,38 @@ export function ConfigurationPage() {
       </div>
 
       {canToggleLock && (
-      <Card>
-        <CardBody className="space-y-3">
-          <h3 className="text-base font-semibold text-navy-900 dark:text-[var(--color-text)]">
-            Partners Page Lock
-          </h3>
-          <p className="text-xs text-navy-500 dark:text-white/60">
-            When locked, users cannot nominate or select partners for confirmation workflow.
-          </p>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={config?.partnersPageLocked ?? false}
-              disabled={lockMutation.isPending}
-              onClick={() => lockMutation.mutate(!config?.partnersPageLocked)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-                config?.partnersPageLocked
-                  ? "bg-primary-600"
-                  : "bg-navy-300 dark:bg-white/20"
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                  config?.partnersPageLocked ? "translate-x-6" : "translate-x-1"
+        <Card>
+          <CardBody className="space-y-3">
+            <h3 className="text-base font-semibold text-navy-900 dark:text-[var(--color-text)]">
+              Partners Page Lock
+            </h3>
+            <p className="text-xs text-navy-500 dark:text-white/60">
+              When locked, users cannot nominate or select partners for confirmation workflow.
+            </p>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={config?.partnersPageLocked ?? false}
+                disabled={lockMutation.isPending}
+                onClick={() => lockMutation.mutate(!config?.partnersPageLocked)}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  config?.partnersPageLocked ? "bg-primary-600" : "bg-navy-300 dark:bg-white/20"
                 }`}
-              />
-            </button>
-            <span className="text-sm text-navy-700 dark:text-[var(--color-text-secondary)]">
-              {config?.partnersPageLocked ? "Locked" : "Unlocked"}
-            </span>
-          </div>
-          {lockMutation.error && <div className="alert-danger">{lockMutation.error.message}</div>}
-        </CardBody>
-      </Card>
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                    config?.partnersPageLocked ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+              <span className="text-sm text-navy-700 dark:text-[var(--color-text-secondary)]">
+                {config?.partnersPageLocked ? "Locked" : "Unlocked"}
+              </span>
+            </div>
+            {lockMutation.error && <div className="alert-danger">{lockMutation.error.message}</div>}
+          </CardBody>
+        </Card>
       )}
 
       <Card>
@@ -217,7 +214,10 @@ export function ConfigurationPage() {
                 </thead>
                 <tbody>
                   {(managers ?? []).map((manager) => (
-                    <tr key={manager.id} className="border-b last:border-0 dark:border-[var(--color-border)]">
+                    <tr
+                      key={manager.id}
+                      className="border-b last:border-0 dark:border-[var(--color-border)]"
+                    >
                       <td className="px-4 py-3">{manager.name}</td>
                       <td className="px-4 py-3">{manager.email}</td>
                       <td className="px-4 py-3">{manager.team}</td>
@@ -255,7 +255,8 @@ export function ConfigurationPage() {
             Role Access Matrix
           </h3>
           <p className="text-xs text-navy-500 dark:text-white/60">
-            Role capabilities are defined in code and cannot be edited here. Contact a developer to modify access rules.
+            Role capabilities are defined in code and cannot be edited here. Contact a developer to
+            modify access rules.
           </p>
 
           <textarea

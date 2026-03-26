@@ -24,7 +24,7 @@ Create spatial indexes for properties that store geographic data when you need t
 
 // Query without spatial index - expensive full scan!
 var query = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE ST_DISTANCE(c.location, {'type':'Point','coordinates':[-122.4,37.7]}) < 5000";
 ```
 
@@ -35,7 +35,7 @@ var query = @"
 var indexingPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
-    
+
     // Include path with spatial index
     SpatialIndexes =
     {
@@ -93,9 +93,9 @@ var indexingPolicyMulti = new IndexingPolicy
 
 // Find stores within 5km of user
 var nearbyQuery = @"
-    SELECT c.name, c.address, 
+    SELECT c.name, c.address,
            ST_DISTANCE(c.location, @userLocation) AS distanceMeters
-    FROM c 
+    FROM c
     WHERE ST_DISTANCE(c.location, @userLocation) < 5000
     ORDER BY ST_DISTANCE(c.location, @userLocation)";
 
@@ -112,12 +112,12 @@ var stores = await container.GetItemQueryIterator<Store>(
 
 // Check if point is within polygon (delivery zone)
 var withinQuery = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE ST_WITHIN(@orderLocation, c.deliveryArea)";
 
 // Find intersecting regions
 var intersectQuery = @"
-    SELECT * FROM c 
+    SELECT * FROM c
     WHERE ST_INTERSECTS(c.boundaries, @searchArea)";
 ```
 

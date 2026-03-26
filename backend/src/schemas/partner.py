@@ -152,7 +152,7 @@ class DashboardStats(BaseModel):
     tracker_open: int = Field(alias="trackerOpen")
     tracker_pending_review: int = Field(alias="trackerPendingReview")
     tracker_returned_for_maker: int = Field(alias="trackerReturnedForMaker")
-    tracker_reviewed: int = Field(alias="trackerReviewed")
+    tracker_approved: int = Field(alias="trackerApproved")
 
     model_config = {"populate_by_name": True, "from_attributes": True}
 

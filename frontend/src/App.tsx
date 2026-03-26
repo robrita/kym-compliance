@@ -1,7 +1,8 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/app-shell";
-import { DevAuthProvider, useDevAuth } from "./contexts/dev-auth-context";
+import { DevAuthProvider } from "./contexts/dev-auth-context";
+import { useDevAuth } from "./contexts/use-dev-auth";
 import { DashboardPage } from "./pages/dashboard.page";
 import { DevLoginPage } from "./pages/dev-login.page";
 import { AuditLogViewerPage } from "./features/admin-dashboard/pages/audit-log-viewer.page";
@@ -97,7 +98,9 @@ export function App() {
               Unable to connect
             </p>
             <p className="mb-4 text-sm text-navy-500 dark:text-white/60">
-              {error instanceof Error ? error.message : "Failed to load application configuration. Please try again."}
+              {error instanceof Error
+                ? error.message
+                : "Failed to load application configuration. Please try again."}
             </p>
             <button
               onClick={() => window.location.reload()}

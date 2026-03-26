@@ -361,7 +361,7 @@ X-User-Type: {{userType}}
 ###
 
 ### Tracker — list tasks with filters
-GET {{baseUrl}}/api/v1/partners/tracker/tasks?status=pending&limit=10
+GET {{baseUrl}}/api/v1/partners/tracker/tasks?status=pendingCheckerReview&limit=10
 Accept: application/json
 X-User-Id: {{userId}}
 X-User-Roles: {{userRoles}}
@@ -378,8 +378,71 @@ X-User-Type: {{userType}}
 
 ###
 
-### Tracker — maker sends review
+### Tracker — prepare upload link (reuses existing or creates new)
+GET {{baseUrl}}/api/v1/partners/tracker/prepare-upload-link?partnerId={{partnerId}}&yearCreated={{yearCreated}}
+Accept: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+###
+
+### Tracker — maker sends initial email to partner (creates task)
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/send-notice
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "partnerId": "{{partnerId}}",
+  "yearCreated": "{{yearCreated}}",
+  "toEmail": "partner@example.com",
+  "subject": "KYM Compliance — Document Request",
+  "body": "Please provide the required KYM compliance documents."
+}
+
+###
+
+### Tracker — maker sends follow-up email on existing task
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/{{taskId}}/send-notice
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "partnerId": "{{partnerId}}",
+  "yearCreated": "{{yearCreated}}",
+  "toEmail": "partner@example.com",
+  "subject": "Re: KYM Compliance — Document Request",
+  "body": "Following up on our previous request for updated documents."
+}
+
+###
+
+### Tracker — maker submits review for checker (existing task)
 POST {{baseUrl}}/api/v1/partners/tracker/tasks/send-review
+Accept: application/json
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+X-User-Type: {{userType}}
+
+{
+  "taskId": "{{taskId}}",
+  "attentionSeverity": "normal",
+  "secondaryTags": ["incomplete_docs"],
+  "riskTags": [],
+  "documentValidationComment": "All documents appear valid. No discrepancies found."
+}
+
+###
+
+### Tracker — maker submits review directly (skip email)
+POST {{baseUrl}}/api/v1/partners/tracker/tasks/send-review-direct
 Accept: application/json
 Content-Type: application/json
 X-User-Id: {{userId}}
@@ -392,7 +455,7 @@ X-User-Type: {{userType}}
   "attentionSeverity": "normal",
   "secondaryTags": ["incomplete_docs"],
   "riskTags": [],
-  "documentValidationComment": "All documents appear valid. No discrepancies found."
+  "documentValidationComment": "All documents already on file. No email needed."
 }
 
 ###
@@ -413,7 +476,7 @@ X-User-Type: {{userType}}
 
 ###
 
-### Tracker — checker feedback (resolve)
+### Tracker — checker feedback (approve)
 POST {{baseUrl}}/api/v1/partners/tracker/tasks/{{taskId}}/checker-feedback
 Accept: application/json
 Content-Type: application/json
@@ -422,27 +485,8 @@ X-User-Roles: {{userRoles}}
 X-User-Type: {{userType}}
 
 {
-  "decision": "resolve",
+  "decision": "approve",
   "feedbackComment": "All clear. Partner is compliant."
-}
-
-###
-
-### Tracker — send notice to partner
-POST {{baseUrl}}/api/v1/partners/tracker/tasks/{{taskId}}/send-notice
-Accept: application/json
-Content-Type: application/json
-X-User-Id: {{userId}}
-X-User-Roles: {{userRoles}}
-X-User-Type: {{userType}}
-
-{
-  "partnerId": "{{partnerId}}",
-  "yearCreated": "{{yearCreated}}",
-  "taskId": "{{taskId}}",
-  "toEmail": "partner@example.com",
-  "subject": "KYM Compliance Review Complete",
-  "body": "Your KYM re-verification has been reviewed and resolved. No further action is required."
 }
 
 ###

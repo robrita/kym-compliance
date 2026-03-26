@@ -89,7 +89,7 @@ var containerWithCustomLWW = new ContainerProperties
 // Verify multi-region write is working
 var accountProperties = await client.ReadAccountAsync();
 Console.WriteLine($"Multi-region writes: {accountProperties.EnableMultipleWriteLocations}");
-Console.WriteLine($"Write regions: {string.Join(", ", 
+Console.WriteLine($"Write regions: {string.Join(", ",
     accountProperties.WritableRegions.Select(r => r.Name))}");
 ```
 

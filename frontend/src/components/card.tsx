@@ -8,7 +8,13 @@ export function Card({ children, className = "" }: Props) {
 }
 
 export function CardHeader({ children, className = "" }: Props) {
-  return <div className={`px-6 py-4 border-b border-navy-100 dark:border-[var(--color-border)] ${className}`}>{children}</div>;
+  return (
+    <div
+      className={`px-6 py-4 border-b border-navy-100 dark:border-[var(--color-border)] ${className}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function CardBody({ children, className = "" }: Props) {

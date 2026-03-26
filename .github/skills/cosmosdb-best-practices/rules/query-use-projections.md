@@ -33,12 +33,12 @@ var orders = await container.GetItemQueryIterator<Order>(
 ```csharp
 // Project only what's needed
 var query = @"
-    SELECT 
+    SELECT
         c.id,
         c.orderDate,
         c.total,
         c.status
-    FROM c 
+    FROM c
     WHERE c.customerId = @customerId";
 
 public class OrderSummary
@@ -60,7 +60,7 @@ var orders = await container.GetItemQueryIterator<OrderSummary>(
 ```csharp
 // For nested objects, project specific paths
 var query = @"
-    SELECT 
+    SELECT
         c.id,
         c.customer.name AS customerName,
         c.items[0].productName AS firstProduct,
@@ -75,9 +75,9 @@ var emails = await container.GetItemQueryIterator<string>(query2).ReadNextAsync(
 ```csharp
 // LINQ projection
 var orderSummaries = container.GetItemLinqQueryable<Order>(
-    requestOptions: new QueryRequestOptions 
-    { 
-        PartitionKey = new PartitionKey(customerId) 
+    requestOptions: new QueryRequestOptions
+    {
+        PartitionKey = new PartitionKey(customerId)
     })
     .Where(o => o.CustomerId == customerId)
     .Select(o => new OrderSummary

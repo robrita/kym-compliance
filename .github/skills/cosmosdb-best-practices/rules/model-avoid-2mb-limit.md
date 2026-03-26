@@ -17,10 +17,10 @@ public class Document
 {
     public string Id { get; set; }
     public string Name { get; set; }
-    
+
     // Large base64-encoded file content - DANGER!
     public string FileContent { get; set; }  // Could be megabytes
-    
+
     // Or large arrays that grow
     public List<AuditEntry> AuditLog { get; set; }  // Unbounded
 }
@@ -40,10 +40,10 @@ public class Document
     public string Name { get; set; }
     public long FileSizeBytes { get; set; }
     public string ContentType { get; set; }
-    
+
     // Reference to blob storage instead of inline content
     public string BlobUri { get; set; }
-    
+
     // Keep only recent/relevant audit entries
     public List<AuditEntry> RecentAuditEntries { get; set; }  // Max 10-20 items
 }

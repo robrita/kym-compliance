@@ -27,7 +27,7 @@ await database.CreateContainerAsync(containerProperties, throughput: 10000);
 // Step 1: Calculate RU requirements
 
 // Point read (by id + partition key): ~1 RU for 1KB item
-// Point write: ~5 RU for 1KB item  
+// Point write: ~5 RU for 1KB item
 // Query: 2.5-10+ RU depending on complexity
 
 // Example calculation:
@@ -63,10 +63,10 @@ public async Task AdjustThroughputAsync(Container container)
 {
     // Get current throughput
     var current = await container.ReadThroughputAsync();
-    
+
     // Check metrics (would come from Azure Monitor in production)
     var avgUtilization = await GetAverageRUUtilization(container);
-    
+
     if (avgUtilization > 80)
     {
         // Scale up to reduce throttling risk

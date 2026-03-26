@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDevAuth, type DevPersona } from "../contexts/dev-auth-context";
+import type { DevPersona } from "../contexts/dev-auth-context";
+import { useDevAuth } from "../contexts/use-dev-auth";
 import { useTheme } from "../hooks/use-theme";
 
 const PERSONAS: { value: DevPersona; label: string; description: string }[] = [
@@ -13,8 +14,9 @@ const PERSONAS: { value: DevPersona; label: string; description: string }[] = [
   { value: "scheduler", label: "Scheduler", description: "Operations scheduling" },
 ];
 
-const DEFAULT_PERSONA =
-  ((import.meta.env.VITE_DEV_PERSONA || "compliance_officer") as string).toLowerCase() as DevPersona;
+const DEFAULT_PERSONA = (
+  (import.meta.env.VITE_DEV_PERSONA || "compliance_officer") as string
+).toLowerCase() as DevPersona;
 
 export function DevLoginPage() {
   const { login } = useDevAuth();
@@ -37,7 +39,13 @@ export function DevLoginPage() {
         aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       >
         {theme === "dark" ? (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            className="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <circle cx="12" cy="12" r="5" />
             <line x1="12" y1="1" x2="12" y2="3" />
             <line x1="12" y1="21" x2="12" y2="23" />
@@ -49,7 +57,13 @@ export function DevLoginPage() {
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
         ) : (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            className="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
         )}
@@ -63,7 +77,9 @@ export function DevLoginPage() {
             alt="GCash logo"
             className="mx-auto mb-4 h-14 w-14 rounded-xl bg-white p-1 shadow-md"
           />
-          <h1 className="text-xl font-bold text-navy-900 dark:text-white">Re-KYM Compliance Platform</h1>
+          <h1 className="text-xl font-bold text-navy-900 dark:text-white">
+            Re-KYM Compliance Platform
+          </h1>
           <p className="mt-1 text-sm text-navy-500 dark:text-white/60">Select a role to continue</p>
         </div>
 
@@ -72,7 +88,13 @@ export function DevLoginPage() {
           {/* Dev-only badge */}
           <div className="mb-5 flex justify-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-50 px-3 py-1 text-xs font-medium text-warning-700 dark:bg-warning-900/30 dark:text-warning-400">
-              <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg
+                className="h-3 w-3"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
                 <path d="M12 9v2m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
               </svg>
               Development Only

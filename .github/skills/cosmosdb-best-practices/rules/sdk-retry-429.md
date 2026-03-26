@@ -52,10 +52,10 @@ var cosmosClient = new CosmosClient(connectionString, new CosmosClientOptions
 {
     // SDK automatically retries 429s up to this many times
     MaxRetryAttemptsOnRateLimitedRequests = 9,
-    
+
     // Maximum total wait time for retries
     MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30),
-    
+
     // Enable automatic retry (on by default)
     EnableTcpConnectionEndpointRediscovery = true
 });
@@ -66,7 +66,7 @@ public async Task<Order> GetOrderAsync(string orderId, string customerId)
 {
     // No manual retry logic needed!
     return await _container.ReadItemAsync<Order>(
-        orderId, 
+        orderId,
         new PartitionKey(customerId));
 }
 ```
@@ -78,12 +78,12 @@ public async Task<Order> GetOrderWithDiagnostics(string orderId, string customer
     try
     {
         var response = await _container.ReadItemAsync<Order>(
-            orderId, 
+            orderId,
             new PartitionKey(customerId));
-        
+
         // Log RU consumption for capacity planning
         _logger.LogDebug("Read order {OrderId}: {RU} RU", orderId, response.RequestCharge);
-        
+
         return response.Resource;
     }
     catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
@@ -93,7 +93,7 @@ public async Task<Order> GetOrderWithDiagnostics(string orderId, string customer
             "Throttled after all retries. RetryAfter: {RetryAfter}, Diagnostics: {Diagnostics}",
             ex.RetryAfter,
             ex.Diagnostics);
-        
+
         throw;  // Let it bubble up - caller should handle
     }
 }
@@ -111,7 +111,7 @@ var bulkOptions = new CosmosClientOptions
 var bulkClient = new CosmosClient(connectionString, bulkOptions);
 
 // Bulk upsert handles throttling automatically
-var tasks = items.Select(item => 
+var tasks = items.Select(item =>
     container.UpsertItemAsync(item, new PartitionKey(item.PartitionKey)));
 await Task.WhenAll(tasks);
 ```

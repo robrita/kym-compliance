@@ -1,6 +1,6 @@
 1. Product = choose 1 from OPTIONS:
-    EasyBiz Bundle, 
-    EasyBiz Bundle + Funds Disbursement Booster, 
+    EasyBiz Bundle,
+    EasyBiz Bundle + Funds Disbursement Booster,
     Bills Pay
 
 2. Name = <Customer Name>

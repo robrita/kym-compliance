@@ -83,7 +83,7 @@ Enable Azure Monitor integration for comprehensive visibility into Cosmos DB per
 public static class CosmosDbTelemetry
 {
     public static void ConfigureWithAppInsights(
-        CosmosClientOptions options, 
+        CosmosClientOptions options,
         TelemetryClient telemetry)
     {
         // Track all operations as dependencies
@@ -91,7 +91,7 @@ public static class CosmosDbTelemetry
         {
             DisableDistributedTracing = false  // Enable distributed tracing
         };
-        
+
         // Custom handler for detailed telemetry
         options.CustomHandlers.Add(new AppInsightsHandler(telemetry));
     }
@@ -100,24 +100,24 @@ public static class CosmosDbTelemetry
 public class AppInsightsHandler : RequestHandler
 {
     private readonly TelemetryClient _telemetry;
-    
+
     public override async Task<ResponseMessage> SendAsync(
-        RequestMessage request, 
+        RequestMessage request,
         CancellationToken cancellationToken)
     {
         using var operation = _telemetry.StartOperation<DependencyTelemetry>(
-            "CosmosDB", 
+            "CosmosDB",
             request.RequestUri.ToString());
-        
+
         operation.Telemetry.Type = "Azure DocumentDB";
         operation.Telemetry.Target = request.RequestUri.Host;
-        
+
         var response = await base.SendAsync(request, cancellationToken);
-        
+
         operation.Telemetry.Success = response.IsSuccessStatusCode;
         operation.Telemetry.ResultCode = ((int)response.StatusCode).ToString();
         operation.Telemetry.Properties["RU"] = response.Headers.RequestCharge.ToString();
-        
+
         return response;
     }
 }
@@ -129,7 +129,7 @@ public class AppInsightsHandler : RequestHandler
 // RU consumption by operation
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
-| summarize TotalRU = sum(requestCharge_s), 
+| summarize TotalRU = sum(requestCharge_s),
             AvgRU = avg(requestCharge_s),
             Count = count()
     by OperationName
@@ -139,7 +139,7 @@ AzureDiagnostics
 AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.DOCUMENTDB"
 | where duration_s > 100  // > 100ms
-| project TimeGenerated, OperationName, duration_s, 
+| project TimeGenerated, OperationName, duration_s,
           requestCharge_s, partitionKey_s, querytext_s
 
 // Storage growth trend

@@ -20,3 +20,16 @@ class UploadRepository(BaseRepository):
             parameters=[{"name": "@id", "value": upload_id}],
         )
         return results[0] if results else None
+
+    async def get_active_for_partner(self, partner_id: str) -> dict[str, Any] | None:
+        """Return the most recent active, non-expired upload for a partner."""
+        results = await self.query(
+            (
+                "SELECT TOP 1 * FROM c "
+                "WHERE c.partnerId = @partnerId "
+                "AND c.status = 'active' "
+                "ORDER BY c.createdAt DESC"
+            ),
+            parameters=[{"name": "@partnerId", "value": partner_id}],
+        )
+        return results[0] if results else None

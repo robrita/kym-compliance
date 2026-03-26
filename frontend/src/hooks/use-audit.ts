@@ -6,7 +6,9 @@ export function useAuditTrail(entityId: string | undefined, entityType: string |
   return useQuery<AuditEvent[]>({
     queryKey: ["audit-trail", entityId, entityType],
     queryFn: () =>
-      apiFetch(`/audit-trail?entityId=${encodeURIComponent(entityId!)}&entityType=${encodeURIComponent(entityType!)}`),
+      apiFetch(
+        `/audit-trail?entityId=${encodeURIComponent(entityId!)}&entityType=${encodeURIComponent(entityType!)}`,
+      ),
     enabled: !!entityId && !!entityType,
   });
 }

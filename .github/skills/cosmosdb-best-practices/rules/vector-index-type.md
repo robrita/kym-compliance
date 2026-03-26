@@ -30,7 +30,7 @@ var properties = new ContainerProperties("documents", "/category")
 
 ```python
 # Python - Missing excluded paths for vectors
-indexing_policy = { 
+indexing_policy = {
     "includedPaths": [{"path": "/*"}],
     "vectorIndexes": [
         {"path": "/embedding", "type": "quantizedFlat"}
@@ -44,9 +44,9 @@ indexing_policy = {
 ```csharp
 // .NET - SDK 3.45.0+
 ContainerProperties properties = new ContainerProperties(
-    id: "documents", 
+    id: "documents",
     partitionKeyPath: "/category")
-{   
+{
     VectorEmbeddingPolicy = new(collection),
     IndexingPolicy = new IndexingPolicy()
     {
@@ -68,24 +68,24 @@ properties.IndexingPolicy.ExcludedPaths.Add(new ExcludedPath { Path = "/embeddin
 
 ```python
 # Python
-indexing_policy = { 
-    "includedPaths": [{"path": "/*"}], 
+indexing_policy = {
+    "includedPaths": [{"path": "/*"}],
     "excludedPaths": [
         {"path": "/\"_etag\"/?"},
         {"path": "/embedding/*"}  # CRITICAL: Exclude vector path
-    ], 
+    ],
     "vectorIndexes": [
         {
-            "path": "/embedding", 
+            "path": "/embedding",
             "type": "quantizedFlat"  # or "diskANN" for larger datasets
         }
-    ] 
+    ]
 }
 
-container = db.create_container_if_not_exists( 
-    id="documents", 
-    partition_key=PartitionKey(path='/category'), 
-    indexing_policy=indexing_policy, 
+container = db.create_container_if_not_exists(
+    id="documents",
+    partition_key=PartitionKey(path='/category'),
+    indexing_policy=indexing_policy,
     vector_embedding_policy=vector_embedding_policy
 )
 ```

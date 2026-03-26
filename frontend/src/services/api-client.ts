@@ -1,4 +1,4 @@
-import { getActivePersona } from "../contexts/dev-auth-context";
+import { getActivePersona } from "../contexts/use-dev-auth";
 import { captureClientError } from "./telemetry-client";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api/v1";

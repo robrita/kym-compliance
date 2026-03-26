@@ -35,24 +35,24 @@ Add read regions in geographic locations close to your users. Reads can be serve
     "properties": {
         "locations": [
             // Primary write region
-            { 
-                "locationName": "West US 2", 
-                "failoverPriority": 0 
+            {
+                "locationName": "West US 2",
+                "failoverPriority": 0
             },
             // Read replica for European users
-            { 
-                "locationName": "West Europe", 
-                "failoverPriority": 1 
+            {
+                "locationName": "West Europe",
+                "failoverPriority": 1
             },
             // Read replica for Asian users
-            { 
-                "locationName": "Southeast Asia", 
-                "failoverPriority": 2 
+            {
+                "locationName": "Southeast Asia",
+                "failoverPriority": 2
             },
             // Read replica for Australian users
-            { 
-                "locationName": "Australia East", 
-                "failoverPriority": 3 
+            {
+                "locationName": "Australia East",
+                "failoverPriority": 3
             }
         ]
     }
@@ -88,9 +88,9 @@ var asiaClient = new CosmosClient(connectionString, new CosmosClientOptions
 // Dynamic region selection based on deployment
 public static CosmosClient CreateRegionalClient(string connectionString)
 {
-    var deploymentRegion = Environment.GetEnvironmentVariable("AZURE_REGION") 
+    var deploymentRegion = Environment.GetEnvironmentVariable("AZURE_REGION")
         ?? "westus2";
-    
+
     var preferredRegions = deploymentRegion.ToLower() switch
     {
         "westeurope" or "northeurope" => new List<string>
@@ -110,7 +110,7 @@ public static CosmosClient CreateRegionalClient(string connectionString)
             Regions.WestUS2, Regions.EastUS2
         }
     };
-    
+
     return new CosmosClient(connectionString, new CosmosClientOptions
     {
         ApplicationPreferredRegions = preferredRegions

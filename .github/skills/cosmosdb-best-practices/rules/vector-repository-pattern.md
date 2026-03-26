@@ -25,7 +25,7 @@ When implementing vector search, use a repository pattern to encapsulate Cosmos 
 async def search(request: SearchRequest):
     # Vector search logic mixed with API logic
     query = f"""
-        SELECT TOP {request.limit} c.title, 
+        SELECT TOP {request.limit} c.title,
                VectorDistance(c.embedding, @embedding) AS score
         FROM c ORDER BY VectorDistance(c.embedding, @embedding)
     """
@@ -51,10 +51,10 @@ public class DocumentService {
 # Python - GOOD: Repository pattern
 class DocumentRepository:
     """Repository for documents with vector search capabilities"""
-    
+
     def __init__(self, container: ContainerProxy):
         self.container = container
-    
+
     async def insert_document(self, document: DocumentChunk) -> DocumentChunk:
         """Insert document with vector embedding."""
         try:
@@ -64,7 +64,7 @@ class DocumentRepository:
         except CosmosHttpResponseError as e:
             logger.error(f"Failed to insert document: {e.message}")
             raise
-    
+
     async def vector_search(
         self,
         query_embedding: List[float],
@@ -76,29 +76,29 @@ class DocumentRepository:
         try:
             # Build parameterized query
             query = """
-                SELECT TOP @limit 
+                SELECT TOP @limit
                     c.id, c.title, c.content, c.category, c.metadata,
                     VectorDistance(c.embedding, @queryVector) AS similarityScore
                 FROM c
                 WHERE VectorDistance(c.embedding, @queryVector) > @threshold
             """
-            
+
             # Add optional filters
             if category_filter:
                 query += " AND c.category = @category"
-            
+
             query += " ORDER BY VectorDistance(c.embedding, @queryVector)"
-            
+
             # Build parameters
             parameters = [
                 {"name": "@queryVector", "value": query_embedding},
                 {"name": "@limit", "value": limit},
                 {"name": "@threshold", "value": similarity_threshold}
             ]
-            
+
             if category_filter:
                 parameters.append({"name": "@category", "value": category_filter})
-            
+
             # Execute query
             items = list(self.container.query_items(
                 query=query,
@@ -106,7 +106,7 @@ class DocumentRepository:
                 enable_cross_partition_query=True,
                 populate_query_metrics=True
             ))
-            
+
             # Convert to domain models
             results = []
             for item in items:
@@ -116,13 +116,13 @@ class DocumentRepository:
                 item['metadata']['similarityScore'] = score
                 item['embedding'] = []  # Exclude from response for performance
                 results.append(DocumentChunk(**item))
-            
+
             return results
-            
+
         except CosmosHttpResponseError as e:
             logger.error(f"Vector search failed: {e.message}")
             raise
-    
+
     async def get_document(self, document_id: str, category: str) -> Optional[DocumentChunk]:
         """Point read with partition key."""
         try:
@@ -153,9 +153,9 @@ public interface IDocumentRepository
 {
     Task<DocumentChunk> InsertDocumentAsync(DocumentChunk document);
     Task<List<DocumentChunk>> VectorSearchAsync(
-        float[] queryEmbedding, 
-        int limit = 5, 
-        double similarityThreshold = 0.0, 
+        float[] queryEmbedding,
+        int limit = 5,
+        double similarityThreshold = 0.0,
         string? categoryFilter = null);
     Task<DocumentChunk?> GetDocumentAsync(string id, string category);
 }
@@ -190,16 +190,16 @@ public class DocumentRepository : IDocumentRepository
     }
 
     public async Task<List<DocumentChunk>> VectorSearchAsync(
-        float[] queryEmbedding, 
+        float[] queryEmbedding,
         int limit = 5,
-        double similarityThreshold = 0.0, 
+        double similarityThreshold = 0.0,
         string? categoryFilter = null)
     {
         try
         {
             // Build query
             var queryText = @"
-                SELECT TOP @limit 
+                SELECT TOP @limit
                     c.id, c.title, c.content, c.category, c.metadata,
                     VectorDistance(c.embedding, @queryVector) AS similarityScore
                 FROM c
@@ -231,9 +231,9 @@ public class DocumentRepository : IDocumentRepository
             {
                 var response = await iterator.ReadNextAsync();
                 results.AddRange(response);
-                
+
                 // Log RU consumption
-                _logger.LogDebug("Vector search consumed {RU} RUs", 
+                _logger.LogDebug("Vector search consumed {RU} RUs",
                     response.RequestCharge);
             }
 
@@ -312,7 +312,7 @@ class DocumentRepository {
 
         try {
             let query = `
-                SELECT TOP @limit 
+                SELECT TOP @limit
                     c.id, c.title, c.content, c.category, c.metadata,
                     VectorDistance(c.embedding, @queryVector) AS similarityScore
                 FROM c
@@ -364,9 +364,9 @@ class DocumentRepository {
 
 // Usage
 const documentRepo = new DocumentRepository(container);
-const results = await documentRepo.vectorSearch(embedding, { 
-    limit: 10, 
-    categoryFilter: 'ai' 
+const results = await documentRepo.vectorSearch(embedding, {
+    limit: 10,
+    categoryFilter: 'ai'
 });
 ```
 

@@ -74,13 +74,7 @@ export function PartnersPage() {
     const token = searchParams.get("token");
     const partnerId = searchParams.get("partnerId");
     const yearCreated = searchParams.get("yearCreated");
-    if (
-      mode === "confirmation" &&
-      taskId &&
-      partnerId &&
-      yearCreated &&
-      !confirmationTarget
-    ) {
+    if (mode === "confirmation" && taskId && partnerId && yearCreated && !confirmationTarget) {
       setSelected(null);
       setConfirmationTarget({
         taskId,
@@ -155,57 +149,59 @@ export function PartnersPage() {
 
       {isPageLocked && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200">
-          The partners page is currently locked for editing. Nominations and partner selection are disabled. Contact an admin or supervisor to unlock.
+          The partners page is currently locked for editing. Nominations and partner selection are
+          disabled. Contact an admin or supervisor to unlock.
         </div>
       )}
 
       {canEdit && (
-      <Card>
-        <CardBody className="space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="min-w-[220px] flex-1">
-              <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
-                Account Manager
-              </label>
-              <select
-                value={selectedManagerId}
-                onChange={(e) => setSelectedManagerId(e.target.value)}
-                className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white"
+        <Card>
+          <CardBody className="space-y-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-[220px] flex-1">
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Account Manager
+                </label>
+                <select
+                  value={selectedManagerId}
+                  onChange={(e) => setSelectedManagerId(e.target.value)}
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white"
+                >
+                  <option value="">Select from directory</option>
+                  {(accountManagers ?? []).map((manager) => (
+                    <option key={manager.id} value={manager.id}>
+                      {manager.name} ({manager.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Button
+                onClick={handleSendNomination}
+                loading={nominateMutation.isPending}
+                disabled={!canSend}
               >
-                <option value="">Select from directory</option>
-                {(accountManagers ?? []).map((manager) => (
-                  <option key={manager.id} value={manager.id}>
-                    {manager.name} ({manager.email})
-                  </option>
-                ))}
-              </select>
+                Send nomination
+              </Button>
             </div>
-            <Button
-              onClick={handleSendNomination}
-              loading={nominateMutation.isPending}
-              disabled={!canSend}
-            >
-              Send nomination
-            </Button>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-navy-600 dark:text-[var(--color-text-secondary)]">
-            <span>
-              Selected on current page: <strong>{selectedPartners.length}</strong>
-            </span>
-            <span>
-              Default due days: {workflowConfig?.defaultDueDays ?? 7} | Nudge interval: {workflowConfig?.nudgeIntervalDays ?? 1} day(s)
-            </span>
-          </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-navy-600 dark:text-[var(--color-text-secondary)]">
+              <span>
+                Selected on current page: <strong>{selectedPartners.length}</strong>
+              </span>
+              <span>
+                Default due days: {workflowConfig?.defaultDueDays ?? 7} | Nudge interval:{" "}
+                {workflowConfig?.nudgeIntervalDays ?? 1} day(s)
+              </span>
+            </div>
 
-          {nominateMutation.error && (
-            <div className="alert-danger">{nominateMutation.error.message}</div>
-          )}
-          {nominateMutation.isSuccess && (
-            <div className="alert-success">Nomination sent successfully.</div>
-          )}
-        </CardBody>
-      </Card>
+            {nominateMutation.error && (
+              <div className="alert-danger">{nominateMutation.error.message}</div>
+            )}
+            {nominateMutation.isSuccess && (
+              <div className="alert-success">Nomination sent successfully.</div>
+            )}
+          </CardBody>
+        </Card>
       )}
 
       <PartnersList
@@ -222,10 +218,7 @@ export function PartnersPage() {
         title={selected?.name ?? "Partner Details"}
       >
         {selected && (
-          <PartnerDetailPanel
-            partnerId={selected.id}
-            yearCreated={selected.yearCreated}
-          />
+          <PartnerDetailPanel partnerId={selected.id} yearCreated={selected.yearCreated} />
         )}
       </SlideOver>
 

@@ -8,9 +8,9 @@ import type {
   PartnerNominationResponse,
   PartnerTask,
   PartnerTaskFeedbackItem,
-
   RoleAccessMatrixResponse,
   TrackerCheckerFeedbackRequest,
+  TrackerMakerDirectReviewRequest,
   TrackerMakerSendRequest,
   TrackerSendNoticeRequest,
   TrackerTask,
@@ -32,10 +32,12 @@ export function fetchPartners(
   if (params?.search) searchParams.set("search", params.search);
   if (params?.product) searchParams.set("product", params.product);
   if (params?.companyIndustry) searchParams.set("companyIndustry", params.companyIndustry);
-  if (params?.businessAddressRegion) searchParams.set("businessAddressRegion", params.businessAddressRegion);
+  if (params?.businessAddressRegion)
+    searchParams.set("businessAddressRegion", params.businessAddressRegion);
   if (params?.confirmationStatus) searchParams.set("confirmationStatus", params.confirmationStatus);
   if (params?.trackerStatus) searchParams.set("trackerStatus", params.trackerStatus);
-  if (params?.trackerAttentionSeverity) searchParams.set("trackerAttentionSeverity", params.trackerAttentionSeverity);
+  if (params?.trackerAttentionSeverity)
+    searchParams.set("trackerAttentionSeverity", params.trackerAttentionSeverity);
   if (params?.yearCreated) searchParams.set("yearCreated", params.yearCreated);
   searchParams.set("offset", String(offset));
   searchParams.set("limit", String(limit));
@@ -46,7 +48,9 @@ export function fetchPartnerById(id: string, yearCreated: string): Promise<Partn
   return apiFetch<Partner>(`/partners/${id}?yearCreated=${encodeURIComponent(yearCreated)}`);
 }
 
-export function nominatePartners(body: PartnerNominationRequest): Promise<PartnerNominationResponse> {
+export function nominatePartners(
+  body: PartnerNominationRequest,
+): Promise<PartnerNominationResponse> {
   return apiFetch<PartnerNominationResponse>("/partners/workflow/nominate", {
     method: "POST",
     body: JSON.stringify(body),
@@ -114,9 +118,7 @@ export function deleteAccountManager(managerId: string): Promise<void> {
 
 export function fetchPartnerTask(taskId: string, token?: string): Promise<PartnerTask> {
   const qs = token ? `?token=${encodeURIComponent(token)}` : "";
-  return apiFetch<PartnerTask>(
-    `/partners/workflow/tasks/${encodeURIComponent(taskId)}${qs}`,
-  );
+  return apiFetch<PartnerTask>(`/partners/workflow/tasks/${encodeURIComponent(taskId)}${qs}`);
 }
 
 export function submitPartnerTaskFeedback(
@@ -171,8 +173,6 @@ export function resendTaskEmail(
   );
 }
 
-
-
 export function fetchLatestTrackerTask(
   partnerId: string,
   yearCreated: string,
@@ -181,11 +181,17 @@ export function fetchLatestTrackerTask(
   return apiFetch<TrackerTask>(`/partners/tracker/tasks/latest?${searchParams.toString()}`);
 }
 
-
-export function sendTrackerReview(
-  body: TrackerMakerSendRequest,
-): Promise<TrackerTask> {
+export function sendTrackerReview(body: TrackerMakerSendRequest): Promise<TrackerTask> {
   return apiFetch<TrackerTask>("/partners/tracker/tasks/send-review", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function sendTrackerReviewDirect(
+  body: TrackerMakerDirectReviewRequest,
+): Promise<TrackerTask> {
+  return apiFetch<TrackerTask>("/partners/tracker/tasks/send-review-direct", {
     method: "POST",
     body: JSON.stringify(body),
   });
@@ -195,21 +201,32 @@ export function submitTrackerCheckerFeedback(
   taskId: string,
   body: TrackerCheckerFeedbackRequest,
 ): Promise<TrackerTask> {
-  return apiFetch<TrackerTask>(`/partners/tracker/tasks/${encodeURIComponent(taskId)}/checker-feedback`, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-}
-
-export function sendTrackerNotice(
-  taskId: string,
-  body: TrackerSendNoticeRequest,
-): Promise<TrackerTask> {
   return apiFetch<TrackerTask>(
-    `/partners/tracker/tasks/${encodeURIComponent(taskId)}/send-notice`,
+    `/partners/tracker/tasks/${encodeURIComponent(taskId)}/checker-feedback`,
     {
       method: "POST",
       body: JSON.stringify(body),
     },
   );
+}
+
+export function sendTrackerNotice(
+  taskId: string | null,
+  body: TrackerSendNoticeRequest,
+): Promise<TrackerTask> {
+  const path = taskId
+    ? `/partners/tracker/tasks/${encodeURIComponent(taskId)}/send-notice`
+    : "/partners/tracker/tasks/send-notice";
+  return apiFetch<TrackerTask>(path, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function prepareUploadLink(
+  partnerId: string,
+  yearCreated: string,
+): Promise<{ uploadId: string; uploadLink: string; uploadExpiresAt: string }> {
+  const searchParams = new URLSearchParams({ partnerId, yearCreated });
+  return apiFetch(`/partners/tracker/prepare-upload-link?${searchParams.toString()}`);
 }

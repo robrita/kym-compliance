@@ -35,8 +35,14 @@ export function PartnersList({
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const selectionEnabled = !!(selectedPartnerKeys && onTogglePartnerSelection && onToggleVisibleSelection);
-  const selectableItems = items.filter((item) => !item.confirmationLocked && !item.confirmationStatus);
+  const selectionEnabled = !!(
+    selectedPartnerKeys &&
+    onTogglePartnerSelection &&
+    onToggleVisibleSelection
+  );
+  const selectableItems = items.filter(
+    (item) => !item.confirmationLocked && !item.confirmationStatus,
+  );
   const allVisibleSelected =
     selectionEnabled &&
     selectableItems.length > 0 &&
@@ -57,40 +63,40 @@ export function PartnersList({
       {/* Search + filters */}
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <FilterSelect
-          label="Product"
-          value={params.product}
-          onChange={(v) => handleFilterChange("product", v)}
-          options={["EasyBiz Bundle", "EasyBiz Bundle + Funds Disbursement Booster"]}
-        />
-        <FilterSelect
-          label="Industry"
-          value={params.companyIndustry}
-          onChange={(v) => handleFilterChange("companyIndustry", v)}
-          options={["Food", "Convenience Store", "Healthcare", "Retail", "Transportation"]}
-        />
-        <FilterSelect
-          label="Region"
-          value={params.businessAddressRegion}
-          onChange={(v) => handleFilterChange("businessAddressRegion", v)}
-          options={[
-            "National Capital Region (NCR)",
-            "Region III (Central Luzon)",
-            "Region IV-A (CALABARZON)",
-            "Region VII (Central Visayas)",
-          ]}
-        />
-        <FilterSelect
-          label="Confirmation Status"
-          value={params.confirmationStatus}
-          onChange={(v) => handleFilterChange("confirmationStatus", v)}
-          options={[
-            "awaitingAccountManager",
-            "feedbackSubmitted",
-            "returnedForClarification",
-            "confirmed",
-          ]}
-        />
+          <FilterSelect
+            label="Product"
+            value={params.product}
+            onChange={(v) => handleFilterChange("product", v)}
+            options={["EasyBiz Bundle", "EasyBiz Bundle + Funds Disbursement Booster"]}
+          />
+          <FilterSelect
+            label="Industry"
+            value={params.companyIndustry}
+            onChange={(v) => handleFilterChange("companyIndustry", v)}
+            options={["Food", "Convenience Store", "Healthcare", "Retail", "Transportation"]}
+          />
+          <FilterSelect
+            label="Region"
+            value={params.businessAddressRegion}
+            onChange={(v) => handleFilterChange("businessAddressRegion", v)}
+            options={[
+              "National Capital Region (NCR)",
+              "Region III (Central Luzon)",
+              "Region IV-A (CALABARZON)",
+              "Region VII (Central Visayas)",
+            ]}
+          />
+          <FilterSelect
+            label="Confirmation Status"
+            value={params.confirmationStatus}
+            onChange={(v) => handleFilterChange("confirmationStatus", v)}
+            options={[
+              "awaitingAccountManager",
+              "feedbackSubmitted",
+              "returnedForClarification",
+              "confirmed",
+            ]}
+          />
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
@@ -113,9 +119,7 @@ export function PartnersList({
         </div>
       )}
 
-      {error && (
-        <div className="alert-danger">Error loading partners: {error.message}</div>
-      )}
+      {error && <div className="alert-danger">Error loading partners: {error.message}</div>}
 
       {!isLoading && !error && (
         <Card>
@@ -133,16 +137,18 @@ export function PartnersList({
                 <thead>
                   <tr className="border-b dark:border-[var(--color-border)]">
                     {selectionEnabled && (
-                    <th className="table-header w-10">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 rounded border-navy-300 text-primary-600 focus:ring-primary-500"
-                        checked={allVisibleSelected}
-                        disabled={selectableItems.length === 0}
-                        onChange={(e) => onToggleVisibleSelection!(selectableItems, e.target.checked)}
-                        aria-label="Select all visible partners"
-                      />
-                    </th>
+                      <th className="table-header w-10">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-navy-300 text-primary-600 focus:ring-primary-500"
+                          checked={allVisibleSelected}
+                          disabled={selectableItems.length === 0}
+                          onChange={(e) =>
+                            onToggleVisibleSelection!(selectableItems, e.target.checked)
+                          }
+                          aria-label="Select all visible partners"
+                        />
+                      </th>
                     )}
                     <th className="table-header">Name</th>
                     <th className="table-header">Business Name</th>
@@ -170,16 +176,16 @@ export function PartnersList({
                       onClick={() => onSelect(p)}
                     >
                       {selectionEnabled && (
-                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 rounded border-navy-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
-                          checked={selectedPartnerKeys!.includes(partnerKey(p))}
-                          disabled={p.confirmationLocked || !!p.confirmationStatus}
-                          onChange={(e) => onTogglePartnerSelection!(p, e.target.checked)}
-                          aria-label={`Select ${p.name}`}
-                        />
-                      </td>
+                        <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 rounded border-navy-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
+                            checked={selectedPartnerKeys!.includes(partnerKey(p))}
+                            disabled={p.confirmationLocked || !!p.confirmationStatus}
+                            onChange={(e) => onTogglePartnerSelection!(p, e.target.checked)}
+                            aria-label={`Select ${p.name}`}
+                          />
+                        </td>
                       )}
                       <td className="px-4 py-3 font-medium text-primary-600 dark:text-primary-300">
                         {p.name}

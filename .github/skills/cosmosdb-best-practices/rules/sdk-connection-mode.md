@@ -30,17 +30,17 @@ var client = new CosmosClient(connectionString, new CosmosClientOptions
 {
     // Direct mode connects straight to backend partitions
     ConnectionMode = ConnectionMode.Direct,
-    
+
     // Protocol.Tcp for best performance (default in Direct mode)
     // Uses persistent connections
-    
+
     // Configure connection limits for high throughput
     MaxRequestsPerTcpConnection = 30,
     MaxTcpConnectionsPerEndpoint = 65535,
-    
+
     // Idle connection timeout
     IdleTcpConnectionTimeout = TimeSpan.FromMinutes(10),
-    
+
     // Enable connection recovery
     EnableTcpConnectionEndpointRediscovery = true
 });
@@ -68,23 +68,23 @@ var productionClient = new CosmosClient(connectionString, new CosmosClientOption
 {
     ApplicationName = "MyProductionApp",
     ConnectionMode = ConnectionMode.Direct,
-    
+
     // Retry configuration
     MaxRetryAttemptsOnRateLimitedRequests = 9,
     MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30),
-    
+
     // Connection management
     MaxRequestsPerTcpConnection = 30,
     MaxTcpConnectionsPerEndpoint = 65535,
     PortReuseMode = PortReuseMode.PrivatePortPool,
-    
+
     // Serialization (optional optimization)
     SerializerOptions = new CosmosSerializationOptions
     {
         PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase,
         IgnoreNullValues = true
     },
-    
+
     // Consistency (if different from account default)
     ConsistencyLevel = ConsistencyLevel.Session
 });

@@ -77,7 +77,7 @@ var telemetryContainer = new ContainerProperties
     Id = "telemetry",
     PartitionKeyPath = "/deviceId",
     IndexingPolicy = telemetryPolicy,
-    
+
     // Enable analytical store for querying via Synapse
     AnalyticalStorageTimeToLiveInSeconds = -1
 };
@@ -96,7 +96,7 @@ var hybridPolicy = new IndexingPolicy
 {
     IndexingMode = IndexingMode.Consistent,
     Automatic = true,
-    
+
     // Only index fields you query
     IncludedPaths =
     {

@@ -76,23 +76,23 @@ For any proposed change or identified issue, complete this template:
 CHANGE/ISSUE: [Brief description]
 
 DIRECTLY AFFECTS:
-- [ ] File(s): 
-- [ ] API endpoint(s): 
-- [ ] Data model(s): 
-- [ ] User flow(s): 
+- [ ] File(s):
+- [ ] API endpoint(s):
+- [ ] Data model(s):
+- [ ] User flow(s):
 
 INDIRECTLY AFFECTS:
-- [ ] Dependent modules: 
-- [ ] Test coverage: 
-- [ ] Documentation: 
-- [ ] Performance characteristics: 
+- [ ] Dependent modules:
+- [ ] Test coverage:
+- [ ] Documentation:
+- [ ] Performance characteristics:
 
 UNKNOWNS REQUIRING CLARIFICATION:
-1. 
-2. 
+1.
+2.
 
 CONFIDENCE LEVEL: [High / Medium / Low]
-REASON FOR CONFIDENCE LEVEL: 
+REASON FOR CONFIDENCE LEVEL:
 ```
 
 ### 7. Output Format

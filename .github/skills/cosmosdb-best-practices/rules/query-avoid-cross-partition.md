@@ -64,9 +64,9 @@ await foreach (var item in iterator)
 ```csharp
 // Use GetItemLinqQueryable with partition key
 var results = container.GetItemLinqQueryable<Order>(
-    requestOptions: new QueryRequestOptions 
-    { 
-        PartitionKey = new PartitionKey(customerId) 
+    requestOptions: new QueryRequestOptions
+    {
+        PartitionKey = new PartitionKey(customerId)
     })
     .Where(o => o.Status == "active")
     .ToFeedIterator();

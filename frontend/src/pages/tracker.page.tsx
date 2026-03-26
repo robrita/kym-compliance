@@ -8,20 +8,27 @@ import {
   useLatestTrackerTask,
   usePartner,
   usePartners,
+  usePrepareUploadLink,
   useSendTrackerNotice,
   useSendTrackerReview,
+  useSendTrackerReviewDirect,
   useSubmitTrackerCheckerFeedback,
 } from "../hooks/use-partners";
-import type { PartnerListItem, PartnerSearchParams, TrackerAttentionSeverity, TrackerEmailThreadEntry } from "../types/partner";
+import type {
+  PartnerListItem,
+  PartnerSearchParams,
+  TrackerAttentionSeverity,
+  TrackerEmailThreadEntry,
+} from "../types/partner";
 
 const PAGE_SIZE = 50;
 
 const trackerStatusBadge: Record<string, string> = {
-  pendingCheckerReview: "badge-warning",
-  returnedForMaker: "badge-danger",
-  reviewed: "badge-success",
   emailSent: "badge-info",
   emailReceived: "badge-info",
+  pendingCheckerReview: "badge-warning",
+  returnedForMaker: "badge-danger",
+  approved: "badge-success",
 };
 
 const severityBadge: Record<string, string> = {
@@ -93,22 +100,18 @@ export function TrackerPage() {
               value={params.trackerStatus}
               onChange={(v) => handleFilterChange("trackerStatus", v)}
               options={[
-                "pendingCheckerReview",
-                "returnedForMaker",
-                "reviewed",
                 "emailSent",
                 "emailReceived",
+                "pendingCheckerReview",
+                "returnedForMaker",
+                "approved",
               ]}
             />
             <FilterSelect
               label="Severity"
               value={params.trackerAttentionSeverity}
               onChange={(v) => handleFilterChange("trackerAttentionSeverity", v)}
-              options={[
-                "critical",
-                "high",
-                "normal",
-              ]}
+              options={["critical", "high", "normal"]}
             />
           </div>
           <div>
@@ -137,7 +140,9 @@ export function TrackerPage() {
           <Card>
             <CardBody>
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-navy-900 dark:text-[var(--color-text)]">Partner List</h3>
+                <h3 className="text-lg font-semibold text-navy-900 dark:text-[var(--color-text)]">
+                  Partner List
+                </h3>
                 <span className="text-sm text-navy-500 dark:text-[var(--color-text-tertiary)]">
                   {total} total partner{total !== 1 ? "s" : ""}
                 </span>
@@ -159,7 +164,10 @@ export function TrackerPage() {
                   <tbody>
                     {items.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-navy-400 dark:text-[var(--color-text-tertiary)]">
+                        <td
+                          colSpan={7}
+                          className="px-4 py-8 text-center text-navy-400 dark:text-[var(--color-text-tertiary)]"
+                        >
                           No partners found.
                         </td>
                       </tr>
@@ -170,28 +178,29 @@ export function TrackerPage() {
                         className="table-row-hover border-b last:border-0 dark:border-[var(--color-border)] cursor-pointer"
                         onClick={() => setSelected(partner)}
                       >
-                        <td className="px-4 py-3 font-medium text-primary-600 dark:text-primary-300">{partner.name}</td>
-                        <td className="px-4 py-3 text-navy-700 dark:text-[var(--color-text-secondary)]">{partner.businessRegisteredName}</td>
+                        <td className="px-4 py-3 font-medium text-primary-600 dark:text-primary-300">
+                          {partner.name}
+                        </td>
+                        <td className="px-4 py-3 text-navy-700 dark:text-[var(--color-text-secondary)]">
+                          {partner.businessRegisteredName}
+                        </td>
                         <td className="px-4 py-3">
                           <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-900/40 dark:text-primary-200">
                             {partner.product}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-navy-600 dark:text-[var(--color-text-tertiary)]">{partner.companyIndustry}</td>
-                        <td className="px-4 py-3 text-navy-600 dark:text-[var(--color-text-tertiary)]">{partner.businessAddressRegion}</td>
+                        <td className="px-4 py-3 text-navy-600 dark:text-[var(--color-text-tertiary)]">
+                          {partner.companyIndustry}
+                        </td>
+                        <td className="px-4 py-3 text-navy-600 dark:text-[var(--color-text-tertiary)]">
+                          {partner.businessAddressRegion}
+                        </td>
                         <td className="px-4 py-3">
-                          {partner.trackerStatus === "reviewed" && canCheckerAction ? (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEmailDraftPartner(partner);
-                              }}
-                              className={`rounded-md border px-2 py-1 text-xs font-semibold underline-offset-2 transition hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500 ${trackerStatusBadge.reviewed}`}
-                            >
-                              reviewed
-                            </button>
-                          ) : (partner.trackerStatus === "emailSent" || partner.trackerStatus === "emailReceived") && canCheckerAction ? (
+                          {(partner.trackerStatus === "emailSent" ||
+                            partner.trackerStatus === "emailReceived" ||
+                            partner.trackerStatus === "pendingCheckerReview" ||
+                            partner.trackerStatus === "approved") &&
+                          canSendReview ? (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -202,17 +211,42 @@ export function TrackerPage() {
                             >
                               {partner.trackerStatus}
                             </button>
+                          ) : partner.trackerStatus === "returnedForMaker" && canSendReview ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelected(partner);
+                              }}
+                              className={`rounded-md border px-2 py-1 text-xs font-semibold underline-offset-2 transition hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500 ${trackerStatusBadge.returnedForMaker}`}
+                            >
+                              returnedForMaker
+                            </button>
                           ) : partner.trackerStatus ? (
-                            <span className={trackerStatusBadge[partner.trackerStatus] ?? "badge-neutral"}>{partner.trackerStatus}</span>
+                            <span
+                              className={
+                                trackerStatusBadge[partner.trackerStatus] ?? "badge-neutral"
+                              }
+                            >
+                              {partner.trackerStatus}
+                            </span>
                           ) : (
                             <span className="badge-neutral">open</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
                           {partner.trackerAttentionSeverity ? (
-                            <span className={severityBadge[partner.trackerAttentionSeverity] ?? "badge-neutral"}>{partner.trackerAttentionSeverity}</span>
+                            <span
+                              className={
+                                severityBadge[partner.trackerAttentionSeverity] ?? "badge-neutral"
+                              }
+                            >
+                              {partner.trackerAttentionSeverity}
+                            </span>
                           ) : (
-                            <span className="text-xs text-navy-400 dark:text-[var(--color-text-tertiary)]">—</span>
+                            <span className="text-xs text-navy-400 dark:text-[var(--color-text-tertiary)]">
+                              —
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -252,17 +286,33 @@ export function TrackerPage() {
         )}
       </div>
 
-      <SlideOver open={!!selected} onClose={() => setSelected(null)} title={selected?.name ?? "Partner Details"}>
+      <SlideOver
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        title={selected?.name ?? "Partner Details"}
+      >
         {selected && (
           <TrackerDetailPanel
             partner={selected}
             canSendReview={canSendReview}
             canCheckerAction={canCheckerAction}
+            onOpenEmailDraft={() => {
+              setSelected(null);
+              setEmailDraftPartner(selected);
+            }}
+            onOpenEmailThread={() => {
+              setSelected(null);
+              setEmailThreadPartner(selected);
+            }}
           />
         )}
       </SlideOver>
 
-      <SlideOver open={!!emailDraftPartner} onClose={() => setEmailDraftPartner(null)} title="Email Draft - Partner Notice">
+      <SlideOver
+        open={!!emailDraftPartner}
+        onClose={() => setEmailDraftPartner(null)}
+        title="Email Draft - Document Request"
+      >
         {emailDraftPartner && (
           <TrackerEmailDraftPanel
             partner={emailDraftPartner}
@@ -274,10 +324,12 @@ export function TrackerPage() {
         )}
       </SlideOver>
 
-      <SlideOver open={!!emailThreadPartner} onClose={() => setEmailThreadPartner(null)} title="Email Thread">
-        {emailThreadPartner && (
-          <TrackerEmailThreadPanel partner={emailThreadPartner} />
-        )}
+      <SlideOver
+        open={!!emailThreadPartner}
+        onClose={() => setEmailThreadPartner(null)}
+        title="Email Thread"
+      >
+        {emailThreadPartner && <TrackerEmailThreadPanel partner={emailThreadPartner} />}
       </SlideOver>
     </div>
   );
@@ -287,13 +339,18 @@ function TrackerDetailPanel({
   partner,
   canSendReview,
   canCheckerAction,
+  onOpenEmailDraft,
+  onOpenEmailThread,
 }: {
   partner: PartnerListItem;
   canSendReview: boolean;
   canCheckerAction: boolean;
+  onOpenEmailDraft: () => void;
+  onOpenEmailThread: () => void;
 }) {
   const latestTaskQuery = useLatestTrackerTask(partner.id, partner.yearCreated);
   const sendReviewMutation = useSendTrackerReview();
+  const sendReviewDirectMutation = useSendTrackerReviewDirect();
   const checkerFeedbackMutation = useSubmitTrackerCheckerFeedback();
 
   const [attentionSeverity, setAttentionSeverity] = useState<TrackerAttentionSeverity>(
@@ -303,7 +360,9 @@ function TrackerDetailPanel({
   const [riskTagsInput, setRiskTagsInput] = useState("");
   const [documentValidationComment, setDocumentValidationComment] = useState("");
 
-  const [checkerDecision, setCheckerDecision] = useState<"needsCorrection" | "resolve">("needsCorrection");
+  const [checkerDecision, setCheckerDecision] = useState<"needsCorrection" | "approve">(
+    "needsCorrection",
+  );
   const [severityOverride, setSeverityOverride] = useState<"" | TrackerAttentionSeverity>("");
   const [feedbackComment, setFeedbackComment] = useState("");
 
@@ -311,6 +370,21 @@ function TrackerDetailPanel({
   const isPendingChecker = latestTask?.status === "pendingCheckerReview";
 
   async function handleSendReview() {
+    if (!latestTask) return;
+    const payload = {
+      taskId: latestTask.taskId,
+      attentionSeverity,
+      secondaryTags: parseTagInput(secondaryTagsInput),
+      riskTags: parseTagInput(riskTagsInput),
+      documentValidationComment: documentValidationComment.trim(),
+    };
+    await sendReviewMutation.mutateAsync(payload);
+    setDocumentValidationComment("");
+    setRiskTagsInput("");
+    setSecondaryTagsInput("");
+  }
+
+  async function handleSendReviewDirect() {
     const payload = {
       partnerId: partner.id,
       yearCreated: partner.yearCreated,
@@ -319,7 +393,7 @@ function TrackerDetailPanel({
       riskTags: parseTagInput(riskTagsInput),
       documentValidationComment: documentValidationComment.trim(),
     };
-    await sendReviewMutation.mutateAsync(payload);
+    await sendReviewDirectMutation.mutateAsync(payload);
     setDocumentValidationComment("");
     setRiskTagsInput("");
     setSecondaryTagsInput("");
@@ -346,23 +420,39 @@ function TrackerDetailPanel({
       <PartnerDetailPanel partnerId={partner.id} yearCreated={partner.yearCreated} />
 
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Latest Tracker Review</h3>
-        {latestTaskQuery.isLoading && <div className="text-xs text-navy-500 dark:text-[var(--color-text-tertiary)]">Loading latest review...</div>}
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+          Latest Tracker Review
+        </h3>
+        {latestTaskQuery.isLoading && (
+          <div className="text-xs text-navy-500 dark:text-[var(--color-text-tertiary)]">
+            Loading latest review...
+          </div>
+        )}
         {latestTaskQuery.isError && (
-          <div className="text-xs text-navy-500 dark:text-[var(--color-text-tertiary)]">No review history yet.</div>
+          <div className="text-xs text-navy-500 dark:text-[var(--color-text-tertiary)]">
+            No review history yet.
+          </div>
         )}
         {latestTask && (
           <div className="space-y-2 rounded-lg border border-navy-200 bg-white p-3 dark:border-[var(--color-border)] dark:bg-[var(--color-surface-alt)]">
             <CopyIdBadge label="Task ID" value={latestTask.taskId} />
             <div className="flex flex-wrap gap-2">
-              <span className={trackerStatusBadge[latestTask.status] ?? "badge-neutral"}>{latestTask.status}</span>
-              <span className={severityBadge[latestTask.attentionSeverity] ?? "badge-neutral"}>{latestTask.attentionSeverity}</span>
+              <span className={trackerStatusBadge[latestTask.status] ?? "badge-neutral"}>
+                {latestTask.status}
+              </span>
+              <span className={severityBadge[latestTask.attentionSeverity] ?? "badge-neutral"}>
+                {latestTask.attentionSeverity}
+              </span>
             </div>
-            <p className="text-navy-700 dark:text-[var(--color-text-secondary)]">{latestTask.documentValidationComment}</p>
+            <p className="text-navy-700 dark:text-[var(--color-text-secondary)]">
+              {latestTask.documentValidationComment}
+            </p>
             {latestTask.secondaryTags.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {latestTask.secondaryTags.map((tag) => (
-                  <span key={tag} className="badge-neutral">{tag}</span>
+                  <span key={tag} className="badge-neutral">
+                    {tag}
+                  </span>
                 ))}
               </div>
             )}
@@ -377,86 +467,220 @@ function TrackerDetailPanel({
 
       {canSendReview && (
         <section className="space-y-3 border-t border-navy-100 pt-4 dark:border-[var(--color-border)]">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Send Review</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+            Maker Actions
+          </h3>
 
           {isPendingChecker && (
-            <div className="alert-warning">A checker review is still pending for this partner.</div>
+            <div className="alert-warning">This task is pending checker review.</div>
+          )}
+          {latestTask?.status === "approved" && (
+            <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/40 dark:bg-green-900/20 dark:text-green-200">
+              This task has been approved by the checker.
+            </div>
           )}
 
-          <FilterSelect
-            label="Attention Severity"
-            value={attentionSeverity}
-            onChange={(value) => setAttentionSeverity((value || "normal") as TrackerAttentionSeverity)}
-            options={["critical", "high", "normal"]}
-          />
+          {/* Path A: Send email to partner (no task yet) */}
+          {!latestTask && (
+            <button type="button" className="btn-primary w-full" onClick={onOpenEmailDraft}>
+              Send Email to Partner
+            </button>
+          )}
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">Risk Profile Tags (comma-separated)</label>
-            <input
-              type="text"
-              value={riskTagsInput}
-              onChange={(event) => setRiskTagsInput(event.target.value)}
-              placeholder="pep, high-volume-cash"
-              className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
-            />
-          </div>
+          {/* Email thread link — viewable regardless of status */}
+          {latestTask &&
+            latestTask.status !== "returnedForMaker" && (
+              <button type="button" className="btn-primary w-full" onClick={onOpenEmailThread}>
+                View Email Thread
+              </button>
+            )}
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">Secondary Tags (comma-separated)</label>
-            <input
-              type="text"
-              value={secondaryTagsInput}
-              onChange={(event) => setSecondaryTagsInput(event.target.value)}
-              placeholder="docs-mismatch, poc-update"
-              className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
-            />
-          </div>
+          {/* Returned for maker: offer both email and re-submit */}
+          {latestTask?.status === "returnedForMaker" && (
+            <div className="flex gap-3">
+              <button type="button" className="btn-primary flex-1" onClick={onOpenEmailThread}>
+                Send Email to Partner
+              </button>
+            </div>
+          )}
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">Document Validation Comment</label>
-            <textarea
-              rows={4}
-              value={documentValidationComment}
-              onChange={(event) => setDocumentValidationComment(event.target.value)}
-              placeholder="State evidence quality and exact issues for checker triage."
-              className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
-            />
-          </div>
+          {/* Submit for Review form — shown when task has email thread OR is returned */}
+          {latestTask && !isPendingChecker && latestTask.status !== "approved" && (
+            <>
+              <h4 className="pt-2 text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+                Submit for Checker Review
+              </h4>
 
-          {sendReviewMutation.error && <div className="alert-danger">{sendReviewMutation.error.message}</div>}
+              <FilterSelect
+                label="Attention Severity"
+                value={attentionSeverity}
+                onChange={(value) =>
+                  setAttentionSeverity((value || "normal") as TrackerAttentionSeverity)
+                }
+                options={["critical", "high", "normal"]}
+              />
 
-          <button
-            type="button"
-            className="btn-primary w-full"
-            disabled={isPendingChecker || !documentValidationComment.trim() || sendReviewMutation.isPending}
-            onClick={handleSendReview}
-          >
-            {sendReviewMutation.isPending ? "Sending..." : "Send Review"}
-          </button>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Risk Profile Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={riskTagsInput}
+                  onChange={(event) => setRiskTagsInput(event.target.value)}
+                  placeholder="pep, high-volume-cash"
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Secondary Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={secondaryTagsInput}
+                  onChange={(event) => setSecondaryTagsInput(event.target.value)}
+                  placeholder="docs-mismatch, poc-update"
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Document Validation Comment
+                </label>
+                <textarea
+                  rows={4}
+                  value={documentValidationComment}
+                  onChange={(event) => setDocumentValidationComment(event.target.value)}
+                  placeholder="State evidence quality and exact issues for checker triage."
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                />
+              </div>
+
+              {sendReviewMutation.error && (
+                <div className="alert-danger">{sendReviewMutation.error.message}</div>
+              )}
+
+              <button
+                type="button"
+                className="btn-primary w-full"
+                disabled={!documentValidationComment.trim() || sendReviewMutation.isPending}
+                onClick={handleSendReview}
+              >
+                {sendReviewMutation.isPending ? "Submitting..." : "Submit for Checker Review"}
+              </button>
+            </>
+          )}
+
+          {/* Path B: Direct review (skip email — no existing task) */}
+          {!latestTask && (
+            <>
+              <div className="flex items-center gap-2 pt-2">
+                <div className="h-px flex-1 bg-navy-200 dark:bg-[var(--color-border)]" />
+                <span className="text-xs text-navy-400 dark:text-[var(--color-text-tertiary)]">
+                  or skip email
+                </span>
+                <div className="h-px flex-1 bg-navy-200 dark:bg-[var(--color-border)]" />
+              </div>
+
+              <FilterSelect
+                label="Attention Severity"
+                value={attentionSeverity}
+                onChange={(value) =>
+                  setAttentionSeverity((value || "normal") as TrackerAttentionSeverity)
+                }
+                options={["critical", "high", "normal"]}
+              />
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Risk Profile Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={riskTagsInput}
+                  onChange={(event) => setRiskTagsInput(event.target.value)}
+                  placeholder="pep, high-volume-cash"
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Secondary Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={secondaryTagsInput}
+                  onChange={(event) => setSecondaryTagsInput(event.target.value)}
+                  placeholder="docs-mismatch, poc-update"
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                  Document Validation Comment
+                </label>
+                <textarea
+                  rows={4}
+                  value={documentValidationComment}
+                  onChange={(event) => setDocumentValidationComment(event.target.value)}
+                  placeholder="State evidence quality and exact issues for checker triage."
+                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                />
+              </div>
+
+              {sendReviewDirectMutation.error && (
+                <div className="alert-danger">{sendReviewDirectMutation.error.message}</div>
+              )}
+
+              <button
+                type="button"
+                className="rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50 dark:border-[var(--color-border)] dark:text-[var(--color-text-secondary)] dark:hover:bg-[var(--color-surface-alt)] w-full"
+                disabled={!documentValidationComment.trim() || sendReviewDirectMutation.isPending}
+                onClick={handleSendReviewDirect}
+              >
+                {sendReviewDirectMutation.isPending
+                  ? "Submitting..."
+                  : "Submit Directly for Checker Review"}
+              </button>
+            </>
+          )}
         </section>
       )}
 
       {canCheckerAction && latestTask?.status === "pendingCheckerReview" && (
         <section className="space-y-3 border-t border-navy-100 pt-4 dark:border-[var(--color-border)]">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Checker Review</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+            Checker Review
+          </h3>
 
           <FilterSelect
             label="Decision"
             value={checkerDecision}
-            onChange={(value) => setCheckerDecision((value || "needsCorrection") as "needsCorrection" | "resolve")}
-            options={["needsCorrection", "resolve"]}
+            onChange={(value) =>
+              setCheckerDecision((value || "needsCorrection") as "needsCorrection" | "approve")
+            }
+            options={["needsCorrection", "approve"]}
           />
 
           <FilterSelect
             label="Severity Override"
             value={severityOverride}
-            onChange={(value) => setSeverityOverride((value || "") as "" | TrackerAttentionSeverity)}
+            onChange={(value) =>
+              setSeverityOverride((value || "") as "" | TrackerAttentionSeverity)
+            }
             options={["critical", "high", "normal"]}
             includeBlank
           />
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">Feedback Comment</label>
+            <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+              Feedback Comment
+            </label>
             <textarea
               rows={4}
               value={feedbackComment}
@@ -466,7 +690,9 @@ function TrackerDetailPanel({
             />
           </div>
 
-          {checkerFeedbackMutation.error && <div className="alert-danger">{checkerFeedbackMutation.error.message}</div>}
+          {checkerFeedbackMutation.error && (
+            <div className="alert-danger">{checkerFeedbackMutation.error.message}</div>
+          )}
 
           <button
             type="button"
@@ -482,67 +708,49 @@ function TrackerDetailPanel({
   );
 }
 
-function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem; onSent?: () => void }) {
+function TrackerEmailDraftPanel({
+  partner,
+  onSent,
+}: {
+  partner: PartnerListItem;
+  onSent?: () => void;
+}) {
   const partnerDetail = usePartner(partner.id, partner.yearCreated);
-  const latestTaskQuery = useLatestTrackerTask(partner.id, partner.yearCreated);
+  const uploadLinkQuery = usePrepareUploadLink(partner.id, partner.yearCreated);
   const sendNoticeMutation = useSendTrackerNotice();
   const [sent, setSent] = useState(false);
 
   const pocName = partnerDetail.data?.pointOfContactName ?? partner.name;
   const pocEmail = partnerDetail.data?.pointOfContactEmail ?? partner.businessEmailAddress ?? "";
-  const task = latestTaskQuery.data;
 
-  const refSuffix = task?.emailRefCode ? ` | REF-${task.emailRefCode}` : "";
-  const defaultSubject = `[Action Required] KYM Compliance — Document Update for ${partner.businessRegisteredName ?? partner.name}${refSuffix}`;
+  const uploadId = uploadLinkQuery.data?.uploadId ?? "";
+  const uploadLink = uploadLinkQuery.data?.uploadLink ?? "";
+
+  const defaultSubject = uploadId
+    ? `[Action Required] KYM Compliance - Document Request for ${partner.businessRegisteredName ?? partner.name} | REF-${uploadId}`
+    : `[Action Required] KYM Compliance - Document Request for ${partner.businessRegisteredName ?? partner.name}`;
 
   const defaultBody = useMemo(() => {
     const lines: string[] = [
       `Dear ${pocName},`,
       "",
-      `We are writing to inform you that your KYM (Know Your Merchant) compliance review for "${partner.businessRegisteredName}" has been completed and requires your attention.`,
+      `We are writing regarding the KYM (Know Your Merchant) compliance review for "${partner.businessRegisteredName}". Please review and provide the required documents.`,
       "",
     ];
-
-    if (task?.documentValidationComment) {
-      lines.push("Review Summary:", task.documentValidationComment, "");
+    if (uploadLink) {
+      lines.push(`Upload Link: ${uploadLink}`);
+      lines.push("");
     }
-    if (task?.feedbackComment) {
-      lines.push("Checker Notes:", task.feedbackComment, "");
-    }
-    if (task?.secondaryTags && task.secondaryTags.length > 0) {
-      lines.push(`Tags: ${task.secondaryTags.join(", ")}`, "");
-    }
-    if (task?.attentionSeverity) {
-      lines.push(`Severity: ${task.attentionSeverity}`, "");
-    }
-
     lines.push(
       "Please update the required documents or details at your earliest convenience.",
       "",
-    );
-
-    if (task?.uploadLink) {
-      lines.push(`Upload Link: ${task.uploadLink}`);
-      if (task.uploadExpiresAt) {
-        const expiryDate = new Date(task.uploadExpiresAt).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        });
-        lines.push(`This link will expire on ${expiryDate}.`);
-      }
-      lines.push("");
-    }
-
-    lines.push(
       "If you have any questions, please contact our compliance team.",
       "",
       "Best regards,",
       "GCash KYM Compliance Team",
     );
-
     return lines.join("\n");
-  }, [pocName, partner.businessRegisteredName, task]);
+  }, [pocName, partner.businessRegisteredName, uploadLink]);
 
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
@@ -551,13 +759,12 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
   const effectiveBody = body ?? defaultBody;
 
   async function handleSend() {
-    if (!task || !pocEmail) return;
+    if (!pocEmail) return;
     await sendNoticeMutation.mutateAsync({
-      taskId: task.taskId,
+      taskId: null,
       body: {
         partnerId: partner.id,
         yearCreated: partner.yearCreated,
-        taskId: task.taskId,
         toEmail: pocEmail,
         subject: effectiveSubject,
         body: effectiveBody,
@@ -567,7 +774,7 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
     onSent?.();
   }
 
-  const isLoading = partnerDetail.isLoading || latestTaskQuery.isLoading;
+  const isLoading = partnerDetail.isLoading || uploadLinkQuery.isLoading;
 
   if (isLoading) {
     return (
@@ -580,7 +787,8 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
   return (
     <div className="space-y-5 text-sm">
       <p className="text-navy-600 dark:text-[var(--color-text-secondary)]">
-        Review and edit the email draft below, then send it to the partner to request document updates.
+        Review and edit the email draft below, then send it to the partner to request document
+        updates.
       </p>
 
       {sent && (
@@ -591,7 +799,9 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
 
       {/* Recipient */}
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">To</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+          To
+        </label>
         <div className="rounded-lg border border-navy-200 bg-navy-50 px-3 py-2 text-navy-900 dark:border-[var(--color-border)] dark:bg-[var(--color-surface-alt)] dark:text-white">
           {pocName} &lt;{pocEmail}&gt;
         </div>
@@ -599,7 +809,9 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
 
       {/* Subject */}
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Subject</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+          Subject
+        </label>
         <input
           type="text"
           value={effectiveSubject}
@@ -610,7 +822,9 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
 
       {/* Body */}
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Body</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+          Body
+        </label>
         <textarea
           rows={14}
           value={effectiveBody}
@@ -619,14 +833,22 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
         />
       </div>
 
-      {sendNoticeMutation.error && <div className="alert-danger">{sendNoticeMutation.error.message}</div>}
+      {sendNoticeMutation.error && (
+        <div className="alert-danger">{sendNoticeMutation.error.message}</div>
+      )}
 
       {/* Actions */}
       <div className="flex gap-3">
         <button
           type="button"
           className="btn-primary flex-1"
-          disabled={!pocEmail || !effectiveSubject.trim() || !effectiveBody.trim() || sendNoticeMutation.isPending || sent}
+          disabled={
+            !pocEmail ||
+            !effectiveSubject.trim() ||
+            !effectiveBody.trim() ||
+            sendNoticeMutation.isPending ||
+            sent
+          }
           onClick={handleSend}
         >
           {sendNoticeMutation.isPending ? "Sending..." : sent ? "Sent" : "Send Email"}
@@ -642,20 +864,6 @@ function TrackerEmailDraftPanel({ partner, onSent }: { partner: PartnerListItem;
           Open in Email Client
         </button>
       </div>
-
-      {/* Task reference */}
-      {task && (
-        <div className="border-t border-navy-100 pt-4 dark:border-[var(--color-border)]">
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Reference</h4>
-          <div className="space-y-1 text-xs text-navy-600 dark:text-[var(--color-text-tertiary)]">
-            <CopyIdBadge label="Task ID" value={task.taskId} />
-            <div className="flex flex-wrap gap-2">
-              <span className={trackerStatusBadge[task.status] ?? "badge-neutral"}>{task.status}</span>
-              <span className={severityBadge[task.attentionSeverity] ?? "badge-neutral"}>{task.attentionSeverity}</span>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -682,7 +890,6 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
       body: {
         partnerId: partner.id,
         yearCreated: partner.yearCreated,
-        taskId: task.taskId,
         toEmail: pocEmail,
         subject: replySubject,
         body: replyBody,
@@ -704,72 +911,86 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
   return (
     <div className="space-y-5 text-sm">
       <p className="text-navy-600 dark:text-[var(--color-text-secondary)]">
-        Email thread for <span className="font-semibold">{partner.businessRegisteredName ?? partner.name}</span>
+        Email thread for{" "}
+        <span className="font-semibold">{partner.businessRegisteredName ?? partner.name}</span>
       </p>
 
       {/* Reply button / form */}
-      {task && (task.status === "emailSent" || task.status === "emailReceived") && (
-        <div className="border-b border-navy-100 pb-4 dark:border-[var(--color-border)]">
-          {!showReplyForm ? (
-            <button
-              type="button"
-              className="btn-primary w-full"
-              onClick={() => {
-                const lastEntry = thread[thread.length - 1];
-                setReplySubject(lastEntry ? `Re: ${lastEntry.subject.replace(/^Re:\s*/i, "")}` : "");
-                setShowReplyForm(true);
-              }}
-            >
-              Send Reply
-            </button>
-          ) : (
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+      {task &&
+        (task.status === "emailSent" ||
+          task.status === "emailReceived" ||
+          task.status === "returnedForMaker") && (
+          <div className="border-b border-navy-100 pb-4 dark:border-[var(--color-border)]">
+            {!showReplyForm ? (
+              <button
+                type="button"
+                className="btn-primary w-full"
+                onClick={() => {
+                  const lastEntry = thread[thread.length - 1];
+                  setReplySubject(
+                    lastEntry ? `Re: ${lastEntry.subject.replace(/^Re:\s*/i, "")}` : "",
+                  );
+                  setShowReplyForm(true);
+                }}
+              >
                 Send Reply
-              </h4>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">Subject</label>
-                <input
-                  type="text"
-                  value={replySubject}
-                  onChange={(e) => setReplySubject(e.target.value)}
-                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">Body</label>
-                <textarea
-                  rows={6}
-                  value={replyBody}
-                  onChange={(e) => setReplyBody(e.target.value)}
-                  placeholder="Write your reply..."
-                  className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm leading-relaxed text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
-                />
-              </div>
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+                  Send Reply
+                </h4>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                    Subject
+                  </label>
+                  <input
+                    type="text"
+                    value={replySubject}
+                    onChange={(e) => setReplySubject(e.target.value)}
+                    className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+                    Body
+                  </label>
+                  <textarea
+                    rows={6}
+                    value={replyBody}
+                    onChange={(e) => setReplyBody(e.target.value)}
+                    placeholder="Write your reply..."
+                    className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm leading-relaxed text-navy-900 placeholder:text-navy-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white dark:placeholder:text-white/40"
+                  />
+                </div>
 
-              {sendNoticeMutation.error && <div className="alert-danger">{sendNoticeMutation.error.message}</div>}
+                {sendNoticeMutation.error && (
+                  <div className="alert-danger">{sendNoticeMutation.error.message}</div>
+                )}
 
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  className="btn-primary flex-1"
-                  disabled={!replySubject.trim() || !replyBody.trim() || sendNoticeMutation.isPending}
-                  onClick={handleSendReply}
-                >
-                  {sendNoticeMutation.isPending ? "Sending..." : "Send Email"}
-                </button>
-                <button
-                  type="button"
-                  className="flex-1 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50 dark:border-[var(--color-border)] dark:text-[var(--color-text-secondary)] dark:hover:bg-[var(--color-surface-alt)]"
-                  onClick={() => setShowReplyForm(false)}
-                >
-                  Cancel
-                </button>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    className="btn-primary flex-1"
+                    disabled={
+                      !replySubject.trim() || !replyBody.trim() || sendNoticeMutation.isPending
+                    }
+                    onClick={handleSendReply}
+                  >
+                    {sendNoticeMutation.isPending ? "Sending..." : "Send Email"}
+                  </button>
+                  <button
+                    type="button"
+                    className="flex-1 rounded-lg border border-navy-200 px-4 py-2 text-sm font-medium text-navy-700 transition-colors hover:bg-navy-50 dark:border-[var(--color-border)] dark:text-[var(--color-text-secondary)] dark:hover:bg-[var(--color-surface-alt)]"
+                    onClick={() => setShowReplyForm(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
 
       {thread.length === 0 && (
         <div className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-6 text-center text-sm text-navy-500 dark:border-[var(--color-border)] dark:bg-[var(--color-surface-alt)] dark:text-[var(--color-text-tertiary)]">
@@ -789,13 +1010,14 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
               const dateStr = new Date(entry.timestamp).toLocaleString();
 
               return (
-                <div key={idx} className={`relative flex ${isSent ? "justify-end" : "justify-start"}`}>
+                <div
+                  key={idx}
+                  className={`relative flex ${isSent ? "justify-end" : "justify-start"}`}
+                >
                   {/* Dot on the timeline */}
                   <div
                     className={`absolute left-1/2 top-3 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white dark:border-[var(--color-surface)] ${
-                      isSent
-                        ? "bg-primary-500"
-                        : "bg-sky-500"
+                      isSent ? "bg-primary-500" : "bg-sky-500"
                     }`}
                   />
 
@@ -810,10 +1032,14 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`text-xs font-semibold ${isSent ? "text-primary-700 dark:text-primary-300" : "text-sky-700 dark:text-sky-300"}`}>
+                        <span
+                          className={`text-xs font-semibold ${isSent ? "text-primary-700 dark:text-primary-300" : "text-sky-700 dark:text-sky-300"}`}
+                        >
                           {isSent ? "Email Sent" : "Email Received"}
                         </span>
-                        <span className="text-[10px] text-navy-400 dark:text-[var(--color-text-tertiary)]">{dateStr}</span>
+                        <span className="text-[10px] text-navy-400 dark:text-[var(--color-text-tertiary)]">
+                          {dateStr}
+                        </span>
                       </div>
                       <div className="mt-1 truncate text-xs text-navy-600 dark:text-[var(--color-text-secondary)]">
                         {entry.subject}
@@ -821,15 +1047,23 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
                     </button>
 
                     {isExpanded && (
-                      <div className={`mt-1 rounded-lg border px-3 py-3 text-xs ${
-                        isSent
-                          ? "border-primary-200 bg-white dark:border-primary-800/40 dark:bg-[var(--color-surface-alt)]"
-                          : "border-sky-200 bg-white dark:border-sky-800/40 dark:bg-[var(--color-surface-alt)]"
-                      }`}>
+                      <div
+                        className={`mt-1 rounded-lg border px-3 py-3 text-xs ${
+                          isSent
+                            ? "border-primary-200 bg-white dark:border-primary-800/40 dark:bg-[var(--color-surface-alt)]"
+                            : "border-sky-200 bg-white dark:border-sky-800/40 dark:bg-[var(--color-surface-alt)]"
+                        }`}
+                      >
                         <div className="mb-2 space-y-1 text-navy-500 dark:text-[var(--color-text-tertiary)]">
-                          <div><span className="font-medium">From:</span> {entry.fromEmail}</div>
-                          <div><span className="font-medium">To:</span> {entry.toEmail}</div>
-                          <div><span className="font-medium">Subject:</span> {entry.subject}</div>
+                          <div>
+                            <span className="font-medium">From:</span> {entry.fromEmail}
+                          </div>
+                          <div>
+                            <span className="font-medium">To:</span> {entry.toEmail}
+                          </div>
+                          <div>
+                            <span className="font-medium">Subject:</span> {entry.subject}
+                          </div>
                         </div>
                         <div className="whitespace-pre-wrap text-navy-700 dark:text-[var(--color-text-secondary)]">
                           {entry.body}
@@ -847,12 +1081,18 @@ function TrackerEmailThreadPanel({ partner }: { partner: PartnerListItem }) {
       {/* Task reference */}
       {task && (
         <div className="border-t border-navy-100 pt-4 dark:border-[var(--color-border)]">
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">Reference</h4>
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-white/50">
+            Reference
+          </h4>
           <div className="space-y-1 text-xs text-navy-600 dark:text-[var(--color-text-tertiary)]">
             <CopyIdBadge label="Task ID" value={task.taskId} />
             <div className="flex flex-wrap gap-2">
-              <span className={trackerStatusBadge[task.status] ?? "badge-neutral"}>{task.status}</span>
-              <span className={severityBadge[task.attentionSeverity] ?? "badge-neutral"}>{task.attentionSeverity}</span>
+              <span className={trackerStatusBadge[task.status] ?? "badge-neutral"}>
+                {task.status}
+              </span>
+              <span className={severityBadge[task.attentionSeverity] ?? "badge-neutral"}>
+                {task.attentionSeverity}
+              </span>
             </div>
           </div>
         </div>
@@ -869,10 +1109,18 @@ interface FilterSelectProps {
   includeBlank?: boolean;
 }
 
-function FilterSelect({ label, value, onChange, options, includeBlank = false }: FilterSelectProps) {
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+  includeBlank = false,
+}: FilterSelectProps) {
   return (
     <div className="min-w-[160px]">
-      <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">{label}</label>
+      <label className="mb-1 block text-xs font-medium text-navy-500 dark:text-white/60">
+        {label}
+      </label>
       <select
         className="w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-[var(--color-surface-alt)] dark:text-white"
         value={value ?? ""}

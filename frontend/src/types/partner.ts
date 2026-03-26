@@ -27,7 +27,12 @@ export interface Partner {
   confirmationManagerName?: string;
   confirmationManagerEmail?: string;
   confirmationDueAt?: string;
-  confirmationQuestionHistory?: Array<{ question: string; partnerIds: string[]; askedAt: string; askedBy: string }>;
+  confirmationQuestionHistory?: Array<{
+    question: string;
+    partnerIds: string[];
+    askedAt: string;
+    askedBy: string;
+  }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -52,7 +57,12 @@ export interface PartnerListItem {
   confirmationToken?: string;
   confirmationManagerName?: string;
   confirmationDueAt?: string;
-  trackerStatus?: "pendingCheckerReview" | "returnedForMaker" | "reviewed" | "emailSent" | "emailReceived";
+  trackerStatus?:
+    | "emailSent"
+    | "emailReceived"
+    | "pendingCheckerReview"
+    | "returnedForMaker"
+    | "approved";
   trackerAttentionSeverity?: "critical" | "high" | "normal";
   trackerSecondaryTags?: string[];
   trackerPendingChecker?: boolean;
@@ -87,7 +97,7 @@ export interface DashboardStats {
   trackerOpen: number;
   trackerPendingReview: number;
   trackerReturnedForMaker: number;
-  trackerReviewed: number;
+  trackerApproved: number;
 }
 
 export interface PartnerSelection {
@@ -166,10 +176,13 @@ export interface PartnerTask {
     pointOfContactEmail?: string;
   }>;
   partnerFeedbacks: PartnerTaskFeedbackItem[];
-  questionHistory: Array<{ question: string; partnerIds: string[]; askedAt: string; askedBy: string }>;
+  questionHistory: Array<{
+    question: string;
+    partnerIds: string[];
+    askedAt: string;
+    askedBy: string;
+  }>;
 }
-
-
 
 export type TrackerAttentionSeverity = "critical" | "high" | "normal";
 
@@ -178,26 +191,33 @@ export interface TrackerTask {
   partnerId: string;
   yearCreated: string;
   partnerName: string;
-  status: "pendingCheckerReview" | "returnedForMaker" | "reviewed" | "emailSent" | "emailReceived";
+  status: "emailSent" | "emailReceived" | "pendingCheckerReview" | "returnedForMaker" | "approved";
   attentionSeverity: TrackerAttentionSeverity;
   secondaryTags: string[];
   riskTags: string[];
   documentValidationComment: string;
   makerUserId: string;
   checkerUserId?: string;
-  checkerDecision?: "needsCorrection" | "resolve";
+  checkerDecision?: "needsCorrection" | "approve";
   severityOverride?: TrackerAttentionSeverity;
   feedbackComment?: string;
   createdAt: string;
   updatedAt: string;
   emailThread?: TrackerEmailThreadEntry[];
-  emailRefCode?: string;
   uploadId?: string;
   uploadLink?: string;
   uploadExpiresAt?: string;
 }
 
 export interface TrackerMakerSendRequest {
+  taskId: string;
+  attentionSeverity: TrackerAttentionSeverity;
+  secondaryTags: string[];
+  riskTags: string[];
+  documentValidationComment: string;
+}
+
+export interface TrackerMakerDirectReviewRequest {
   partnerId: string;
   yearCreated: string;
   attentionSeverity: TrackerAttentionSeverity;
@@ -207,7 +227,7 @@ export interface TrackerMakerSendRequest {
 }
 
 export interface TrackerCheckerFeedbackRequest {
-  decision: "needsCorrection" | "resolve";
+  decision: "needsCorrection" | "approve";
   severityOverride?: TrackerAttentionSeverity;
   feedbackComment: string;
 }
@@ -215,7 +235,6 @@ export interface TrackerCheckerFeedbackRequest {
 export interface TrackerSendNoticeRequest {
   partnerId: string;
   yearCreated: string;
-  taskId: string;
   toEmail: string;
   subject: string;
   body: string;
@@ -228,4 +247,10 @@ export interface TrackerEmailThreadEntry {
   subject: string;
   body: string;
   timestamp: string;
+}
+
+export interface PrepareUploadLinkResponse {
+  uploadId: string;
+  uploadLink: string;
+  uploadExpiresAt: string;
 }
